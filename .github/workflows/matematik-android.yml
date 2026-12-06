@@ -47,9 +47,9 @@ jobs:
           name: atlas-matematik-apk
           path: atlas-matematik.apk
 
-      # main dalında APK'yı sabit bir "Release" sayfasına da koyar; telefondan doğrudan indirilebilir.
+      # main dalında (veya elle tetiklenince) APK'yı sabit bir "Release" sayfasına koyar; telefondan doğrudan indirilebilir.
       - name: Release sayfasını güncelle
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
