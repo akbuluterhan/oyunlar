@@ -1,0 +1,7 @@
+{
+  "appId": "com.akbuluterhan.atlasmatematik",
+  "appName": "Atlas Matematik",
+  "webDir": "www",
+  "android": { "backgroundColor": "#fff8e7" },
+  "ios": { "backgroundColor": "#fff8e7", "contentInset": "never" }
+}
