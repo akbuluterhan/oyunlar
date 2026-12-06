@@ -15,8 +15,7 @@
 <style>
 :root {
   --bg: #fff8e7; --ink: #23304a; --soft: #6b7590; --card: #ffffff; --line: #e9dfc7;
-  --ok: #2a9d4b; --bad: #e0503a; --accent: #ffb703;
-  --t1: #3a86ff; --t2: #8338ec; --t3: #ff6b35; --t4: #2a9d8f; --t5: #e63985; --t6: #6a994e;
+  --ok: #2a9d4b; --bad: #e0503a; --gold: #ffb703; --blue: #3a86ff;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
@@ -25,119 +24,156 @@ body {
   font-family: "Nunito", "Trebuchet MS", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 18px; -webkit-user-select: none; user-select: none; overscroll-behavior: none;
 }
-#app {
-  max-width: 600px; margin: 0 auto; min-height: 100%;
-  padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 18px);
-}
+#app { max-width: 600px; margin: 0 auto; min-height: 100%; padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 18px); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 .hidden { display: none !important; }
 
-/* Ana ekran */
-.top { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
-.top h1 { font-size: 1.2rem; line-height: 1.15; margin: 0; flex: 1; }
-.top h1 small { display: block; font-size: .85rem; color: var(--soft); font-weight: 600; }
-.pill { background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 800; white-space: nowrap; }
-.iconbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 2px solid var(--line); font-size: 1.2rem; display: grid; place-items: center; }
-.mix {
-  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
-  background: linear-gradient(135deg, #ffb703, #fb8500); color: #fff; border-radius: 20px;
-  padding: 16px; margin-bottom: 18px; box-shadow: 0 5px 0 #c96a00;
-}
-.mix b { font-size: 1.2rem; display: block; }
-.mix span { opacity: .95; font-size: .95rem; }
-.mix .big { font-size: 2.2rem; }
-.theme { margin-bottom: 18px; }
-.theme h2 { font-size: 1.02rem; margin: 0 0 8px 4px; display: flex; align-items: center; gap: 8px; }
-.theme h2 i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.topic {
-  background: var(--card); border-radius: 18px; padding: 12px 10px 10px; text-align: left;
-  border: 2px solid var(--line); border-bottom-width: 5px; min-height: 104px;
-  display: flex; flex-direction: column; gap: 4px; position: relative;
-}
-.topic:active { transform: translateY(2px); border-bottom-width: 3px; }
-.topic .ic { font-size: 1.8rem; line-height: 1; }
-.topic b { font-size: .98rem; line-height: 1.2; }
-.topic .st { margin-top: auto; font-size: .95rem; letter-spacing: 1px; color: #d7cdb3; }
-.topic .st .on { color: var(--accent); }
+/* Üst çubuk */
+.bar { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+.bar .grow { flex: 1; min-width: 0; }
+.bar h1 { font-size: 1.15rem; line-height: 1.1; margin: 0; }
+.bar h1 small { display: block; font-size: .8rem; color: var(--soft); }
+.pill { background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-weight: 900; white-space: nowrap; }
+.pill.coin { border-color: #f5d27a; background: #fff6d6; }
+.iconbtn { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--card); border: 2px solid var(--line); font-size: 1.2rem; display: grid; place-items: center; }
+.iconbtn:active, .node:active, .btn:active, .ch:active, .pad button:active { transform: translateY(2px); }
 
-/* Soru ekranı */
-.qbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.progress { flex: 1; height: 14px; background: #efe4c9; border-radius: 99px; overflow: hidden; }
-.progress div { height: 100%; width: 0; background: var(--ok); border-radius: 99px; transition: width .3s; }
-.qtitle { font-weight: 800; color: var(--soft); font-size: .9rem; margin: 2px 4px 8px; }
-.qcard { background: var(--card); border-radius: 22px; padding: 16px; border: 2px solid var(--line); }
-.qtext { font-size: 1.3rem; font-weight: 800; line-height: 1.35; margin: 0 0 6px; }
-.qtext .n { color: var(--t3); }
-.vis { display: flex; justify-content: center; align-items: center; margin: 10px 0 4px; min-height: 10px; }
+/* Harita */
+.herocard { display: flex; align-items: center; gap: 12px; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 8px 12px; margin-bottom: 12px; }
+.herocard .hs { width: 92px; height: 108px; flex: none; }
+.herocard b { font-size: 1.1rem; }
+.herocard p { margin: 2px 0 8px; color: var(--soft); font-size: .9rem; font-weight: 700; }
+.btn { border-radius: 16px; padding: 12px 14px; font-weight: 900; font-size: 1.05rem; background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; }
+.btn.go { background: var(--blue); color: #fff; border-color: #2560c4; }
+.btn.gold { background: var(--gold); color: #3b2a06; border-color: #c98f00; }
+.btn.wide { width: 100%; }
+.arena { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: linear-gradient(135deg, #6a3df0, #e63985); color: #fff; border-radius: 22px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 5px 0 #4a23b8; }
+.arena .big { font-size: 2.3rem; }
+.arena b { display: block; font-size: 1.2rem; }
+.arena span { font-size: .92rem; opacity: .95; }
+.island { border-radius: 26px; padding: 14px 12px 18px; margin-bottom: 16px; position: relative; overflow: hidden; }
+.island h2 { margin: 0; font-size: 1.15rem; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.island h2 small { display: block; font-size: .8rem; font-weight: 700; opacity: .92; }
+.island .deco { position: absolute; right: 10px; top: 6px; font-size: 2.4rem; opacity: .9; }
+.island .done { position: absolute; right: 14px; top: 52px; font-size: .8rem; font-weight: 900; color: #fff; background: rgba(0,0,0,.2); padding: 3px 8px; border-radius: 99px; }
+.path { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 4px; margin-top: 12px; position: relative; }
+.node { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; }
+.node .dot { width: 70px; height: 70px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 2rem; border: 4px solid rgba(255,255,255,.7); box-shadow: 0 5px 0 rgba(0,0,0,.25); position: relative; }
+.node.won .dot { background: #fff6d6; border-color: var(--gold); }
+.node .lbl { font-size: .78rem; font-weight: 900; color: #fff; text-align: center; line-height: 1.15; text-shadow: 0 1px 2px rgba(0,0,0,.45); min-height: 2.3em; }
+.node .st { font-size: .9rem; letter-spacing: 1px; color: rgba(255,255,255,.45); line-height: 1; }
+.node .st .on { color: var(--gold); text-shadow: 0 1px 0 #8a6100; }
+.node.boss { grid-column: 1 / -1; }
+.node.boss .dot { width: 96px; height: 96px; background: #2b2140; border-color: var(--gold); }
+.node.boss .dot svg { width: 84px; height: 84px; }
+.node.boss .lbl { font-size: .95rem; min-height: 0; }
+
+/* Savaş sahnesi */
+.scene { position: relative; height: 176px; border-radius: 22px; overflow: hidden; margin-bottom: 10px; }
+.scene .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; }
+.scene .hero { position: absolute; left: 4%; bottom: 14px; width: 104px; height: 128px; transition: transform .18s; }
+.scene .mon { position: absolute; right: 5%; bottom: 14px; width: 128px; height: 128px; transition: transform .2s, opacity .5s; }
+.scene .hp { position: absolute; right: 4%; top: 8px; width: 46%; }
+.scene .hp .nm { color: #fff; font-weight: 900; font-size: .85rem; text-shadow: 0 1px 2px rgba(0,0,0,.5); text-align: right; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scene .hp .tr { height: 14px; background: rgba(0,0,0,.3); border-radius: 99px; overflow: hidden; border: 2px solid rgba(255,255,255,.75); }
+.scene .hp .fl { height: 100%; background: linear-gradient(#ff7a6b, #e0503a); border-radius: 99px; transition: width .35s; }
+.scene .lives { position: absolute; left: 4%; top: 8px; font-size: 1.25rem; letter-spacing: 2px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.scene .combo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #e63985, 0 0 12px #e63985; pointer-events: none; opacity: 0; }
+.scene .combo.show { animation: combo 1s forwards; }
+@keyframes combo { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+.proj { position: absolute; font-size: 2rem; left: 26%; bottom: 72px; transition: left .38s ease-in, bottom .38s; pointer-events: none; z-index: 2; }
+.dmg { position: absolute; right: 14%; bottom: 120px; font-weight: 900; font-size: 1.7rem; color: #fff; text-shadow: 0 2px 0 #b8321f; animation: up .9s forwards; pointer-events: none; }
+.dmg.heal { color: #ffe08a; text-shadow: 0 2px 0 #8a6100; }
+@keyframes up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-44px); } }
+.hero.attack { transform: translateX(22px) rotate(4deg); }
+.hero.hurt { animation: hurt .5s; }
+@keyframes hurt { 0%,100% { transform: none; filter: none; } 20% { transform: translateX(-10px); filter: drop-shadow(0 0 8px red) saturate(2); } 50% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
+.mon.hit { animation: hit .45s; }
+@keyframes hit { 0%,100% { transform: none; filter: none; } 25% { transform: translateX(14px) rotate(6deg); filter: brightness(2.2); } 60% { transform: translateX(-6px); } }
+.mon.attack { transform: translateX(-58%) scale(1.08); }
+.mon.laugh { animation: laugh .7s; }
+@keyframes laugh { 0%,100% { transform: none; } 25% { transform: translateY(-14px) rotate(-6deg); } 50% { transform: translateY(0); } 75% { transform: translateY(-8px) rotate(6deg); } }
+.mon.dead { transform: translateY(30px) scale(.2) rotate(40deg); opacity: 0; }
+.mon.enter { animation: enter .5s; }
+@keyframes enter { from { transform: translateX(120%); } to { transform: none; } }
+.idle { animation: idle 2.4s ease-in-out infinite; }
+@keyframes idle { 50% { transform: translateY(-4px); } }
+
+/* Soru kartı */
+.qcard { background: var(--card); border-radius: 22px; padding: 14px; border: 2px solid var(--line); }
+.qtitle { font-weight: 800; color: var(--soft); font-size: .82rem; margin: 0 0 4px; }
+.qtext { font-size: 1.25rem; font-weight: 800; line-height: 1.35; margin: 0 0 4px; }
+.qtext .n { color: #ff6b35; }
+.vis { display: flex; justify-content: center; align-items: center; margin: 8px 0 2px; }
 .vis svg { max-width: 100%; height: auto; }
 .speak { float: right; margin: -4px -4px 4px 8px; }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
 .choices.one { grid-template-columns: 1fr; }
 .choices.three { grid-template-columns: 1fr 1fr 1fr; }
-.ch {
-  background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px;
-  padding: 14px 8px; font-size: 1.3rem; font-weight: 800; min-height: 64px;
-  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2;
-}
+.ch { background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 8px; font-size: 1.3rem; font-weight: 800; min-height: 60px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
 .ch.small { font-size: 1.02rem; }
-.ch.huge { font-size: 2.2rem; }
-.ch:active { transform: translateY(2px); border-bottom-width: 3px; }
+.ch.huge { font-size: 2.1rem; }
 .ch.ok { background: #dff5e4; border-color: var(--ok); }
 .ch.bad { background: #fde3de; border-color: var(--bad); opacity: .6; }
-.ch:disabled { cursor: default; }
-.answer {
-  margin: 14px auto 6px; min-width: 150px; max-width: 220px; height: 66px; border-radius: 16px;
-  border: 3px dashed #cbbf9f; display: grid; place-items: center; font-size: 2.2rem; font-weight: 900; background: #fffdf6;
-}
+.answer { margin: 12px auto 4px; min-width: 150px; max-width: 220px; height: 62px; border-radius: 16px; border: 3px dashed #cbbf9f; display: grid; place-items: center; font-size: 2.1rem; font-weight: 900; background: #fffdf6; }
 .answer.ok { border: 3px solid var(--ok); background: #dff5e4; }
 .answer.bad { border: 3px solid var(--bad); background: #fde3de; }
-.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.pad button {
-  background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px;
-  height: 58px; font-size: 1.6rem; font-weight: 800;
-}
-.pad button:active { transform: translateY(2px); border-bottom-width: 3px; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+.pad button { background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 14px; height: 54px; font-size: 1.55rem; font-weight: 800; }
 .pad .go { background: var(--ok); color: #fff; border-color: #1f7a39; }
 .pad .del { background: #f4ecda; }
-.slots { display: flex; gap: 8px; justify-content: center; margin: 14px 0 4px; flex-wrap: wrap; }
-.slot { width: 64px; height: 60px; border-radius: 14px; border: 3px dashed #cbbf9f; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; background: #fffdf6; }
-.slot.filled { border-style: solid; border-color: var(--t1); }
-.feedback { margin-top: 12px; border-radius: 16px; padding: 12px 14px; font-weight: 700; line-height: 1.4; }
+.slots { display: flex; gap: 8px; justify-content: center; margin: 12px 0 4px; flex-wrap: wrap; }
+.slot { width: 62px; height: 56px; border-radius: 14px; border: 3px dashed #cbbf9f; display: grid; place-items: center; font-size: 1.45rem; font-weight: 900; background: #fffdf6; }
+.slot.filled { border-style: solid; border-color: var(--blue); }
+.feedback { margin-top: 10px; border-radius: 16px; padding: 11px 13px; font-weight: 800; line-height: 1.4; }
 .feedback.ok { background: #dff5e4; color: #1d6b34; }
 .feedback.bad { background: #fde3de; color: #8a2a1b; }
 .feedback.try { background: #fff1c9; color: #7a5600; }
-.next {
-  width: 100%; margin-top: 12px; background: var(--t1); color: #fff; border-radius: 16px; padding: 16px;
-  font-size: 1.25rem; font-weight: 900; box-shadow: 0 5px 0 #2560c4;
-}
-.next:active { transform: translateY(3px); box-shadow: 0 2px 0 #2560c4; }
+.next { width: 100%; margin-top: 10px; background: var(--blue); color: #fff; border-radius: 16px; padding: 15px; font-size: 1.2rem; font-weight: 900; box-shadow: 0 5px 0 #2560c4; }
 .shake { animation: shake .35s; }
 @keyframes shake { 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
 .pop { animation: pop .4s; }
 @keyframes pop { 50% { transform: scale(1.08); } }
 
 /* Sonuç */
-.result { text-align: center; padding-top: 20px; }
-.result .stars { font-size: 3.4rem; letter-spacing: 6px; margin: 10px 0; }
+.result { text-align: center; padding-top: 10px; }
+.result .art { width: 180px; height: 170px; margin: 0 auto; }
+.result .stars { font-size: 3.1rem; letter-spacing: 6px; margin: 6px 0; }
 .result .stars .off { filter: grayscale(1); opacity: .25; }
-.result h2 { font-size: 1.6rem; margin: 6px 0; }
-.result p { color: var(--soft); font-weight: 700; }
-.result .row { display: grid; gap: 10px; margin-top: 18px; }
-.btn2 { background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 14px; font-weight: 800; font-size: 1.1rem; }
+.result h2 { font-size: 1.55rem; margin: 4px 0; }
+.result p { color: var(--soft); font-weight: 700; margin: 6px 0; }
+.result .loot { display: inline-block; background: #fff6d6; border: 2px solid #f5d27a; border-radius: 99px; padding: 6px 14px; font-weight: 900; margin: 6px 0; }
+.result .row { display: grid; gap: 10px; margin-top: 16px; }
 
-/* Veli ekranı */
-.parent table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; font-size: .92rem; }
-.parent th, .parent td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
-.parent td.r, .parent th.r { text-align: right; }
-.parent h3 { margin: 18px 0 6px; font-size: 1rem; }
-.parent p { color: var(--soft); font-size: .95rem; line-height: 1.45; }
-.modal { position: fixed; inset: 0; background: rgba(35,48,74,.45); display: grid; place-items: center; padding: 20px; z-index: 10; }
-.modal div { background: var(--card); border-radius: 20px; padding: 20px; max-width: 340px; width: 100%; text-align: center; font-weight: 800; font-size: 1.15rem; }
+/* Dükkân */
+.shophero { display: flex; justify-content: center; background: linear-gradient(#bde0fe, #e8f4ff); border-radius: 22px; padding: 8px; margin-bottom: 10px; }
+.shophero svg { width: 150px; height: 180px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.tabs button { padding: 10px 4px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-weight: 900; font-size: .9rem; }
+.tabs button.on { background: var(--blue); color: #fff; border-color: #2560c4; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; }
+.item { background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 18px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.item .pv { width: 64px; height: 64px; display: grid; place-items: center; font-size: 2.3rem; }
+.item .pv svg { width: 64px; height: 64px; }
+.item b { font-size: .92rem; text-align: center; }
+.item .pr { font-weight: 900; font-size: .9rem; }
+.item.eq { border-color: var(--ok); background: #effaf1; }
+.item.no { opacity: .55; }
+
+/* Veli */
+.parent table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; font-size: .9rem; }
+.parent th, .parent td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.parent .r { text-align: right; }
+.parent h3 { margin: 16px 0 6px; font-size: 1rem; }
+.parent p { color: var(--soft); font-size: .93rem; line-height: 1.45; }
+
+.modal { position: fixed; inset: 0; background: rgba(35,48,74,.5); display: grid; place-items: center; padding: 20px; z-index: 10; }
+.modal > div { background: var(--card); border-radius: 22px; padding: 20px; max-width: 360px; width: 100%; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 1.4; }
 .modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .idle, .mon.enter { animation: none; } }
 </style>
 </head>
 <body>
@@ -746,19 +782,147 @@ const TOPICS = {};
 THEMES.forEach(th => th.topics.forEach(t => { t.theme = th; TOPICS[t.id] = t; }));
 
 /* =========================================================
-   Kayıt (cihazda saklanır)
+   Adalar (her tema bir ada)
+   ========================================================= */
+const ISLANDS = {
+  t1: { name: 'Sayı Ormanı', deco: '🌳', bg: 'linear-gradient(160deg,#4caf50,#2e7d32)', sky: 'linear-gradient(#a8e6a1,#e9f9e4)', ground: '#5d9c3a', mon: ['#7b2ff7', '#ff6b35', '#e63985'] },
+  t2: { name: 'Zaman Çölü', deco: '🏜️', bg: 'linear-gradient(160deg,#f4a259,#d9822b)', sky: 'linear-gradient(#ffd89b,#fff3dc)', ground: '#d9a05b', mon: ['#2a9d8f', '#3a86ff', '#8338ec'] },
+  t3: { name: 'İşlem Volkanı', deco: '🌋', bg: 'linear-gradient(160deg,#ef476f,#b5179e)', sky: 'linear-gradient(#ffb3a7,#ffe5df)', ground: '#7a3b2e', mon: ['#2b9348', '#3a86ff', '#ffb703'] },
+  t4: { name: 'Şekil Kalesi', deco: '🏰', bg: 'linear-gradient(160deg,#3d8b8b,#1d5c63)', sky: 'linear-gradient(#b8e0e0,#effafa)', ground: '#8a8f99', mon: ['#e63985', '#ff6b35', '#8338ec'] },
+  t5: { name: 'Ayna Gölü', deco: '🦋', bg: 'linear-gradient(160deg,#4895ef,#3f37c9)', sky: 'linear-gradient(#bde0fe,#eef6ff)', ground: '#4ea8de', mon: ['#ff6b35', '#2a9d4b', '#e63985'] },
+  t6: { name: 'Grafik Bulutları', deco: '☁️', bg: 'linear-gradient(160deg,#9d4edd,#5a189a)', sky: 'linear-gradient(#e0c3fc,#f8f0ff)', ground: '#b5a6d9', mon: ['#2a9d8f', '#ff6b35', '#3a86ff'] },
+};
+
+/* =========================================================
+   Kayıt
    ========================================================= */
 const KEY = 'atlasMatematik.v1';
 let store;
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
 store.topics = store.topics || {};
+store.bosses = store.bosses || {};
 store.sound = store.sound !== false;
+store.coins = store.coins || 0;
+store.owned = store.owned || {};
+store.eq = Object.assign({ hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }, store.eq || {});
+store.arenaBest = store.arenaBest || 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { } };
 const tstat = id => (store.topics[id] = store.topics[id] || { best: 0, rounds: 0, right: 0, total: 0 });
-const totalStars = () => Object.values(store.topics).reduce((a, t) => a + (t.best || 0), 0);
+const totalStars = () => Object.values(store.topics).reduce((a, t) => a + (t.best || 0), 0) + Object.values(store.bosses).reduce((a, b) => a + b, 0);
 
 /* =========================================================
-   Ses
+   Dükkân eşyaları
+   ========================================================= */
+const SHOP = {
+  hat: { label: 'Şapka', items: [
+    { id: '', name: 'Şapkasız', price: 0 },
+    { id: 'kep', name: 'Kırmızı Kep', price: 20 },
+    { id: 'buyucu', name: 'Büyücü Şapkası', price: 45 },
+    { id: 'korsan', name: 'Korsan Şapkası', price: 55 },
+    { id: 'tac', name: 'Altın Taç', price: 90 },
+  ] },
+  cape: { label: 'Pelerin', items: [
+    { id: 'kirmizi', name: 'Kırmızı', price: 0, c: '#e0503a' },
+    { id: 'mavi', name: 'Mavi', price: 15, c: '#3a86ff' },
+    { id: 'yesil', name: 'Yeşil', price: 15, c: '#2a9d4b' },
+    { id: 'mor', name: 'Mor', price: 25, c: '#8338ec' },
+    { id: 'altin', name: 'Altın', price: 70, c: '#ffb703' },
+    { id: 'gokkusagi', name: 'Gökkuşağı', price: 110, c: 'url(#rb)' },
+  ] },
+  pet: { label: 'Dost', items: [
+    { id: '', name: 'Yok', price: 0, e: '' },
+    { id: 'kopek', name: 'Köpek', price: 30, e: '🐶' },
+    { id: 'kedi', name: 'Kedi', price: 30, e: '🐱' },
+    { id: 'baykus', name: 'Baykuş', price: 50, e: '🦉' },
+    { id: 'dino', name: 'Dinozor', price: 75, e: '🦖' },
+    { id: 'ejder', name: 'Ejderha', price: 130, e: '🐉' },
+  ] },
+  wand: { label: 'Sihir', items: [
+    { id: 'yildiz', name: 'Yıldız', price: 0, e: '⭐' },
+    { id: 'simsek', name: 'Şimşek', price: 35, e: '⚡' },
+    { id: 'ates', name: 'Ateş Topu', price: 35, e: '🔥' },
+    { id: 'buz', name: 'Buz Kristali', price: 35, e: '❄️' },
+    { id: 'gokkusagi', name: 'Gökkuşağı', price: 90, e: '🌈' },
+  ] },
+};
+const shopItem = (slot, id) => SHOP[slot].items.find(i => i.id === id) || SHOP[slot].items[0];
+const owns = (slot, id) => shopItem(slot, id).price === 0 || !!store.owned[slot + ':' + id];
+
+/* =========================================================
+   Kahraman: Atlas (SVG)
+   ========================================================= */
+function hatSVG(id) {
+  switch (id) {
+    case 'kep': return '<path d="M36 33 Q60 6 84 33 Z" fill="#e0503a" stroke="#23304a" stroke-width="2.5"/><path d="M80 31 Q98 31 100 37 L78 37 Z" fill="#b8321f" stroke="#23304a" stroke-width="2.5"/><circle cx="60" cy="13" r="3" fill="#b8321f"/>';
+    case 'buyucu': return '<path d="M34 32 L62 -6 L86 32 Z" fill="#6a3df0" stroke="#23304a" stroke-width="2.5"/><ellipse cx="60" cy="32" rx="30" ry="6" fill="#4a23b8" stroke="#23304a" stroke-width="2.5"/><text x="56" y="22" font-size="13">⭐</text>';
+    case 'korsan': return '<path d="M30 32 Q60 -2 90 32 Q60 22 30 32 Z" fill="#23304a" stroke="#111" stroke-width="2"/><circle cx="60" cy="20" r="5" fill="#fff"/><path d="M57 25 L63 25" stroke="#fff" stroke-width="2"/>';
+    case 'tac': return '<path d="M38 32 L38 12 L48 22 L60 6 L72 22 L82 12 L82 32 Z" fill="#ffd166" stroke="#a67c00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="24" r="3.5" fill="#e63985"/><circle cx="46" cy="27" r="2.5" fill="#3a86ff"/><circle cx="74" cy="27" r="2.5" fill="#2a9d4b"/>';
+    default: return '';
+  }
+}
+function heroSVG(eq = store.eq, w = 104, h = 128) {
+  const cape = shopItem('cape', eq.cape), pet = shopItem('pet', eq.pet), wand = shopItem('wand', eq.wand);
+  return `<svg viewBox="-8 -10 136 160" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".25" stop-color="#ffca3a"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>
+    <ellipse cx="60" cy="146" rx="34" ry="5" fill="rgba(0,0,0,.18)"/>
+    <path d="M42 66 L24 138 Q60 146 96 138 L78 66 Z" fill="${cape.c}" stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="47" y="112" width="11" height="28" rx="4" fill="#2b3a67"/><rect x="62" y="112" width="11" height="28" rx="4" fill="#2b3a67"/>
+    <ellipse cx="52" cy="141" rx="9" ry="5" fill="#23304a"/><ellipse cx="68" cy="141" rx="9" ry="5" fill="#23304a"/>
+    <rect x="42" y="66" width="36" height="50" rx="12" fill="#3a86ff" stroke="#23304a" stroke-width="2.5"/>
+    <text x="60" y="99" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="Arial Black,Arial">A</text>
+    <path d="M76 76 Q92 80 98 66" stroke="#f2b98d" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/>
+    <text x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>
+    <path d="M44 76 Q32 88 36 100" stroke="#f2b98d" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <circle cx="60" cy="44" r="25" fill="#f7c9a0" stroke="#23304a" stroke-width="2.5"/>
+    <path d="M36 40 Q38 16 60 17 Q84 16 85 40 Q78 28 66 30 Q58 24 48 31 Q42 30 36 40 Z" fill="#5b3a1e" stroke="#23304a" stroke-width="2"/>
+    <circle cx="51" cy="46" r="4.2" fill="#23304a"/><circle cx="69" cy="46" r="4.2" fill="#23304a"/>
+    <circle cx="52.5" cy="44.5" r="1.4" fill="#fff"/><circle cx="70.5" cy="44.5" r="1.4" fill="#fff"/>
+    <circle cx="45" cy="54" r="4" fill="#ff9e9e" opacity=".6"/><circle cx="75" cy="54" r="4" fill="#ff9e9e" opacity=".6"/>
+    <path d="M52 56 Q60 63 68 56" stroke="#23304a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${hatSVG(eq.hat)}
+    ${pet.e ? `<text x="4" y="146" font-size="30">${pet.e}</text>` : ''}
+  </svg>`;
+}
+
+/* =========================================================
+   Canavarlar (her bölüm için sabit, rastgele görünüm)
+   ========================================================= */
+function seeded(str) {
+  let h = 2166136261;
+  for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
+}
+const NAME_A = ['Zıp', 'Pof', 'Gıd', 'Fıs', 'Tık', 'Lop', 'Hop', 'Vız', 'Bıd', 'Şap', 'Kıt', 'Mız'];
+const NAME_B = ['lak', 'zor', 'dık', 'şiş', 'muk', 'gaz', 'pır', 'tos', 'kur', 'mak'];
+function monster(seed, colors, boss = false) {
+  const r = seeded(seed);
+  const p = arr => arr[Math.floor(r() * arr.length)];
+  const color = p(colors), body = Math.floor(r() * 3), eyes = 1 + Math.floor(r() * 3), top = Math.floor(r() * 3), spots = r() < .5;
+  const name = (boss ? 'Kral ' : '') + p(NAME_A) + p(NAME_B);
+  const st = 'stroke="#23304a" stroke-width="3" stroke-linejoin="round"';
+  let b = '<ellipse cx="65" cy="124" rx="40" ry="5" fill="rgba(0,0,0,.18)"/>';
+  b += `<ellipse cx="44" cy="116" rx="13" ry="8" fill="${color}" ${st}/><ellipse cx="86" cy="116" rx="13" ry="8" fill="${color}" ${st}/>`;
+  if (top === 0) b += `<path d="M38 40 L30 10 L52 32 Z M92 40 L100 10 L78 32 Z" fill="#fff3c4" ${st}/>`;
+  if (top === 1) b += `<path d="M48 34 Q40 16 34 10 M82 34 Q90 16 96 10" stroke="#23304a" stroke-width="3" fill="none"/><circle cx="34" cy="10" r="6" fill="#ffd166" ${st}/><circle cx="96" cy="10" r="6" fill="#ffd166" ${st}/>`;
+  if (body === 0) b += `<ellipse cx="65" cy="76" rx="46" ry="42" fill="${color}" ${st}/>`;
+  else if (body === 1) b += `<path d="M22 112 L22 70 Q22 26 65 26 Q108 26 108 70 L108 112 Q97 102 87 112 Q76 102 65 112 Q54 102 43 112 Q32 102 22 112 Z" fill="${color}" ${st}/>`;
+  else b += `<rect x="20" y="32" width="90" height="82" rx="26" fill="${color}" ${st}/>`;
+  if (top === 2) b += `<path d="M40 34 Q48 18 56 32 Q64 14 72 32 Q82 18 90 34" fill="${color}" ${st}/>`;
+  if (spots) b += `<circle cx="40" cy="90" r="6" fill="rgba(255,255,255,.25)"/><circle cx="92" cy="62" r="5" fill="rgba(255,255,255,.25)"/><circle cx="88" cy="96" r="4" fill="rgba(255,255,255,.25)"/>`;
+  const ex = eyes === 1 ? [65] : eyes === 2 ? [50, 80] : [44, 65, 86];
+  const er = eyes === 1 ? 15 : eyes === 2 ? 11 : 9;
+  ex.forEach((x, i) => {
+    const y = eyes === 3 && i === 1 ? 56 : 62;
+    b += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${st}/><circle cx="${x - 2}" cy="${y + 2}" r="${er * .45}" fill="#23304a"/><circle cx="${x - 4}" cy="${y - 1}" r="${er * .15}" fill="#fff"/>`;
+  });
+  b += '<path d="M44 88 Q65 104 86 88 Z" fill="#7a1c2e" stroke="#23304a" stroke-width="3" stroke-linejoin="round"/><path d="M50 89 L54 96 L58 90 M72 90 L76 96 L80 89" fill="#fff" stroke="#23304a" stroke-width="1.5"/>';
+  if (boss) b += '<path d="M42 30 L42 12 L52 22 L65 4 L78 22 L88 12 L88 30 Z" fill="#ffd166" stroke="#a67c00" stroke-width="3" stroke-linejoin="round"/><circle cx="65" cy="22" r="4" fill="#e63985"/>';
+  return { name, svg: `<svg viewBox="0 -4 130 134" width="128" height="128" xmlns="http://www.w3.org/2000/svg">${b}</svg>` };
+}
+
+/* =========================================================
+   Ses ve konuşma
    ========================================================= */
 let actx;
 function tone(freqs, dur = .12, type = 'sine', gap = .1) {
@@ -769,21 +933,24 @@ function tone(freqs, dur = .12, type = 'sine', gap = .1) {
     freqs.forEach((f, i) => {
       const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * gap;
       o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.25, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.22, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
       o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
     });
   } catch (e) { }
 }
-const sndOk = () => tone([660, 880, 1175], .16);
-const sndBad = () => tone([220, 180], .2, 'triangle', .13);
+const sndOk = () => tone([660, 880, 1175], .14, 'sine', .08);
+const sndHit = () => tone([300, 160], .12, 'square', .06);
+const sndBad = () => tone([220, 170], .2, 'triangle', .13);
 const sndTap = () => tone([520], .05);
 const sndWin = () => tone([523, 659, 784, 1047, 1319], .2, 'sine', .12);
+const sndLose = () => tone([392, 330, 262], .3, 'triangle', .22);
+const sndCoin = () => tone([988, 1319], .09, 'square', .07);
 
 const canSpeak = 'speechSynthesis' in window;
 function speak(html) {
   if (!canSpeak) return;
   const div = document.createElement('div'); div.innerHTML = html;
-  let txt = div.textContent.replace(/\s+/g, ' ').replace(/−/g, ' eksi ').replace(/\+/g, ' artı ').replace(/×/g, ' çarpı ').replace(/=/g, ' eşittir ').replace(/\?/g, '?');
+  const txt = div.textContent.replace(/\s+/g, ' ').replace(/−/g, ' eksi ').replace(/\+/g, ' artı ').replace(/×/g, ' çarpı ').replace(/=/g, ' eşittir ');
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt); u.lang = 'tr-TR'; u.rate = .9;
   const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
@@ -795,66 +962,121 @@ function speak(html) {
    Ekranlar
    ========================================================= */
 const app = $('#app');
-const ROUND = 10;
-let S = null; // aktif tur
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let B = null; // aktif savaş
 
-function stars(n, max = 3) { return Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'on' : ''}">★</span>`).join(''); }
-
-function home() {
-  S = null;
-  if (canSpeak) speechSynthesis.cancel();
-  app.innerHTML = `
-    <div class="top">
-      <h1>Atlas'ın Matematik Macerası<small>2. sınıf · evde tekrar</small></h1>
-      <div class="pill">⭐ ${totalStars()}</div>
-      <button class="iconbtn" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
-      <button class="iconbtn" id="par" aria-label="Veli">👪</button>
-    </div>
-    <button class="mix" id="mix"><span class="big">🎲</span><span><b>Karışık Tekrar</b><span>Tüm konulardan 10 soru</span></span></button>
-    ${THEMES.map((th, i) => `
-      <section class="theme">
-        <h2><i style="background:${th.color}"></i>${i + 1}. Tema · ${th.name}</h2>
-        <div class="grid">
-          ${th.topics.map(t => `<button class="topic" data-id="${t.id}" style="border-color:${th.color}55;border-bottom-color:${th.color}">
-            <span class="ic">${t.ic}</span><b>${t.name}</b><span class="st">${stars(tstat(t.id).best)}</span></button>`).join('')}
-        </div>
-      </section>`).join('')}
-  `;
-  app.querySelectorAll('.topic').forEach(b => b.onclick = () => { sndTap(); start([b.dataset.id], TOPICS[b.dataset.id].name); });
-  $('#mix').onclick = () => { sndTap(); start(Object.keys(TOPICS), 'Karışık Tekrar'); };
-  $('#snd').onclick = () => { store.sound = !store.sound; save(); home(); };
+function starRow(n) { return Array.from({ length: 3 }, (_, i) => `<span class="${i < n ? 'on' : ''}">★</span>`).join(''); }
+function topBar(title, sub) {
+  return `<div class="bar">
+    <div class="grow"><h1>${title}${sub ? `<small>${sub}</small>` : ''}</h1></div>
+    <div class="pill coin">🪙 ${store.coins}</div>
+    <div class="pill">⭐ ${totalStars()}</div>
+    <button class="iconbtn" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
+    <button class="iconbtn" id="par" aria-label="Veli">👪</button>
+  </div>`;
+}
+function wireTop(back) {
+  $('#snd').onclick = () => { store.sound = !store.sound; save(); back(); };
   $('#par').onclick = parent;
-  window.scrollTo(0, 0);
 }
 
-function start(ids, title) {
-  const qs = [], seen = new Set();
-  let guard = 0;
-  while (qs.length < ROUND && guard++ < 400) {
-    const id = ids.length === 1 ? ids[0] : pick(ids);
-    const q = TOPICS[id].gen();
-    const k = q.q + (q.vis || '') + q.answer;
-    if (seen.has(k)) continue;
-    seen.add(k); q.topic = id; qs.push(q);
+function map() {
+  B = null;
+  if (canSpeak) speechSynthesis.cancel();
+  const done = THEMES.filter(th => th.topics.every(t => tstat(t.id).best > 0) && store.bosses[th.id] > 0).length;
+  app.innerHTML = `
+    ${topBar('Matematik Macerası', '2. sınıf · ' + done + '/6 ada kurtarıldı')}
+    <div class="herocard"><div class="hs">${heroSVG(store.eq, 92, 108)}</div>
+      <div><b>Kahraman Atlas</b><p>Doğru cevaplar canavarlara vurur. Altınlarla kendini süsle!</p>
+      <button class="btn gold" id="shop">🛒 Dükkân</button></div></div>
+    <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Tüm konulardan karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>
+    ${THEMES.map((th, i) => {
+      const is = ISLANDS[th.id], boss = monster('boss-' + th.id, is.mon, true), bs = store.bosses[th.id] || 0;
+      const allDone = th.topics.every(t => tstat(t.id).best > 0) && bs > 0;
+      return `<section class="island" style="background:${is.bg}">
+        <span class="deco">${is.deco}</span>${allDone ? '<span class="done">✔ Ada kurtarıldı</span>' : ''}
+        <h2>${i + 1}. Ada · ${is.name}<small>${th.name}</small></h2>
+        <div class="path">
+          ${th.topics.map(t => { const s = tstat(t.id).best; return `<button class="node ${s ? 'won' : ''}" data-id="${t.id}"><span class="dot">${t.ic}</span><span class="lbl">${t.name}</span><span class="st">${starRow(s)}</span></button>`; }).join('')}
+          <button class="node boss ${bs ? 'won' : ''}" data-boss="${th.id}"><span class="dot">${boss.svg}</span><span class="lbl">👑 ${boss.name}</span><span class="st">${starRow(bs)}</span></button>
+        </div></section>`;
+    }).join('')}`;
+  wireTop(map);
+  $('#shop').onclick = () => { sndTap(); shop('hat'); };
+  $('#arena').onclick = () => { sndTap(); startBattle({ mode: 'arena' }); };
+  app.querySelectorAll('.node[data-id]').forEach(b => b.onclick = () => { sndTap(); startBattle({ mode: 'level', topic: b.dataset.id }); });
+  app.querySelectorAll('.node[data-boss]').forEach(b => b.onclick = () => { sndTap(); startBattle({ mode: 'boss', island: b.dataset.boss }); });
+  const y = sessionStorage.getItem('mapY'); window.scrollTo(0, y ? +y : 0);
+}
+window.addEventListener('scroll', () => { if ($('.island')) try { sessionStorage.setItem('mapY', window.scrollY); } catch (e) { } });
+
+/* ---------- Savaş ---------- */
+function startBattle(opt) {
+  const b = { mode: opt.mode, hearts: 3, combo: 0, coins: 0, asked: 0, firstRight: 0, kills: 0, seen: new Set() };
+  if (opt.mode === 'level') {
+    const t = TOPICS[opt.topic];
+    Object.assign(b, { topics: [t.id], island: t.theme.id, title: t.name, maxHp: 8, seed: 'lvl-' + t.id, topic: t.id });
+  } else if (opt.mode === 'boss') {
+    const th = THEMES.find(x => x.id === opt.island);
+    Object.assign(b, { topics: th.topics.map(t => t.id), island: th.id, title: ISLANDS[th.id].name + ' · Boss', maxHp: 12, seed: 'boss-' + th.id, boss: true });
+  } else {
+    Object.assign(b, { topics: Object.keys(TOPICS), island: pick(Object.keys(ISLANDS)), title: 'Arena', maxHp: 3, seed: 'arena-' + Math.random() });
   }
-  S = { ids, title, qs, i: 0, right: 0, mixed: ids.length > 1 };
-  showQ();
+  b.hp = b.maxHp;
+  b.mon = monster(b.seed, ISLANDS[b.island].mon, !!b.boss);
+  B = b;
+  renderBattle(true);
+  nextQ();
 }
 
-function showQ() {
-  const q = S.qs[S.i];
+function renderBattle(enter) {
+  const is = ISLANDS[B.island];
+  app.innerHTML = `
+    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button>
+      <div class="grow"><h1>${B.title}<small>${B.mode === 'arena' ? 'Yenilen canavar: <b id="kills">' + B.kills + '</b> · Rekor: ' + store.arenaBest : B.mode === 'boss' ? 'Adanın tüm konuları' : ISLANDS[B.island].name}</small></h1></div>
+      <div class="pill coin" id="coins">🪙 ${store.coins}</div></div>
+    <div class="scene" style="background:${is.sky}">
+      <div class="ground" style="background:${is.ground}"></div>
+      <div class="lives" id="lives"></div>
+      <div class="hp"><div class="nm" id="mname">${B.mon.name}</div><div class="tr"><div class="fl" id="hpbar"></div></div></div>
+      <div class="hero idle" id="hero">${heroSVG()}</div>
+      <div class="mon ${enter ? 'enter' : ''}" id="mon"><div class="idle">${B.mon.svg}</div></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div id="qarea"></div>`;
+  $('#back').onclick = () => ask('Savaşı bırakıp haritaya dönelim mi?', map);
+  updateHud();
+}
+function updateHud() {
+  $('#lives').textContent = '❤️'.repeat(B.hearts) + '🤍'.repeat(3 - B.hearts);
+  $('#hpbar').style.width = Math.max(0, B.hp / B.maxHp * 100) + '%';
+  $('#coins').textContent = '🪙 ' + store.coins;
+  if ($('#kills')) $('#kills').textContent = B.kills;
+}
+function addCoins(n) { store.coins += n; B.coins += n; save(); updateHud(); }
+function floatText(txt, cls = '') {
+  const d = document.createElement('div'); d.className = 'dmg ' + cls; d.textContent = txt;
+  $('.scene').appendChild(d); setTimeout(() => d.remove(), 950);
+}
+function comboText(txt) { const c = $('#combo'); c.textContent = txt; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
+
+function nextQ() {
+  let q, guard = 0;
+  do { const id = pick(B.topics); q = TOPICS[id].gen(); q.topic = id; } while (B.seen.has(q.q + (q.vis || '') + q.answer) && guard++ < 30);
+  B.seen.add(q.q + (q.vis || '') + q.answer);
+  B.asked++;
+  B.q = q;
+  showQ(q);
+}
+
+function showQ(q) {
   q.tries = 0;
   const layout = q.kind === 'choice' ? (q.layout === 'one' ? 'one' : q.layout === 'three' || q.choices.length === 3 ? 'three' : '') : '';
   const chCls = q.big ? 'huge' : q.small ? 'small' : '';
-  app.innerHTML = `
-    <div class="qbar">
-      <button class="iconbtn" id="back" aria-label="Geri">🏠</button>
-      <div class="progress"><div style="width:${S.i / ROUND * 100}%"></div></div>
-      <div class="pill">${S.i + 1}/${ROUND}</div>
-    </div>
-    <div class="qtitle">${S.mixed ? TOPICS[q.topic].ic + ' ' + TOPICS[q.topic].name : S.title}</div>
+  $('#qarea').innerHTML = `
     <div class="qcard" id="card">
       ${canSpeak ? '<button class="iconbtn speak" id="say" aria-label="Sesli oku">🗣️</button>' : ''}
+      <div class="qtitle">${TOPICS[q.topic].ic} ${TOPICS[q.topic].name}</div>
       <div class="qtext">${q.q}</div>
       ${q.vis ? `<div class="vis">${q.vis}</div>` : ''}
       ${q.kind === 'choice' ? `<div class="choices ${layout}">${q.choices.map((c, i) => `<button class="ch ${chCls}" data-i="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
@@ -862,36 +1084,28 @@ function showQ() {
         <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">✓</button></div>` : ''}
       ${q.kind === 'order' ? `<div class="slots">${q.answer.map(() => '<div class="slot"></div>').join('')}</div>
         <div class="choices">${q.items.map((c, i) => `<button class="ch" data-i="${i}">${c}</button>`).join('')}</div>
-        <button class="btn2" id="undo" style="width:100%;margin-top:10px">⌫ Geri al</button>` : ''}
+        <button class="btn wide" id="undo" style="margin-top:10px">⌫ Geri al</button>` : ''}
       <div id="fb"></div>
     </div>`;
-  $('#back').onclick = () => { if (S.i === 0) home(); else ask('Turu bırakıp ana sayfaya dönelim mi?', home); };
   if ($('#say')) $('#say').onclick = () => speak(q.q);
   if (q.kind === 'choice') wireChoice(q);
   if (q.kind === 'number') wireNumber(q);
   if (q.kind === 'order') wireOrder(q);
-  window.scrollTo(0, 0);
 }
 
 function wireChoice(q) {
   app.querySelectorAll('.ch').forEach(b => b.onclick = () => {
-    if (q.done) return;
-    const val = q.choices[+b.dataset.i];
-    const ok = val === String(q.answer);
-    if (ok) { b.classList.add('ok', 'pop'); }
-    else { b.classList.add('bad'); b.disabled = true; }
-    judge(q, ok, () => {
-      app.querySelectorAll('.ch').forEach(x => { x.disabled = true; if (q.choices[+x.dataset.i] === String(q.answer)) x.classList.add('ok'); });
-    });
+    if (q.done || q.busy) return;
+    const ok = q.choices[+b.dataset.i] === String(q.answer);
+    if (ok) b.classList.add('ok', 'pop'); else { b.classList.add('bad'); b.disabled = true; }
+    judge(q, ok, () => app.querySelectorAll('.ch').forEach(x => { x.disabled = true; if (q.choices[+x.dataset.i] === String(q.answer)) x.classList.add('ok'); }));
   });
 }
-
 function wireNumber(q) {
   let v = '';
-  const box = $('#ans');
-  const max = String(q.answer).length + 1;
+  const box = $('#ans'), max = Math.max(3, String(q.answer).length + 1);
   app.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
-    if (q.done) return;
+    if (q.done || q.busy) return;
     const d = b.dataset.d;
     box.classList.remove('bad');
     if (d === 'del') v = v.slice(0, -1);
@@ -899,87 +1113,210 @@ function wireNumber(q) {
       if (v === '') { box.classList.add('shake'); setTimeout(() => box.classList.remove('shake'), 400); return; }
       const ok = +v === q.answer;
       box.classList.add(ok ? 'ok' : 'bad');
-      judge(q, ok, () => { box.textContent = q.answer; box.classList.remove('bad'); box.classList.add('ok'); }, () => { v = ''; box.textContent = ''; });
+      judge(q, ok, () => { box.textContent = q.answer; box.classList.remove('bad'); box.classList.add('ok'); }, () => { v = ''; setTimeout(() => { if (!q.done) box.textContent = ''; }, 600); });
       return;
-    } else if (v.length < Math.max(3, max)) { v = (v === '0' ? '' : v) + d; sndTap(); }
+    } else if (v.length < max) { v = (v === '0' ? '' : v) + d; sndTap(); }
     box.textContent = v;
   });
 }
-
 function wireOrder(q) {
   let picked = [];
   const slots = app.querySelectorAll('.slot'), btns = app.querySelectorAll('.ch');
   const render = () => {
     slots.forEach((s, i) => { s.textContent = picked[i] !== undefined ? q.items[picked[i]] : ''; s.classList.toggle('filled', picked[i] !== undefined); s.style.borderColor = ''; });
-    btns.forEach((b, i) => b.disabled = picked.includes(i) || q.done);
-    btns.forEach((b, i) => b.style.opacity = picked.includes(i) ? .35 : 1);
+    btns.forEach((b, i) => { b.disabled = picked.includes(i) || q.done; b.style.opacity = picked.includes(i) ? .35 : 1; });
   };
   btns.forEach(b => b.onclick = () => {
-    if (q.done) return;
+    if (q.done || q.busy) return;
     picked.push(+b.dataset.i); sndTap(); render();
     if (picked.length === q.items.length) {
-      const got = picked.map(i => q.items[i]);
-      const ok = got.every((x, i) => x === q.answer[i]);
+      const ok = picked.every((p, i) => q.items[p] === q.answer[i]);
       judge(q, ok, () => { picked = q.answer.map(a => q.items.indexOf(a)); render(); slots.forEach(s => s.style.borderColor = 'var(--ok)'); },
-        () => { setTimeout(() => { picked = []; render(); }, 700); });
+        () => setTimeout(() => { picked = []; render(); }, 700));
     }
   });
   $('#undo').onclick = () => { if (!q.done) { picked.pop(); render(); } };
   render();
 }
 
-// İlk yanlışta bir hak daha verilir; ikinci yanlışta doğru cevap ve açıklama gösterilir.
-function judge(q, ok, reveal, retry) {
-  const fb = $('#fb');
+// Doğru: canavara vuruş. İlk yanlış: canavar güler, bir hak daha. İkinci yanlış: canavar vurur, kalp gider.
+async function judge(q, ok, reveal, retry) {
+  const fb = $('#fb'), hero = $('#hero'), mon = $('#mon');
   q.tries++;
+  q.busy = true;
   if (ok) {
     q.done = true;
-    if (q.tries === 1) S.right++;
-    q.result = q.tries === 1;
+    const first = q.tries === 1;
+    const st = tstat(q.topic); st.total++; if (first) st.right++; save();
     sndOk();
-    fb.innerHTML = `<div class="feedback ok">${pick(['Harika! 🎉', 'Süpersin! ⭐', 'Aferin Atlas! 👏', 'Doğru! 💪', 'Bravo! 🌟'])}${q.tries > 1 ? ' İkinci denemede buldun.' : ''}</div><button class="next" id="next">${S.i + 1 < ROUND ? 'Sonraki soru ➜' : 'Sonucu gör 🏁'}</button>`;
-  } else if (q.tries === 1) {
+    if (first) {
+      B.firstRight++; B.combo++;
+      fb.innerHTML = `<div class="feedback ok">${pick(['Harika! 💥', 'Süper vuruş! ⭐', 'Aferin Atlas! 👏', 'Bravo! 🌟', 'Doğru! 💪'])}</div>`;
+      await attack();
+      const bonus = B.combo >= 3 ? 1 : 0;
+      addCoins(3 + bonus); sndCoin();
+      if (B.combo >= 3) comboText(`KOMBO x${B.combo}!`);
+    } else {
+      B.combo = 0;
+      fb.innerHTML = `<div class="feedback ok">Buldun! 👍 Canavar kalkanıyla korundu 🛡️</div>`;
+      addCoins(1);
+      mon.classList.add('laugh'); await wait(700); mon.classList.remove('laugh');
+    }
+    if (B.hp <= 0) return monsterDown();
+    await wait(first ? 650 : 500);
+    nextQ();
+    return;
+  }
+  B.combo = 0;
+  if (q.tries === 1) {
     sndBad();
     $('#card').classList.add('shake'); setTimeout(() => $('#card') && $('#card').classList.remove('shake'), 400);
-    fb.innerHTML = `<div class="feedback try">Olmadı, bir daha dene! 💪</div>`;
+    mon.classList.add('laugh'); setTimeout(() => mon.classList.remove('laugh'), 700);
+    fb.innerHTML = `<div class="feedback try">Hı hı hı! Canavar kaçtı. Bir daha dene! 💪</div>`;
     if (retry) retry();
+    q.busy = false;
     return;
-  } else {
-    q.done = true; q.result = false;
-    sndBad(); reveal();
-    fb.innerHTML = `<div class="feedback bad"><b>Doğru cevap:</b> ${Array.isArray(q.answer) ? q.answer.join(', ') : /<svg/.test(q.answer) ? 'yeşil olan' : esc(q.answer)}<br>💡 ${q.ex}</div><button class="next" id="next">${S.i + 1 < ROUND ? 'Sonraki soru ➜' : 'Sonucu gör 🏁'}</button>`;
   }
-  const st = tstat(q.topic); st.total++; if (q.result) st.right++; save();
-  $('#next').onclick = () => { S.i++; S.i < ROUND ? showQ() : result(); };
+  q.done = true;
+  const st = tstat(q.topic); st.total++; save();
+  reveal();
+  mon.classList.add('attack'); await wait(220); sndBad(); hero.classList.add('hurt'); mon.classList.remove('attack');
+  B.hearts--; updateHud();
+  await wait(450); hero.classList.remove('hurt');
+  fb.innerHTML = `<div class="feedback bad"><b>Doğru cevap:</b> ${Array.isArray(q.answer) ? q.answer.join(', ') : /<svg/.test(q.answer) ? 'yeşil olan' : esc(q.answer)}<br>💡 ${q.ex}</div>
+    <button class="next" id="next">${B.hearts > 0 ? 'Devam ➜' : 'Sonucu gör'}</button>`;
+  $('#next').onclick = () => B.hearts > 0 ? nextQ() : finish(false);
   $('#next').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function result() {
-  const r = S.right, st = r >= 9 ? 3 : r >= 7 ? 2 : r >= 5 ? 1 : 0;
-  let improved = false;
-  if (!S.mixed) {
-    const t = tstat(S.ids[0]); t.rounds++;
-    if (st > t.best) { t.best = st; improved = true; }
-  } else { store.mixRounds = (store.mixRounds || 0) + 1; }
-  store.lastPlayed = new Date().toISOString();
-  save();
-  const msg = st === 3 ? 'Muhteşem! 🏆' : st === 2 ? 'Çok iyi! 🌟' : st === 1 ? 'İyi gidiyorsun! 👍' : 'Biraz daha çalışalım! 💪';
-  app.innerHTML = `
-    <div class="result">
-      <div style="font-size:4rem">${st === 3 ? '🏆' : st >= 1 ? '🎉' : '🌱'}</div>
-      <h2>${msg}</h2>
-      <div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < st ? '' : 'off'}">⭐</span>`).join('')}</div>
-      <p>${ROUND} sorunun <b>${r}</b> tanesini ilk denemede doğru yaptın.${improved ? '<br>Yeni rekor!' : ''}</p>
-      <div class="row">
-        <button class="next" id="again">Tekrar oyna 🔁</button>
-        <button class="btn2" id="home">Konulara dön 🏠</button>
-      </div>
-    </div>`;
-  $('#again').onclick = () => start(S.ids, S.title);
-  $('#home').onclick = home;
-  if (st >= 2) { sndWin(); confetti(); }
+async function attack() {
+  const hero = $('#hero'), mon = $('#mon'), scene = $('.scene');
+  hero.classList.add('attack');
+  const p = document.createElement('div'); p.className = 'proj'; p.textContent = shopItem('wand', store.eq.wand).e;
+  scene.appendChild(p); void p.offsetWidth;
+  p.style.left = '74%'; p.style.bottom = '64px';
+  await wait(380);
+  p.remove(); hero.classList.remove('attack');
+  sndHit(); mon.classList.add('hit'); B.hp--; updateHud(); floatText('-1');
+  await wait(450); mon.classList.remove('hit');
 }
 
+async function monsterDown() {
+  const mon = $('#mon');
+  await wait(200);
+  mon.classList.add('dead'); sndWin();
+  if (B.mode === 'arena') {
+    B.kills++; addCoins(5); floatText('+5 🪙', 'heal');
+    await wait(700);
+    B.mon = monster('arena-' + Math.random(), ISLANDS[B.island = pick(Object.keys(ISLANDS))].mon, B.kills % 5 === 4);
+    B.maxHp = B.hp = 3 + Math.floor(B.kills / 4);
+    renderBattle(true);
+    nextQ();
+    return;
+  }
+  await wait(700);
+  finish(true);
+}
+
+function finish(win) {
+  const stars = win ? B.hearts : 0;
+  let record = false, extra = 0;
+  if (B.mode === 'level') {
+    const t = tstat(B.topic); t.rounds++;
+    if (stars > t.best) { t.best = stars; record = true; }
+  } else if (B.mode === 'boss') {
+    if (stars > (store.bosses[B.island] || 0)) { store.bosses[B.island] = stars; record = true; }
+  } else {
+    store.arenaRounds = (store.arenaRounds || 0) + 1;
+    if (B.kills > store.arenaBest) { store.arenaBest = B.kills; record = true; }
+  }
+  if (win) { extra = (B.boss ? 30 : 10) + stars * 5; store.coins += extra; B.coins += extra; }
+  store.lastPlayed = new Date().toISOString();
+  save();
+  let next = null;
+  if (B.mode === 'level') {
+    const th = TOPICS[B.topic].theme, i = th.topics.findIndex(t => t.id === B.topic);
+    next = i + 1 < th.topics.length ? { mode: 'level', topic: th.topics[i + 1].id } : { mode: 'boss', island: th.id };
+  }
+  const arena = B.mode === 'arena';
+  app.innerHTML = `
+    <div class="result">
+      <div class="art">${win ? heroSVG(store.eq, 150, 170) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}</div>
+      <h2>${arena ? `${B.kills} canavar yendin! ⚔️` : win ? (B.boss ? 'Boss yenildi! 🏆' : 'Canavar yenildi! 🎉') : 'Bu sefer canavar kazandı'}</h2>
+      ${arena ? '' : `<div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < stars ? '' : 'off'}">⭐</span>`).join('')}</div>`}
+      <p>${arena ? `Rekorun: ${store.arenaBest}` : win ? `Kalan kalp sayısı kadar yıldız kazandın.` : `Üzülme! Her deneme seni güçlendirir. Bir daha dene! 💪`}${record ? '<br><b>Yeni rekor!</b>' : ''}</p>
+      <div class="loot">🪙 +${B.coins} altın</div>
+      <div class="row">
+        ${win && next ? `<button class="next" id="nx">${next.mode === 'boss' ? 'Boss savaşına git 👑' : 'Sonraki bölüm ➜'}</button>` : ''}
+        <button class="${win && next ? 'btn wide' : 'next'}" id="again">Tekrar oyna 🔁</button>
+        <button class="btn wide" id="home">Haritaya dön 🗺️</button>
+      </div>
+    </div>`;
+  const opt = B.mode === 'level' ? { mode: 'level', topic: B.topic } : B.mode === 'boss' ? { mode: 'boss', island: B.island } : { mode: 'arena' };
+  if ($('#nx')) $('#nx').onclick = () => startBattle(next);
+  $('#again').onclick = () => startBattle(opt);
+  $('#home').onclick = map;
+  window.scrollTo(0, 0);
+  if (win || (arena && B.kills >= 3)) confetti(); else sndLose();
+}
+
+/* ---------- Dükkân ---------- */
+function shop(tab) {
+  const slot = SHOP[tab];
+  app.innerHTML = `
+    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle</small></h1></div><div class="pill coin">🪙 ${store.coins}</div></div>
+    <div class="shophero">${heroSVG(store.eq, 150, 180)}</div>
+    <div class="tabs">${Object.entries(SHOP).map(([k, s]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${s.label}</button>`).join('')}</div>
+    <div class="items">${slot.items.map(it => {
+      const own = owns(tab, it.id), eq = store.eq[tab] === it.id;
+      const pv = tab === 'hat' ? `<svg viewBox="26 -10 68 50">${hatSVG(it.id) || '<text x="60" y="28" text-anchor="middle" font-size="22">🚫</text>'}</svg>`
+        : tab === 'cape' ? `<svg viewBox="0 0 60 60"><defs><linearGradient id="rb2" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".5" stop-color="#8ac926"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs><path d="M20 6 L6 54 Q30 60 54 54 L40 6 Z" fill="${it.c === 'url(#rb)' ? 'url(#rb2)' : it.c}" stroke="#23304a" stroke-width="2.5"/></svg>`
+        : (it.e || '🚫');
+      return `<button class="item ${eq ? 'eq' : ''} ${!own && store.coins < it.price ? 'no' : ''}" data-id="${it.id}"><span class="pv">${pv}</span><b>${it.name}</b><span class="pr">${eq ? '✔ Takılı' : own ? 'Tak' : '🪙 ' + it.price}</span></button>`;
+    }).join('')}</div>`;
+  $('#back').onclick = map;
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { sndTap(); shop(b.dataset.t); });
+  app.querySelectorAll('.item').forEach(b => b.onclick = () => {
+    const it = shopItem(tab, b.dataset.id);
+    if (owns(tab, it.id)) { store.eq[tab] = it.id; save(); sndTap(); shop(tab); return; }
+    if (store.coins < it.price) { sndBad(); ask(`${it.name} için ${it.price - store.coins} altın daha lazım. Canavarları yenerek altın topla!`); return; }
+    ask(`${it.name} ${it.price} altın. Alalım mı?`, () => { store.coins -= it.price; store.owned[tab + ':' + it.id] = true; store.eq[tab] = it.id; save(); sndCoin(); shop(tab); });
+  });
+}
+
+/* ---------- Veli bölümü ---------- */
+function parent() {
+  const rows = THEMES.map(th => th.topics.map(t => {
+    const s = tstat(t.id), pct = s.total ? Math.round(s.right / s.total * 100) : null;
+    return `<tr><td>${t.ic} ${t.name}</td><td class="r">${s.total}</td><td class="r" style="color:${pct === null ? '#999' : pct >= 80 ? 'var(--ok)' : pct >= 60 ? '#b07d00' : 'var(--bad)'}">${pct === null ? '–' : pct + '%'}</td><td class="r">${'★'.repeat(s.best) || '–'}</td></tr>`;
+  }).join('')).join('');
+  const weak = Object.entries(store.topics).filter(([, s]) => s.total >= 5 && s.right / s.total < .7).map(([id]) => TOPICS[id] && TOPICS[id].name).filter(Boolean);
+  app.innerHTML = `
+    <div class="parent">
+      <div class="bar"><button class="iconbtn" id="back">🗺️</button><div class="grow"><h1>Veli Bölümü<small>Atlas'ın ilerlemesi</small></h1></div></div>
+      <p>Her bölümde bir canavar var. İlk denemedeki doğru cevap canavara vurur (8 vuruşta yenilir; boss 12). Yanlışta bir hak daha verilir; ikinci yanlışta doğru cevap ve kısa açıklama gösterilir, Atlas bir kalp kaybeder. Canavar yenildiğinde kalan kalp sayısı kadar yıldız kazanılır. Altınlar yalnızca oyun içi süs eşyaları içindir.</p>
+      ${weak.length ? `<p><b>Tekrar önerilen konular:</b> ${weak.join(', ')}</p>` : ''}
+      <table><tr><th>Konu</th><th class="r">Soru</th><th class="r">İlk denemede doğru</th><th class="r">En iyi</th></tr>${rows}</table>
+      <p>Boss yıldızları: ${THEMES.map(th => ISLANDS[th.id].name + ' ' + ('★'.repeat(store.bosses[th.id] || 0) || '–')).join(' · ')}<br>
+      Arena rekoru: ${store.arenaBest} canavar · Toplam altın: ${store.coins}${store.lastPlayed ? '<br>Son çalışma: ' + new Date(store.lastPlayed).toLocaleString('tr-TR') : ''}</p>
+      <h3>Müfredat</h3>
+      <p>Konular, MEB Türkiye Yüzyılı Maarif Modeli 2. sınıf matematik programının altı temasına göre düzenlendi. Her ada bir tema. İlerleme yalnızca bu cihazda saklanır, internete gönderilmez.</p>
+      <button class="btn wide" id="reset" style="margin-top:8px;color:var(--bad)">İlerlemeyi sıfırla</button>
+    </div>`;
+  $('#back').onclick = map;
+  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = { hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }; store.arenaBest = 0; save(); parent(); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Ortak ---------- */
+function ask(msg, onYes) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = onYes
+    ? `<div>${msg}<div class="row"><button class="btn" data-a="0">Hayır</button><button class="btn go" data-a="1">Evet</button></div></div>`
+    : `<div>${msg}<div class="row" style="grid-template-columns:1fr"><button class="btn go" data-a="0">Tamam</button></div></div>`;
+  m.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (a === undefined && e.target !== m) return; m.remove(); if (a === '1' && onYes) onYes(); };
+  document.body.appendChild(m);
+}
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
   const colors = ['#3a86ff', '#ff6b35', '#ffb703', '#2a9d8f', '#e63985', '#8338ec'];
@@ -992,42 +1329,9 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 4500);
 }
 
-function parent() {
-  const rows = THEMES.map(th => th.topics.map(t => {
-    const s = tstat(t.id), pct = s.total ? Math.round(s.right / s.total * 100) : null;
-    return `<tr><td>${t.ic} ${t.name}</td><td class="r">${s.total}</td><td class="r" style="color:${pct === null ? '#999' : pct >= 80 ? 'var(--ok)' : pct >= 60 ? '#b07d00' : 'var(--bad)'}">${pct === null ? '–' : pct + '%'}</td><td class="r">${'★'.repeat(s.best) || '–'}</td></tr>`;
-  }).join('')).join('');
-  const weak = Object.entries(store.topics).filter(([, s]) => s.total >= 5 && s.right / s.total < .7).map(([id]) => TOPICS[id] && TOPICS[id].name).filter(Boolean);
-  app.innerHTML = `
-    <div class="parent">
-      <div class="top"><button class="iconbtn" id="back">🏠</button><h1>Veli Bölümü<small>Atlas'ın ilerlemesi</small></h1></div>
-      <p>Her konuda 10 soruluk turlar var. İlk denemede doğru cevaplar sayılır; yanlışta bir hak daha verilir, ikinci yanlışta doğru cevap ve kısa bir açıklama gösterilir. 9–10 doğru: 3 yıldız, 7–8: 2 yıldız, 5–6: 1 yıldız.</p>
-      ${weak.length ? `<p><b>Tekrar önerilen konular:</b> ${weak.join(', ')}</p>` : ''}
-      <table><tr><th>Konu</th><th class="r">Soru</th><th class="r">Doğru</th><th class="r">En iyi</th></tr>${rows}</table>
-      <p>Karışık tekrar turu: ${store.mixRounds || 0}${store.lastPlayed ? ' · Son çalışma: ' + new Date(store.lastPlayed).toLocaleString('tr-TR') : ''}</p>
-      <h3>Müfredat</h3>
-      <p>Konular, MEB Türkiye Yüzyılı Maarif Modeli 2. sınıf matematik programının altı temasına göre düzenlendi. İlerleme yalnızca bu cihazda saklanır, internete gönderilmez.</p>
-      <button class="btn2" id="reset" style="width:100%;margin-top:10px;color:var(--bad)">İlerlemeyi sıfırla</button>
-    </div>`;
-  $('#back').onclick = home;
-  $('#reset').onclick = () => ask('Tüm yıldızlar ve istatistikler silinsin mi?', () => { store.topics = {}; store.mixRounds = 0; save(); parent(); });
-}
-
-// Sayfa içi onay penceresi (confirm() bazı uygulama görünümlerinde çalışmaz)
-function ask(msg, onYes) {
-  const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div>${msg}<div class="row"><button class="btn2" data-a="0">Hayır</button><button class="btn2" data-a="1" style="background:var(--t1);color:#fff;border-color:#2560c4">Evet</button></div></div>`;
-  m.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (a === undefined && e.target !== m) return; m.remove(); if (a === '1') onYes(); };
-  document.body.appendChild(m);
-}
-
-// Test ve hata ayıklama için dışarı aç
-window.__MAT = { THEMES, TOPICS };
-
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => { });
-}
-home();
+window.__MAT = { THEMES, TOPICS, store, startBattle, get B() { return B; } };
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+map();
 </script>
 </body>
 </html>

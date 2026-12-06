@@ -33,12 +33,14 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 | **6. Veriye Dayalı Araştırma** | Çetele ve sıklık tablosu | Çetele ve Tablo |
 | | Şekil grafiği okuma ve yorumlama | Şekil Grafiği |
 
-## Nasıl çalışır?
+## Oyun nasıl oynanır?
 
-- Her kartta 10 soruluk bir tur var. Sorular her seferinde rastgele üretilir, ezber olmaz.
-- Yanlışta bir hak daha verilir. İkinci yanlışta doğru cevap ve kısa bir açıklama gösterilir.
-- İlk denemedeki doğrulara göre yıldız: 9–10 doğru ★★★, 7–8 ★★, 5–6 ★.
-- **Karışık Tekrar**: tüm konulardan karışık 10 soru.
-- **Veli bölümü** (👪): her konunun doğru yüzdesi, en iyi yıldızı ve tekrar önerilen konular.
+- Her tema bir **ada**, her konu adada bir **bölüm**. Her bölümde bir canavar var; her adanın sonunda bir **boss** bekliyor (adanın tüm konularından karışık sorular).
+- İlk denemede doğru cevap Atlas'ın sihriyle canavara **vurur**. Normal canavar 8, boss 12 vuruşta yenilir. Sorular her seferinde yeniden üretilir.
+- Yanlışta canavar güler ve bir hak daha verilir. İkinci yanlışta canavar vurur, Atlas **bir kalp** kaybeder; doğru cevap ve kısa açıklama gösterilir. 3 kalp bitince bölüm kaybedilir.
+- Canavar yenilince kalan kalp sayısı kadar **yıldız** (1–3) kazanılır.
+- Doğru cevaplar **altın** kazandırır (üst üste 3 doğruda kombo bonusu). Altınlarla **dükkândan** Atlas'a şapka, pelerin, evcil dost ve sihir efekti alınır.
+- **Arena**: tüm konulardan karışık sorularla art arda canavarlar; amaç rekor kırmak.
+- **Veli bölümü** (👪): her konunun ilk denemede doğru yüzdesi, en iyi yıldızı ve tekrar önerilen konular.
 - 🗣️ düğmesi soruyu sesli okur (telefonun Türkçe sesi varsa).
 - İlerleme yalnızca cihazda saklanır; internet gerekmez, veri gönderilmez.
