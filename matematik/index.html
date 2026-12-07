@@ -100,6 +100,17 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .startflag { position: absolute; transform: translate(-50%, -50%); background: #e0503a; color: #fff; font-weight: 900; font-size: .8rem; padding: 3px 10px; border-radius: 10px; z-index: 1; box-shadow: 0 3px 0 #8a2a1b; }
 .board .ship { position: absolute; width: 66px; height: 58px; margin: 0; transform: translate(-50%, -70%); z-index: 4; pointer-events: none; }
 .mapfloat { position: absolute; transform: translate(-50%, -50%); background: #fff; color: #23304a; font-weight: 900; font-size: .85rem; padding: 4px 10px; border-radius: 12px; z-index: 5; white-space: nowrap; animation: up 1.6s forwards; }
+.board.world { margin-bottom: 14px; }
+.wisl { position: absolute; width: 150px; margin-left: -75px; margin-top: -50px; display: flex; flex-direction: column; align-items: center; z-index: 2; }
+.wisl .bossimg { position: relative; width: 78px; height: 78px; border-radius: 50%; background: #2b2140; border: 4px solid var(--gold); display: grid; place-items: center; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.wisl .bossimg svg { width: 68px; height: 68px; }
+.wisl .nm { margin-top: 4px; background: #fff6d6; color: #5b3a1e; border: 3px solid #a0662f; border-radius: 12px; padding: 2px 8px; font-size: .76rem; font-weight: 900; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.wisl .pr { margin-top: 3px; font-size: .74rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.wisl .lk, .wisl .ok { position: absolute; right: -8px; bottom: -6px; font-style: normal; font-size: 1.2rem; }
+.wisl .ok { background: var(--ok); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font-size: .9rem; font-weight: 900; border: 2px solid #fff; }
+.wisl.locked .bossimg { filter: grayscale(1) brightness(.7); border-color: #999; }
+.wisl.locked .nm { background: #e5e5e5; color: #666; border-color: #999; }
+.wisl.unlock { animation: unlock .9s ease-out; }
 /* Deniz haritası */
 .sea { position: relative; border-radius: 28px; padding: 14px 10px 18px; margin-bottom: 14px; overflow: hidden;
   background: radial-gradient(circle at 20% 12%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0 / 46px 40px, radial-gradient(circle at 70% 60%, rgba(255,255,255,.14) 0 2px, transparent 3px) 0 0 / 58px 52px, linear-gradient(#5cc6e8, #2f8fc4 60%, #2378ad); }
@@ -1481,7 +1492,7 @@ function shipSVG(withAtlas = true) {
   </g></svg>`;
 }
 
-/* ---------- Harita: dikey tahta oyunu ---------- */
+/* ---------- Haritalar: dünya haritası + ada iç haritası ---------- */
 const MW = 400;
 const ISL_LOOK = {
   t1: { g: '#5fb04a', g2: '#7cc85f', deco: ['🌳', '🌴', '🍄', '🌲'] },
@@ -1491,147 +1502,160 @@ const ISL_LOOK = {
   t5: { g: '#5fb88f', g2: '#86d1ad', deco: ['🦋', '🌸', '🪷', '🐸'] },
   t6: { g: '#b9a7e6', g2: '#d3c6f3', deco: ['☁️', '🌈', '🎈', '⭐'] },
 };
-let LAYOUT = null;
-function boardLayout() {
-  if (LAYOUT) return LAYOUT;
-  const nodes = [], islands = [];
-  let cur = 0, num = 0;
-  THEMES.forEach((th, i) => {
-    const tops = th.topics.length, pts = [], y0 = cur - 78;
-    if (tops >= 4) {
-      const rows = Math.ceil(tops / 3);
-      for (let k = 0; k < tops; k++) {
-        const r = Math.floor(k / 3), c = k % 3, fwd = r % 2 === 0, len = Math.min(3, tops - r * 3);
-        const xs = len === 3 ? [80, 200, 320] : len === 2 ? [140, 260] : [200];
-        pts.push([xs[fwd ? c : len - 1 - c], y0 - r * 108]);
-      }
-      pts.push([200, y0 - rows * 108 - 10]);
-    } else {
-      const left = i % 2 === 0, xs = left ? [118, 236] : [282, 164];
-      for (let k = 0; k < tops; k++) pts.push([xs[k], y0 - k * 78]);
-      pts.push([left ? 190 : 210, y0 - tops * 78 - 46]);
-    }
-    const look = ISL_LOOK[th.id], blobs = [];
-    pts.forEach((p, k) => { blobs.push([p[0], p[1], 62]); if (k) blobs.push([(p[0] + pts[k - 1][0]) / 2, (p[1] + pts[k - 1][1]) / 2, 56]); });
-    const deco = [];
-    const boss = pts[pts.length - 1];
-    if (tops >= 4) {
-      deco.push([boss[0] - 118, boss[1] + 20, look.deco[0], 46], [boss[0] + 118, boss[1] + 22, look.deco[1], 34]);
-      blobs.push([boss[0] - 112, boss[1] + 26, 52], [boss[0] + 112, boss[1] + 26, 50]);
-    } else {
-      const sx = i % 2 === 0 ? 318 : 82;
-      deco.push([sx, y0 - 70, look.deco[0], 50], [sx + (i % 2 === 0 ? -20 : 20), y0 + 6, look.deco[2], 26]);
-      blobs.push([sx, y0 - 66, 58], [sx + (i % 2 === 0 ? -30 : 30), y0 - 10, 44]);
-    }
-    deco.push([pts[0][0] + (pts[0][0] < 200 ? 44 : -44), pts[0][1] + 40, look.deco[3], 22]);
-    th.topics.forEach((t, k) => nodes.push({ x: pts[k][0], y: pts[k][1], kind: 'topic', id: t.id, isl: i, n: ++num }));
-    nodes.push({ x: boss[0], y: boss[1], kind: 'boss', id: th.id, isl: i, n: 0 });
-    const top = Math.min(...blobs.map(b => b[1] - b[2]));
-    islands.push({ i, blobs, deco, pts, top, bottom: cur, first: pts[0], boss });
-    cur = top - 150;
-  });
-  const minY = cur + 150 - 120, H = Math.round(-minY + 70), sh = v => v - minY;
-  nodes.forEach(n => n.y = sh(n.y));
-  islands.forEach(is => { is.blobs.forEach(b => b[1] = sh(b[1])); is.deco.forEach(d => d[1] = sh(d[1])); is.pts.forEach(p => p[1] = sh(p[1])); is.top = sh(is.top); is.bottom = sh(is.bottom); });
-  const routes = islands.slice(0, -1).map((is, i) => {
-    const a = is.boss, b = islands[i + 1].first, side = b[0] < 200 ? -1 : 1;
-    const cl = v => Math.max(48, Math.min(352, v));
-    return `M ${a[0]} ${a[1]} C ${cl(a[0] + side * 150)} ${a[1] - 120}, ${cl(b[0] + side * 150)} ${b[1] + 140}, ${b[0]} ${b[1]}`;
-  });
-  // denizdeki süsler
-  const rnd2 = seeded('deniz'), sea = [];
-  const SEA = ['🐠', '🐙', '🐳', '🐬', '🦀', '🐢', '🪸', '🐡', '⛵', '🎈'];
-  for (let k = 0, tries = 0; k < 16 && tries < 400; tries++) {
-    const x = 26 + rnd2() * 348, y = 30 + rnd2() * (H - 60);
-    const inIsl = islands.some(is => is.blobs.some(b => Math.hypot(b[0] - x, b[1] - y) < b[2] + 24));
-    if (inIsl || sea.some(s => Math.hypot(s[0] - x, s[1] - y) < 90)) continue;
-    sea.push([x, y, SEA[k % SEA.length]]); k++;
-  }
-  return (LAYOUT = { nodes, islands, routes, sea, H });
-}
-function boardSVG(L, hideFrom) {
-  const blob = (is, pad, fill) => is.blobs.map(b => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2] + pad}" fill="${fill}"/>`).join('');
-  return `<svg viewBox="0 0 ${MW} ${L.H}" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b86c5"/><stop offset=".5" stop-color="#3aa6d8"/><stop offset="1" stop-color="#5cc6e8"/></linearGradient>
-      <pattern id="wv" width="60" height="44" patternUnits="userSpaceOnUse"><path d="M6 14 q6 -6 12 0 t12 0" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M36 36 q5 -5 10 0 t10 0" stroke="#fff" stroke-opacity=".2" stroke-width="2" fill="none" stroke-linecap="round"/></pattern>
-      <filter id="gray"><feColorMatrix type="saturate" values=".12"/><feComponentTransfer><feFuncR type="linear" slope=".85"/><feFuncG type="linear" slope=".85"/><feFuncB type="linear" slope=".9"/></feComponentTransfer></filter>
-    </defs>
-    <rect width="${MW}" height="${L.H}" fill="url(#seaG)"/><rect width="${MW}" height="${L.H}" fill="url(#wv)"/>
-    ${L.routes.map((d, i) => `<path id="rt${i}" d="${d}" fill="none" stroke="#fff" stroke-opacity="${unlocked(i + 1) ? .95 : .5}" stroke-width="4" stroke-dasharray="11 10" stroke-linecap="round"/>`).join('')}
-    ${L.islands.map(is => {
-      const look = ISL_LOOK[THEMES[is.i].id], locked = !unlocked(is.i) || is.i === hideFrom;
-      const trail = 'M ' + is.pts.map(p => p.join(' ')).join(' L ');
-      return `<g class="isl" data-i="${is.i}" ${locked ? 'filter="url(#gray)"' : ''}>
-        ${blob(is, 22, 'rgba(255,255,255,.28)')}${blob(is, 10, '#f6dfae')}${blob(is, 0, look.g)}
-        ${is.blobs.map(b => `<circle cx="${b[0] - 8}" cy="${b[1] - 10}" r="${b[2] * .55}" fill="${look.g2}" opacity=".55"/>`).join('')}
-        <path d="${trail}" fill="none" stroke="#f9e7bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-        <path d="${trail}" fill="none" stroke="#d9b77a" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
-        ${is.deco.map(d => `<text x="${d[0]}" y="${d[1]}" font-size="${d[3]}" text-anchor="middle" dominant-baseline="middle">${d[2]}</text>`).join('')}
-      </g>`;
-    }).join('')}
-    ${L.sea.map(s => `<text x="${s[0]}" y="${s[1]}" font-size="24" text-anchor="middle" dominant-baseline="middle" opacity=".9">${s[2]}</text>`).join('')}
-    <text x="200" y="${L.islands[L.islands.length - 1].top - 34}" font-size="46" text-anchor="middle" dominant-baseline="middle">🏆</text>
-  </svg>`;
-}
 const pct = (L, x, y) => `left:${x / MW * 100}%;top:${y / L.H * 100}%`;
-// sıradaki oynanacak yer
-function frontNode(L) {
-  return L.nodes.find(n => unlocked(n.isl) && (n.kind === 'topic' ? !tstat(n.id).best : !store.bosses[n.id])) || L.nodes[L.nodes.length - 1];
+const SEA_DEFS = `<defs>
+  <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b86c5"/><stop offset=".5" stop-color="#3aa6d8"/><stop offset="1" stop-color="#5cc6e8"/></linearGradient>
+  <pattern id="wv" width="60" height="44" patternUnits="userSpaceOnUse"><path d="M6 14 q6 -6 12 0 t12 0" stroke="#fff" stroke-opacity=".28" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M36 36 q5 -5 10 0 t10 0" stroke="#fff" stroke-opacity=".2" stroke-width="2" fill="none" stroke-linecap="round"/></pattern>
+  <filter id="gray"><feColorMatrix type="saturate" values=".12"/><feComponentTransfer><feFuncR type="linear" slope=".85"/><feFuncG type="linear" slope=".85"/><feFuncB type="linear" slope=".9"/></feComponentTransfer></filter>
+</defs>`;
+const seaRect = H => `<rect width="${MW}" height="${H}" fill="url(#seaG)"/><rect width="${MW}" height="${H}" fill="url(#wv)"/>`;
+const blobSVG = (blobs, look, locked) => `<g ${locked ? 'filter="url(#gray)"' : ''}>
+  ${blobs.map(b => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2] + 22}" fill="rgba(255,255,255,.28)"/>`).join('')}
+  ${blobs.map(b => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2] + 10}" fill="#f6dfae"/>`).join('')}
+  ${blobs.map(b => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="${look.g}"/>`).join('')}
+  ${blobs.map(b => `<circle cx="${b[0] - 8}" cy="${b[1] - 10}" r="${b[2] * .55}" fill="${look.g2}" opacity=".55"/>`).join('')}</g>`;
+const emo = (x, y, e, size, op = 1) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="middle" opacity="${op}">${e}</text>`;
+function seaDeco(H, avoid, seed, count) {
+  const r = seeded(seed), out = [], SEA = ['🐠', '🐙', '🐳', '🐬', '🦀', '🐢', '🪸', '🐡', '⛵', '🎈'];
+  for (let k = 0, tries = 0; k < count && tries < 500; tries++) {
+    const x = 24 + r() * 352, y = 24 + r() * (H - 48);
+    if (avoid.some(b => Math.hypot(b[0] - x, b[1] - y) < b[2] + 26) || out.some(s => Math.hypot(s[0] - x, s[1] - y) < 80)) continue;
+    out.push([x, y, SEA[(k + seed.length) % SEA.length]]); k++;
+  }
+  return out.map(s => emo(s[0], s[1], s[2], 24, .9)).join('');
 }
+
+// Dünya haritası: 6 ada, aşağıdan yukarı
+let WORLD = null;
+function worldLayout() {
+  if (WORLD) return WORLD;
+  const H = 760, pos = [[118, 668], [284, 548], [116, 428], [284, 308], [116, 188], [284, 72]];
+  const islands = pos.map((p, i) => {
+    const r = seeded('ada' + i), blobs = [[p[0], p[1] + 4, 64]];
+    for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + r() * .8, d = 40 + r() * 14; blobs.push([p[0] + Math.cos(a) * d * 1.15, p[1] + 6 + Math.sin(a) * d * .7, 32 + r() * 12]); }
+    return { i, x: p[0], y: p[1], blobs };
+  });
+  const routes = islands.slice(0, -1).map((a, i) => {
+    const b = islands[i + 1], mx = (a.x + b.x) / 2;
+    return `M ${a.x} ${a.y} C ${mx} ${a.y + 10}, ${mx} ${b.y - 10}, ${b.x} ${b.y}`;
+  });
+  return (WORLD = { H, islands, routes, sea: seaDeco(H, islands.flatMap(is => is.blobs), 'dunya', 9) });
+}
+const islandStars = th => th.topics.reduce((a, t) => a + tstat(t.id).best, 0) + (store.bosses[th.id] || 0);
+const islandDone = th => th.topics.every(t => tstat(t.id).best > 0) && store.bosses[th.id] > 0;
+function frontIsland() { let f = 0; THEMES.forEach((_, i) => { if (unlocked(i)) f = i; }); return f; }
 
 function map(opt) {
   B = null;
   if (canSpeak) speechSynthesis.cancel();
   const sailFrom = opt && Number.isInteger(opt.sail) ? opt.sail : -1;
-  const L = boardLayout();
-  const done = THEMES.filter(th => th.topics.every(t => tstat(t.id).best > 0) && store.bosses[th.id] > 0).length;
-  const hideI = sailFrom >= 0 ? sailFrom + 1 : -1, islOpen = i => unlocked(i) && i !== hideI;
-  const tok = sailFrom >= 0 ? L.nodes.find(n => n.kind === 'boss' && n.isl === sailFrom) : frontNode(L);
-  const nextPlay = frontNode(L);
+  const W = worldLayout(), hideI = sailFrom >= 0 ? sailFrom + 1 : -1, open = i => unlocked(i) && i !== hideI;
+  const done = THEMES.filter(islandDone).length, tokI = sailFrom >= 0 ? sailFrom : frontIsland(), ti = W.islands[tokI];
   app.innerHTML = `
     <div class="logo"><span class="l1">Kim Korkar</span><span class="l2">Matematikten?</span><span class="l3">➕ ➖ ✖️ ➗</span></div>
     ${topBar('Macera Haritası', '2. sınıf · ' + done + '/6 ada kurtarıldı')}
     <div class="herocard"><div class="hs">${stage(84, 100, { idle: true })}</div>
-      <div><b>Kahraman Atlas</b><p>Doğru cevaplar canavarlara vurur. Altınlarla kendini süsle, dostunu besle!</p>
+      <div><b>Kahraman Atlas</b><p>Bir adaya dokun, canavarlarla savaş! Altınlarla kendini süsle, dostunu besle.</p>
       ${petBar()}<button class="btn gold" id="shop">🛒 Dükkân</button></div></div>
-    <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Açık adaların konularından karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>
-    <div class="board" id="board" style="padding-top:${L.H / MW * 100}%">
-      ${boardSVG(L, hideI)}
-      ${L.islands.map(is => { const th = THEMES[is.i], fx = is.first[0] < 200 ? 285 : 115;
-        return `<div class="iname ${islOpen(is.i) ? '' : 'off'}" data-i="${is.i}" style="${pct(L, fx, is.bottom + 4)}">${islOpen(is.i) ? '' : '🔒 '}${is.i + 1}. Ada · ${ISLANDS[th.id].name}</div>`; }).join('')}
-      ${L.nodes.map(n => {
-        const th = THEMES[n.isl], open = islOpen(n.isl);
-        if (n.kind === 'topic') {
-          const t = TOPICS[n.id], s = tstat(n.id).best;
-          return `<button class="bn ${s ? 'won' : ''} ${open ? '' : 'locked'} ${n === nextPlay && sailFrom < 0 ? 'cur' : ''}" data-id="${n.id}" data-isl="${n.isl}" style="${pct(L, n.x, n.y)}">
-            <span class="dot">${t.ic}<i class="num">${n.n}</i>${open ? '' : '<i class="lk">🔒</i>'}</span><span class="st">${starRow(s)}</span><span class="lb">${t.name}</span></button>`;
-        }
-        const bs = store.bosses[n.id] || 0, bopen = open && bossOpen(th), mon = monster('boss-' + th.id, th.id, true);
-        return `<button class="bn boss ${bs ? 'won' : ''} ${bopen ? '' : 'locked'} ${n === nextPlay && sailFrom < 0 ? 'cur' : ''}" data-boss="${n.id}" data-isl="${n.isl}" style="${pct(L, n.x, n.y)}">
-          <span class="dot">${mon.svg}<i class="num">👑</i>${bopen ? '' : '<i class="lk">🔒</i>'}</span><span class="st">${starRow(bs)}</span><span class="lb">${mon.name}</span></button>`;
-      }).join('')}
-      <div class="token" id="token" style="${pct(L, tok.x, tok.y)}">${heroSVG(store.eq, 36, 45)}</div>
-      <div class="startflag" style="${pct(L, L.nodes[0].x + 10, L.nodes[0].y + 96)}">🚩 BAŞLA</div>
-    </div>`;
+    <div class="board world" id="board" style="padding-top:${W.H / MW * 100}%">
+      <svg viewBox="0 0 ${MW} ${W.H}" xmlns="http://www.w3.org/2000/svg">${SEA_DEFS}${seaRect(W.H)}
+        ${W.routes.map((d, i) => `<path id="rt${i}" d="${d}" fill="none" stroke="#fff" stroke-opacity="${open(i + 1) ? .95 : .5}" stroke-width="4" stroke-dasharray="11 10" stroke-linecap="round"/>`).join('')}
+        ${W.islands.map(is => { const look = ISL_LOOK[THEMES[is.i].id];
+          return `<g class="isl" data-i="${is.i}">${blobSVG(is.blobs, look, !open(is.i))}${emo(is.x + (is.x < 200 ? 64 : -64), is.y - 30, look.deco[0], 34, open(is.i) ? 1 : .5)}${emo(is.x + (is.x < 200 ? -62 : 62), is.y + 22, look.deco[1], 24, open(is.i) ? 1 : .5)}</g>`; }).join('')}
+        ${W.sea}${emo(200, 34, '🏆', 40)}
+      </svg>
+      ${W.islands.map(is => { const th = THEMES[is.i], mon = monster('boss-' + th.id, th.id, true), o = open(is.i);
+        return `<button class="wisl ${o ? '' : 'locked'} ${islandDone(th) ? 'won' : ''}" data-i="${is.i}" style="${pct(W, is.x, is.y)}">
+          <span class="bossimg">${mon.svg}${o ? '' : '<i class="lk">🔒</i>'}${islandDone(th) ? '<i class="ok">✔</i>' : ''}</span>
+          <span class="nm">${is.i + 1}. Ada · ${ISLANDS[th.id].name}</span>
+          <span class="pr">${o ? `⭐ ${islandStars(th)}/${th.topics.length * 3 + 3}` : '🔒 Kilitli'}</span></button>`; }).join('')}
+      <div class="token" id="token" style="${pct(W, ti.x - 56, ti.y - 6)}">${heroSVG(store.eq, 36, 45)}</div>
+    </div>
+    <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Açık adaların konularından karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>`;
   wireTop(map);
   $('#shop').onclick = () => { sndTap(); shop('hat'); };
   $('#arena').onclick = () => { sndTap(); startBattle({ mode: 'arena' }); };
+  app.querySelectorAll('.wisl').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (!open(i)) { sndBad(); ask(`Bu ada henüz kapalı. Önce ${i}. Ada'nın boss'unu yen, sonra gemiyle buraya gel! ⛵`); return; }
+    sndTap(); islandMap(i);
+  });
+  if (sailFrom >= 0) return sailAnim(sailFrom);
+  window.scrollTo(0, 0);
+}
+
+// Ada iç haritası: bölümler numaralı duraklar, en üstte boss
+const ISLE = {};
+function islandLayout(i) {
+  if (ISLE[i]) return ISLE[i];
+  const th = THEMES[i], tops = th.topics.length, pts = [], y0 = -78, look = ISL_LOOK[th.id];
+  if (tops >= 4) {
+    const rows = Math.ceil(tops / 3);
+    for (let k = 0; k < tops; k++) {
+      const r = Math.floor(k / 3), c = k % 3, fwd = r % 2 === 0, len = Math.min(3, tops - r * 3);
+      const xs = len === 3 ? [80, 200, 320] : len === 2 ? [140, 260] : [200];
+      pts.push([xs[fwd ? c : len - 1 - c], y0 - r * 108]);
+    }
+    pts.push([200, y0 - rows * 108 - 14]);
+  } else {
+    const xs = [110, 290];
+    for (let k = 0; k < tops; k++) pts.push([xs[k], y0 - k * 40]);
+    pts.push([200, y0 - tops * 40 - 120]);
+  }
+  const blobs = [], deco = [], boss = pts[pts.length - 1];
+  pts.forEach((p, k) => { blobs.push([p[0], p[1], 62]); if (k) blobs.push([(p[0] + pts[k - 1][0]) / 2, (p[1] + pts[k - 1][1]) / 2, 56]); });
+  deco.push([boss[0] - 120, boss[1] + 18, look.deco[0], 46], [boss[0] + 120, boss[1] + 20, look.deco[1], 34]);
+  blobs.push([boss[0] - 112, boss[1] + 24, 54], [boss[0] + 112, boss[1] + 24, 52]);
+  if (tops < 4) { blobs.push([200, y0 + 6, 50]); deco.push([200, y0 + 4, look.deco[2], 30]); }
+  deco.push([pts[0][0] + 46, pts[0][1] + 44, look.deco[3], 22]);
+  const minY = Math.min(...blobs.map(b => b[1] - b[2])) - 60, maxY = Math.max(...blobs.map(b => b[1] + b[2])) + 64;
+  const sh = v => v - minY, H = Math.round(maxY - minY);
+  const nodes = th.topics.map((t, k) => ({ x: pts[k][0], y: sh(pts[k][1]), kind: 'topic', id: t.id, n: k + 1 }));
+  nodes.push({ x: boss[0], y: sh(boss[1]), kind: 'boss', id: th.id });
+  blobs.forEach(b => b[1] = sh(b[1])); deco.forEach(d => d[1] = sh(d[1])); pts.forEach(p => p[1] = sh(p[1]));
+  return (ISLE[i] = { H, nodes, blobs, deco, pts, sea: seaDeco(H, blobs, 'ic' + i, 5) });
+}
+function islandMap(i) {
+  B = null;
+  if (canSpeak) speechSynthesis.cancel();
+  const th = THEMES[i], L = islandLayout(i), look = ISL_LOOK[th.id], bopen = bossOpen(th);
+  const cur = L.nodes.find(n => n.kind === 'topic' ? !tstat(n.id).best : !store.bosses[n.id]) || L.nodes[L.nodes.length - 1];
+  const trail = 'M ' + L.pts.map(p => p.join(' ')).join(' L ');
+  app.innerHTML = `
+    <div class="bar"><button class="iconbtn" id="back" aria-label="Dünya haritası">🗺️</button>
+      <div class="grow"><h1>${i + 1}. Ada · ${ISLANDS[th.id].name}<small>${th.name} · ⭐ ${islandStars(th)}/${th.topics.length * 3 + 3}</small></h1></div>
+      <div class="pill coin">🪙 ${store.coins}</div></div>
+    <div class="board" id="board" style="padding-top:${L.H / MW * 100}%">
+      <svg viewBox="0 0 ${MW} ${L.H}" xmlns="http://www.w3.org/2000/svg">${SEA_DEFS}${seaRect(L.H)}${L.sea}
+        ${blobSVG(L.blobs, look, false)}
+        <path d="${trail}" fill="none" stroke="#f9e7bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        <path d="${trail}" fill="none" stroke="#d9b77a" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
+        ${L.deco.map(d => emo(d[0], d[1], d[2], d[3])).join('')}
+      </svg>
+      ${L.nodes.map(n => {
+        if (n.kind === 'topic') {
+          const t = TOPICS[n.id], s = tstat(n.id).best;
+          return `<button class="bn ${s ? 'won' : ''} ${n === cur ? 'cur' : ''}" data-id="${n.id}" style="${pct(L, n.x, n.y)}">
+            <span class="dot">${t.ic}<i class="num">${n.n}</i></span><span class="st">${starRow(s)}</span><span class="lb">${t.name}</span></button>`;
+        }
+        const bs = store.bosses[n.id] || 0, mon = monster('boss-' + th.id, th.id, true);
+        return `<button class="bn boss ${bs ? 'won' : ''} ${bopen ? '' : 'locked'} ${n === cur ? 'cur' : ''}" data-boss="${n.id}" style="${pct(L, n.x, n.y)}">
+          <span class="dot">${mon.svg}<i class="num">👑</i>${bopen ? '' : '<i class="lk">🔒</i>'}</span><span class="st">${starRow(bs)}</span><span class="lb">${mon.name}</span></button>`;
+      }).join('')}
+      <div class="token" id="token" style="${pct(L, cur.x, cur.y)}">${heroSVG(store.eq, 36, 45)}</div>
+      <div class="startflag" style="${pct(L, L.nodes[0].x, L.nodes[0].y + 96)}">🚩 BAŞLA</div>
+    </div>`;
+  $('#back').onclick = () => { sndTap(); map(); };
   app.querySelectorAll('.bn').forEach(b => b.onclick = () => {
-    const i = +b.dataset.isl, th = THEMES[i];
-    if (!islOpen(i)) { sndBad(); ask(`Bu ada henüz kapalı. Önce ${i}. Ada'nın boss'unu yen, sonra gemiyle buraya gel! ⛵`); return; }
     if (b.dataset.boss && !bossOpen(th)) { sndBad(); const left = th.topics.filter(t => !tstat(t.id).best).length; ask(`👑 Boss'un kapısı kilitli! Önce bu adadaki bütün bölümleri geç. (${left} bölüm kaldı)`); return; }
     sndTap();
     if (b.dataset.id) startBattle({ mode: 'level', topic: b.dataset.id }); else startBattle({ mode: 'boss', island: b.dataset.boss });
   });
-  if (sailFrom >= 0) return sailAnim(sailFrom);
-  const y = sessionStorage.getItem('mapY');
-  if (y) window.scrollTo(0, +y);
-  else $('#token').scrollIntoView({ block: 'center' });
+  const tk = $('#token'), r = tk.getBoundingClientRect();
+  window.scrollTo(0, Math.max(0, r.top + window.scrollY - innerHeight / 2));
 }
-window.addEventListener('scroll', () => { if ($('#board') && !$('.ship')) try { sessionStorage.setItem('mapY', window.scrollY); } catch (e) { } });
 
-// Atlas'ın zıplayarak bir noktadan diğerine gitmesi (tahta birimiyle)
+// Atlas'ın zıplayarak bir noktadan diğerine gitmesi (harita birimiyle)
 function hopTo(el, L, from, to, hops, ms) {
   const bw = $('#board').clientWidth / MW, dx = (to[0] - from[0]) * bw, dy = (to[1] - from[1]) * bw, fr = [];
   for (let k = 0; k <= hops * 4; k++) {
@@ -1641,42 +1665,41 @@ function hopTo(el, L, from, to, hops, ms) {
   for (let k = 0; k < hops; k++) setTimeout(() => tone([520 + k * 90], .06), (k + .5) * ms / hops);
   return el.animate(fr, { duration: ms, easing: 'linear', fill: 'forwards' }).finished.then(a => { el.style.cssText = pct(L, to[0], to[1]); a.cancel(); });
 }
-// Boss yenilince: Atlas gemiye biner, gemi kesikli rotada yeni adaya gider, Atlas iner
+// Boss yenilince (dünya haritasında): Atlas gemiye biner, gemi rotada yeni adaya gider, Atlas iner
 async function sailAnim(i) {
-  const L = boardLayout(), board = $('#board'), tokEl = $('#token');
-  const path = board.querySelector('#rt' + i);
+  const W = worldLayout(), board = $('#board'), tokEl = $('#token'), path = board && board.querySelector('#rt' + i);
   if (!path) return;
   const alive = () => board.isConnected;
-  const len = path.getTotalLength(), a = L.islands[i].boss, b = L.islands[i + 1].first;
+  const len = path.getTotalLength(), A = W.islands[i], Bi = W.islands[i + 1];
   let s0 = 0, s1 = len;
-  while (s0 < len && Math.hypot(path.getPointAtLength(s0).x - a[0], path.getPointAtLength(s0).y - a[1]) < 92) s0 += 4;
-  while (s1 > 0 && Math.hypot(path.getPointAtLength(s1).x - b[0], path.getPointAtLength(s1).y - b[1]) < 92) s1 -= 4;
+  const dist = (s, p) => { const q = path.getPointAtLength(s); return Math.hypot(q.x - p.x, q.y - p.y); };
+  while (s0 < len && dist(s0, A) < 84) s0 += 3;
+  while (s1 > 0 && dist(s1, Bi) < 84) s1 -= 3;
   const P0 = path.getPointAtLength(s0), P1 = path.getPointAtLength(s1);
   const ship = document.createElement('div'); ship.className = 'ship'; ship.innerHTML = shipSVG(false);
-  ship.style.cssText = pct(L, P0.x, P0.y); board.appendChild(ship);
+  ship.style.cssText = pct(W, P0.x, P0.y); board.appendChild(ship);
   const toPage = y => board.getBoundingClientRect().top + window.scrollY + y * board.clientWidth / MW;
-  window.scrollTo(0, toPage(a[1]) - innerHeight / 2);
-  await wait(700); if (!alive()) return;
+  window.scrollTo(0, toPage((A.y + Bi.y) / 2) - innerHeight / 2);
+  await wait(800); if (!alive()) return;
   // 1) Atlas gemiye zıplar
-  await hopTo(tokEl, L, a, [P0.x - 4, P0.y - 14], 3, 1100); if (!alive()) return;
+  await hopTo(tokEl, W, [A.x - 56, A.y - 6], [P0.x - 4, P0.y - 12], 3, 1100); if (!alive()) return;
   tokEl.style.cssText += ';visibility:hidden';
   ship.innerHTML = shipSVG(true); sndCoin();
   ship.animate([{ transform: 'translate(-50%,-70%)' }, { transform: 'translate(-50%,-56%)' }, { transform: 'translate(-50%,-74%)' }, { transform: 'translate(-50%,-70%)' }], 600);
-  floatOn(board, L, P0.x, P0.y - 50, '⚓ Yelkenler fora!');
+  floatOn(board, W, P0.x, P0.y - 52, '⚓ Yelkenler fora!');
   await wait(900); if (!alive()) return;
   // 2) Gemi rotada ilerler
   sndWhoosh();
-  const t0 = performance.now(), dur = 4200;
+  const t0 = performance.now(), dur = 3600;
   let lastX = P0.x;
   await new Promise(res => {
     const step = now => {
       if (!alive()) return res();
       const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       const pt = path.getPointAtLength(s0 + (s1 - s0) * e);
-      ship.style.left = pt.x / MW * 100 + '%'; ship.style.top = pt.y / L.H * 100 + '%';
-      if (Math.abs(pt.x - lastX) > .5) ship.classList.toggle('flip', pt.x < lastX);
+      ship.style.left = pt.x / MW * 100 + '%'; ship.style.top = pt.y / W.H * 100 + '%';
+      if (Math.abs(pt.x - lastX) > .3) ship.classList.toggle('flip', pt.x < lastX);
       lastX = pt.x;
-      window.scrollTo(0, toPage(pt.y) - innerHeight / 2);
       if (k < 1) requestAnimationFrame(step); else res();
     };
     requestAnimationFrame(step);
@@ -1684,16 +1707,16 @@ async function sailAnim(i) {
   if (!alive()) return;
   // 3) Atlas yeni adaya iner
   ship.innerHTML = shipSVG(false);
-  tokEl.style.cssText = pct(L, P1.x - 4, P1.y - 14);
-  await hopTo(tokEl, L, [P1.x - 4, P1.y - 14], b, 3, 1000); if (!alive()) return;
+  tokEl.style.cssText = pct(W, P1.x - 4, P1.y - 12);
+  await hopTo(tokEl, W, [P1.x - 4, P1.y - 12], [Bi.x - 56, Bi.y - 6], 3, 1000); if (!alive()) return;
   // 4) Ada açılır
-  const g = board.querySelector(`.isl[data-i="${i + 1}"]`); if (g) g.removeAttribute('filter');
-  board.querySelectorAll(`.bn[data-isl="${i + 1}"]`).forEach(x => { if (!x.dataset.boss) { x.classList.remove('locked'); const lk = x.querySelector('.lk'); if (lk) lk.remove(); } });
-  const nm = board.querySelector(`.iname[data-i="${i + 1}"]`); if (nm) { nm.classList.remove('off'); nm.textContent = nm.textContent.replace('🔒 ', ''); }
-  const fst = board.querySelector(`.bn[data-isl="${i + 1}"]`); if (fst) fst.classList.add('cur');
-  board.querySelector('#rt' + i).setAttribute('stroke-opacity', '.95');
+  const g = board.querySelector(`.isl[data-i="${i + 1}"] g`); if (g) g.removeAttribute('filter');
+  board.querySelectorAll(`.isl[data-i="${i + 1}"] text`).forEach(t => t.setAttribute('opacity', 1));
+  const w = board.querySelector(`.wisl[data-i="${i + 1}"]`);
+  if (w) { w.classList.remove('locked'); w.classList.add('unlock'); const lk = w.querySelector('.lk'); if (lk) lk.remove(); w.querySelector('.pr').textContent = `⭐ 0/${THEMES[i + 1].topics.length * 3 + 3}`; w.onclick = () => { sndTap(); islandMap(i + 1); }; }
+  path.setAttribute('stroke-opacity', '.95');
   sndWin(); confetti();
-  ask(`⛵ Atlas ${islandDat(ISLANDS[THEMES[i + 1].id].name)} ulaştı! Yeni canavarlar seni bekliyor.`);
+  ask(`⛵ Atlas ${islandDat(ISLANDS[THEMES[i + 1].id].name)} ulaştı! Yeni canavarlar seni bekliyor. Adaya dokun ve maceraya başla!`);
 }
 function floatOn(board, L, x, y, txt) {
   const d = document.createElement('div'); d.className = 'mapfloat'; d.textContent = txt; d.style.cssText = pct(L, x, y);
@@ -1740,7 +1763,7 @@ function renderBattle(enter) {
       <div class="combo" id="combo"></div>
     </div>
     <div id="qarea"></div>`;
-  $('#back').onclick = () => ask('Savaşı bırakıp haritaya dönelim mi?', map);
+  $('#back').onclick = () => ask('Savaşı bırakıp haritaya dönelim mi?', () => B && B.mode !== 'arena' ? islandMap(THEMES.findIndex(t => t.id === B.island)) : map());
   const m = $('#mon'); m.addEventListener('animationend', e => { if (e.animationName === 'enter') m.classList.remove('enter'); });
   updateHud();
 }
@@ -2132,7 +2155,7 @@ function finish(win, fled) {
   if ($('#nx')) $('#nx').onclick = () => startBattle(next);
   if ($('#sail')) $('#sail').onclick = () => map({ sail: thIdx });
   $('#again').onclick = () => startBattle(opt);
-  $('#home').onclick = () => map(firstBoss && sail ? { sail: thIdx } : undefined);
+  $('#home').onclick = () => arena ? map() : firstBoss && sail ? map({ sail: thIdx }) : islandMap(thIdx);
   window.scrollTo(0, 0);
   if (win || (arena && B.kills >= 3)) confetti(); else sndLose();
 }
