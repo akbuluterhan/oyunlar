@@ -90,8 +90,21 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.quake { animation: quake .3s; }
 .scene.quake.big { animation: quake .45s; }
 @keyframes quake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
-.mon.hit .e-n, .mon.dead .e-n { display: none; }
-.mon.hit .e-h, .mon.dead .e-h { display: inline; }
+.mon.hit .e-n, .mon.ko .e-n { display: none; }
+.mon.hit .e-h, .mon.ko .e-h { display: inline; }
+.mon.ko .idle { animation: none; }
+/* Ölüm sahnesi: sersemleme, devrilme, toz bulutu */
+.mon.dizzy { transform-origin: 50% 100%; animation: dizzy 1.4s ease-in-out; }
+@keyframes dizzy { 0% { transform: none; } 12% { transform: rotate(-13deg) translateX(-5px); } 30% { transform: rotate(11deg) translateX(5px); } 48% { transform: rotate(-10deg) translateX(-3px); } 66% { transform: rotate(8deg) translateX(3px); } 84% { transform: rotate(-5deg); } 100% { transform: rotate(3deg); } }
+.mon.fall { transform-origin: 18% 100%; animation: topple .75s forwards; }
+@keyframes topple { 0% { transform: rotate(3deg); animation-timing-function: cubic-bezier(.55, 0, .9, .4); } 62% { transform: rotate(-90deg); animation-timing-function: ease-out; } 76% { transform: rotate(-78deg) translateX(4px); animation-timing-function: ease-in; } 88% { transform: rotate(-90deg); } 94% { transform: rotate(-86deg); } 100% { transform: rotate(-90deg); } }
+.mon.poof { opacity: 0; transition: opacity .35s .2s; }
+.stars-orb { position: absolute; left: 50%; top: 20px; width: 0; height: 0; transform: scaleY(.38); z-index: 2; }
+.stars-orb span { position: absolute; left: -11px; top: -11px; font-size: 20px; line-height: 1; animation: orbit .85s linear infinite; }
+.stars-orb span:nth-child(2) { animation-delay: -.28s; }
+.stars-orb span:nth-child(3) { animation-delay: -.56s; }
+@keyframes orbit { from { transform: rotate(0deg) translateX(34px) rotate(0deg) scaleY(2.6); } to { transform: rotate(360deg) translateX(34px) rotate(-360deg) scaleY(2.6); } }
+.puff { position: absolute; border-radius: 50%; pointer-events: none; z-index: 3; background: radial-gradient(circle at 40% 35%, #ffffff 0%, #eceae4 45%, #c9c4b8 100%); box-shadow: inset -4px -5px 0 rgba(0,0,0,.08); }
 .mon .e-n { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
 .mon.boss { width: 134px; height: 134px; bottom: 8px; }
@@ -110,7 +123,6 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .mon.attack { transform: translateX(-58%) scale(1.08); }
 .mon.laugh { animation: laugh .7s; }
 @keyframes laugh { 0%,100% { transform: none; } 25% { transform: translateY(-14px) rotate(-6deg); } 50% { transform: translateY(0); } 75% { transform: translateY(-8px) rotate(6deg); } }
-.mon.dead { transform: translateY(30px) scale(.2) rotate(40deg); opacity: 0; }
 .mon.enter { animation: enter .5s; }
 @keyframes enter { from { transform: translateX(120%); } to { transform: none; } }
 .idle { animation: idle 2.4s ease-in-out infinite; }
@@ -1146,6 +1158,7 @@ function renderBattle(enter) {
     </div>
     <div id="qarea"></div>`;
   $('#back').onclick = () => ask('Savaşı bırakıp haritaya dönelim mi?', map);
+  const m = $('#mon'); m.addEventListener('animationend', e => { if (e.animationName === 'enter') m.classList.remove('enter'); });
   updateHud();
 }
 function updateHud() {
@@ -1383,14 +1396,51 @@ async function attack() {
   mon.classList.remove('hit'); hero.classList.remove('hop');
 }
 
+function dust(x, y, n, size, spread, up, ms) {
+  for (let i = 0; i < n; i++) {
+    const sz = size * (.7 + Math.random() * .6), ang = Math.PI + (i / (n - 1 || 1)) * Math.PI;
+    const d = fx('puff', x + rnd(-spread / 3, spread / 3), y, `width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px`);
+    const dx = Math.cos(ang) * spread * (.6 + Math.random() * .6), dy = Math.sin(ang) * up * (.5 + Math.random() * .7);
+    anim(d, [{ transform: 'scale(.25)', opacity: .95 }, { transform: `translate(${dx * .6}px,${dy * .6}px) scale(1.15)`, opacity: .95, offset: .45 },
+      { transform: `translate(${dx}px,${dy - 14}px) scale(1.5)`, opacity: 0 }], ms + rnd(-120, 160), 'cubic-bezier(.2,.7,.4,1)');
+  }
+}
+const sndDizzy = () => tone([1320, 1760, 1320, 1760, 1320], .07, 'sine', .11);
+const sndThud = () => tone([140, 90, 70], .16, 'triangle', .07);
+const sndPoof = () => tone([620, 420, 300, 220], .09, 'sawtooth', .05);
+
+// Canavar yenilince: yıldızlar döner ve sallanır, yana devrilir, toz bulutu olup kaybolur
 async function monsterDown() {
-  const mon = $('#mon'), tok = B;
+  const mon = $('#mon'), scene = $('.scene'), tok = B;
   const gone = () => B !== tok || !$('.scene');
-  await wait(200); if (gone()) return;
-  mon.classList.add('dead'); sndWin();
+  await wait(150); if (gone()) return;
+  mon.classList.remove('enter', 'hit', 'laugh'); mon.classList.add('ko', 'dizzy'); sndDizzy();
+  const orb = document.createElement('div'); orb.className = 'stars-orb'; orb.innerHTML = '<span>⭐</span><span>💫</span><span>⭐</span>';
+  mon.appendChild(orb);
+  await wait(1400); if (gone()) return;
+  orb.remove();
+  mon.classList.remove('dizzy'); mon.classList.add('fall');
+  await wait(470); if (gone()) return;
+  // yere çarpma
+  sndThud();
+  scene.classList.remove('quake'); void scene.offsetWidth; scene.classList.add('quake');
+  const sr = scene.getBoundingClientRect();
+  let mr = mon.getBoundingClientRect();
+  dust(mr.left - sr.left + mr.width * .5, sr.height - 18, 7, 22, 60, 12, 600);
+  await wait(650); if (gone()) return;
+  scene.classList.remove('quake');
+  // toz bulutu
+  sndPoof();
+  mr = mon.getBoundingClientRect();
+  const cx = mr.left - sr.left + mr.width / 2, cy = mr.top - sr.top + mr.height / 2;
+  dust(cx, cy + 10, 12, 46, 70, 60, 1000);
+  setTimeout(() => dust(cx, cy - 4, 6, 34, 40, 50, 900), 120);
+  mon.classList.add('poof');
+  await wait(450); if (gone()) return;
+  sndWin();
   if (B.mode === 'arena') {
     B.kills++; addCoins(5); floatText('+5 🪙', 'heal');
-    await wait(700); if (gone()) return;
+    await wait(900); if (gone()) return;
     B.island = pick(Object.keys(ISLANDS));
     B.mon = monster('arena-' + Math.random(), B.island, B.kills % 5 === 4);
     B.maxHp = B.hp = 3 + Math.floor(B.kills / 4);
@@ -1398,7 +1448,7 @@ async function monsterDown() {
     nextQ();
     return;
   }
-  await wait(700); if (gone()) return;
+  await wait(900); if (gone()) return;
   finish(true);
 }
 
