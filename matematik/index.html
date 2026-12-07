@@ -1779,7 +1779,12 @@ function voyage(i) {
     const A = THEMES[i], Bt = THEMES[i + 1]; if (!Bt) return resolve();
     const W = worldLayout(), wa = W.islands[i], wb = W.islands[i + 1];
     const lerp = (a, b, k) => a + (b - a) * k;
-    const PA = [132, 210], PB = [268, 500], SC = .6;
+    // Ekran oranına göre görünüm: telefonda uzun, PC'de geniş; adalar her zaman üst ve alt köşelere yakın
+    const ar = innerHeight / Math.max(1, innerWidth);
+    let vbW = 400, vbH = 400 * ar, vbX = 0;
+    if (vbH < 700) { vbH = 700; vbW = 700 / ar; vbX = (400 - vbW) / 2; }
+    const top = vbH * .07, use = vbH * .86;
+    const PA = [132, top + use * .17], PB = [268, top + use * .8], SC = .6;
     const isl = (w, P, th, locked) => {
       const mon = monster('boss-' + th.id, th.id, true);
       return `<g ${locked ? 'id="vB"' : ''}><g transform="translate(${P[0]} ${P[1]}) scale(${SC}) translate(${-w.x} ${-w.y})">${blobSVG(w.blobs, ISL_LOOK[th.id], locked)}</g>
@@ -1791,14 +1796,14 @@ function voyage(i) {
     const pts = [];
     for (let k = 0; k <= 80; k++) {
       const t = k / 80;
-      pts.push([lerp(165, 232, t) + Math.sin(t * Math.PI * 2) * 34, lerp(262, 452, t)]);
+      pts.push([lerp(165, 232, t) + Math.sin(t * Math.PI * 2) * 34, lerp(PA[1] + 52, PB[1] - 48, t)]);
     }
     const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
     const ov = document.createElement('div'); ov.className = 'cine voy';
-    ov.innerHTML = `<svg class="cs" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    ov.innerHTML = `<svg class="cs" viewBox="${vbX} 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg">
       ${SEA_DEFS}
-      <rect x="-200" y="-100" width="800" height="900" fill="url(#seaG)"/>
-      <rect id="vw" x="-200" y="-100" width="800" height="900" fill="url(#wv)"/>
+      <rect x="${vbX - 100}" y="-100" width="${vbW + 200}" height="${vbH + 200}" fill="url(#seaG)"/>
+      <rect id="vw" x="${vbX - 100}" y="-100" width="${vbW + 200}" height="${vbH + 200}" fill="url(#wv)"/>
       ${isl(wa, PA, A, false)}${isl(wb, PB, Bt, true)}
       <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>
       <path id="vtrail" d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9999"/>
@@ -1831,7 +1836,7 @@ function voyage(i) {
     let raf, done = false, t0 = performance.now(), lastFoam = 0, lastX = null, capSet = 0, revealed = false;
     const stopSea = seaNoise();
     const render = t => {
-      vw.setAttribute('x', -200 + (t * 12) % 60);
+      vw.setAttribute('x', vbX - 100 + (t * 12) % 60);
       const k = ease(Math.max(0, Math.min(1, (t - T0) / (T1 - T0)))), L = k * len, p = path.getPointAtLength(L);
       const bob = Math.sin(t * 3) * 1.5;
       ship.setAttribute('transform', `translate(${p.x} ${p.y + bob})`);
