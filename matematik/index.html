@@ -81,15 +81,32 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene .combo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #e63985, 0 0 12px #e63985; pointer-events: none; opacity: 0; }
 .scene .combo.show { animation: combo 1s forwards; }
 @keyframes combo { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
-.proj { position: absolute; font-size: 2rem; left: 26%; bottom: 72px; transition: left .38s ease-in, bottom .38s; pointer-events: none; z-index: 2; }
-.dmg { position: absolute; right: 14%; bottom: 120px; font-weight: 900; font-size: 1.7rem; color: #fff; text-shadow: 0 2px 0 #b8321f; animation: up .9s forwards; pointer-events: none; }
+.proj { position: absolute; font-size: 2rem; line-height: 1; pointer-events: none; z-index: 3; filter: drop-shadow(0 0 6px #fff); }
+.pt { position: absolute; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; z-index: 2; transform: translate(-50%, -50%); }
+.pt.star { background: none; width: auto; height: auto; font-size: 1.2rem; font-weight: 900; line-height: 1; }
+.ring { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 4px solid; pointer-events: none; z-index: 2; }
+.flash { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 40%, transparent 70%); pointer-events: none; z-index: 2; }
+.glow { position: absolute; width: 46px; height: 46px; border-radius: 50%; pointer-events: none; z-index: 2; }
+.scene.quake { animation: quake .3s; }
+.scene.quake.big { animation: quake .45s; }
+@keyframes quake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
+.mon.hit .e-n, .mon.dead .e-n { display: none; }
+.mon.hit .e-h, .mon.dead .e-h { display: inline; }
+.mon .e-n { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+.mon.boss { width: 134px; height: 134px; bottom: 8px; }
+.mon.boss svg { width: 134px; height: 134px; }
+.hero.charge { transform: translateX(-8px) rotate(-6deg) scale(.96); filter: drop-shadow(0 0 10px #ffd166); transition: transform .25s; }
+.hero.hop { animation: hop .45s; }
+@keyframes hop { 40% { transform: translateY(-14px); } }
+.dmg { position: absolute; right: 14%; bottom: 120px; font-weight: 900; font-size: 1.9rem; color: #fff; text-shadow: 0 2px 0 #b8321f, 0 0 8px #e0503a; animation: up .9s forwards; pointer-events: none; z-index: 4; }
 .dmg.heal { color: #ffe08a; text-shadow: 0 2px 0 #8a6100; }
-@keyframes up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-44px); } }
-.hero.attack { transform: translateX(22px) rotate(4deg); }
+@keyframes up { 0% { opacity: 0; transform: translateY(6px) scale(.4); } 20% { opacity: 1; transform: translateY(-6px) scale(1.35); } 40% { transform: translateY(-12px) scale(1); } 100% { opacity: 0; transform: translateY(-46px); } }
+.hero.attack { transform: translateX(26px) rotate(7deg); transition: transform .12s; }
 .hero.hurt { animation: hurt .5s; }
 @keyframes hurt { 0%,100% { transform: none; filter: none; } 20% { transform: translateX(-10px); filter: drop-shadow(0 0 8px red) saturate(2); } 50% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
-.mon.hit { animation: hit .45s; }
-@keyframes hit { 0%,100% { transform: none; filter: none; } 25% { transform: translateX(14px) rotate(6deg); filter: brightness(2.2); } 60% { transform: translateX(-6px); } }
+.mon.hit { animation: hit .5s; transform-origin: 50% 100%; }
+@keyframes hit { 0%, 100% { transform: none; filter: none; } 12% { transform: translateX(8px) scale(1.2, .78); filter: brightness(2.6); } 32% { transform: translateX(18px) rotate(9deg) scale(.9, 1.12); filter: brightness(1.4); } 58% { transform: translateX(-5px) rotate(-4deg) scale(1.04, .96); } 80% { transform: translateX(2px) rotate(1deg); } }
 .mon.attack { transform: translateX(-58%) scale(1.08); }
 .mon.laugh { animation: laugh .7s; }
 @keyframes laugh { 0%,100% { transform: none; } 25% { transform: translateY(-14px) rotate(-6deg); } 50% { transform: translateY(0); } 75% { transform: translateY(-8px) rotate(6deg); } }
@@ -893,32 +910,116 @@ function seeded(str) {
   for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
 }
-const NAME_A = ['Zıp', 'Pof', 'Gıd', 'Fıs', 'Tık', 'Lop', 'Hop', 'Vız', 'Bıd', 'Şap', 'Kıt', 'Mız'];
-const NAME_B = ['lak', 'zor', 'dık', 'şiş', 'muk', 'gaz', 'pır', 'tos', 'kur', 'mak'];
-function monster(seed, colors, boss = false) {
-  const r = seeded(seed);
-  const p = arr => arr[Math.floor(r() * arr.length)];
-  const color = p(colors), body = Math.floor(r() * 3), eyes = 1 + Math.floor(r() * 3), top = Math.floor(r() * 3), spots = r() < .5;
+const NAME_A = ['Zıp', 'Pof', 'Gıd', 'Fıs', 'Tık', 'Lop', 'Hop', 'Vız', 'Bıd', 'Şap', 'Kıt', 'Mız', 'Gulu', 'Bobi', 'Tıkır', 'Pıtı'];
+const NAME_B = ['lak', 'zor', 'dık', 'şiş', 'muk', 'gaz', 'pır', 'tos', 'kur', 'mak', 'dumbuk', 'zort'];
+// Rengi koyulaştır (amt < 0) ya da aç (amt > 0)
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = c => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(c => c.toString(16).padStart(2, '0')).join('');
+}
+// Her bölümün canavarı aynı "tohum"dan çizilir, böylece hep aynı görünür.
+function monster(seed, island, boss = false) {
+  const r = seeded(seed), p = arr => arr[Math.floor(r() * arr.length)], ch = x => r() < x;
+  const uid = 'm' + Math.floor(r() * 1e9).toString(36);
+  const color = p(ISLANDS[island].mon), dark = shade(color, -.45), light = shade(color, .45);
   const name = (boss ? 'Kral ' : '') + p(NAME_A) + p(NAME_B);
-  const st = 'stroke="#23304a" stroke-width="3" stroke-linejoin="round"';
-  let b = '<ellipse cx="65" cy="124" rx="40" ry="5" fill="rgba(0,0,0,.18)"/>';
-  b += `<ellipse cx="44" cy="116" rx="13" ry="8" fill="${color}" ${st}/><ellipse cx="86" cy="116" rx="13" ry="8" fill="${color}" ${st}/>`;
-  if (top === 0) b += `<path d="M38 40 L30 10 L52 32 Z M92 40 L100 10 L78 32 Z" fill="#fff3c4" ${st}/>`;
-  if (top === 1) b += `<path d="M48 34 Q40 16 34 10 M82 34 Q90 16 96 10" stroke="#23304a" stroke-width="3" fill="none"/><circle cx="34" cy="10" r="6" fill="#ffd166" ${st}/><circle cx="96" cy="10" r="6" fill="#ffd166" ${st}/>`;
-  if (body === 0) b += `<ellipse cx="65" cy="76" rx="46" ry="42" fill="${color}" ${st}/>`;
-  else if (body === 1) b += `<path d="M22 112 L22 70 Q22 26 65 26 Q108 26 108 70 L108 112 Q97 102 87 112 Q76 102 65 112 Q54 102 43 112 Q32 102 22 112 Z" fill="${color}" ${st}/>`;
-  else b += `<rect x="20" y="32" width="90" height="82" rx="26" fill="${color}" ${st}/>`;
-  if (top === 2) b += `<path d="M40 34 Q48 18 56 32 Q64 14 72 32 Q82 18 90 34" fill="${color}" ${st}/>`;
-  if (spots) b += `<circle cx="40" cy="90" r="6" fill="rgba(255,255,255,.25)"/><circle cx="92" cy="62" r="5" fill="rgba(255,255,255,.25)"/><circle cx="88" cy="96" r="4" fill="rgba(255,255,255,.25)"/>`;
-  const ex = eyes === 1 ? [65] : eyes === 2 ? [50, 80] : [44, 65, 86];
-  const er = eyes === 1 ? 15 : eyes === 2 ? 11 : 9;
-  ex.forEach((x, i) => {
-    const y = eyes === 3 && i === 1 ? 56 : 62;
-    b += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${st}/><circle cx="${x - 2}" cy="${y + 2}" r="${er * .45}" fill="#23304a"/><circle cx="${x - 4}" cy="${y - 1}" r="${er * .15}" fill="#fff"/>`;
+  const body = Math.floor(r() * 7), eyesT = Math.floor(r() * 5), mouthT = Math.floor(r() * 6);
+  const topT = Math.floor(r() * 7), pattern = Math.floor(r() * 4), limbs = Math.floor(r() * 3);
+  const wings = island === 't6' || ch(.18), arms = ch(.5), brows = ch(.35), blush = ch(.4);
+  const ink = '#23304a';
+  const S = `stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+
+  // Gövde şekilleri: [çizim öğeleri]; dış çizgi için önce kalın koyu, sonra dolgulu katman
+  let shapes;
+  switch (body) {
+    case 0: shapes = ['<ellipse cx="65" cy="74" rx="46" ry="42"/>']; break;
+    case 1: shapes = ['<path d="M22 112 L22 70 Q22 26 65 26 Q108 26 108 70 L108 112 Q97 102 87 112 Q76 102 65 112 Q54 102 43 112 Q32 102 22 112 Z"/>']; break;
+    case 2: shapes = ['<rect x="20" y="30" width="90" height="84" rx="26"/>']; break;
+    case 3: {
+      const pts = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * Math.PI * 2, rr = i % 2 ? 37 : 50; return `${(65 + rr * Math.cos(a)).toFixed(1)},${(74 + rr * Math.sin(a)).toFixed(1)}`; });
+      shapes = [`<polygon points="${pts.join(' ')}"/>`, '<circle cx="65" cy="74" r="39"/>']; break;
+    }
+    case 4: shapes = ['<path d="M65 26 C88 26 92 50 100 66 C114 92 100 116 65 116 C30 116 16 92 30 66 C38 50 42 26 65 26Z"/>']; break;
+    case 5: shapes = ['<path d="M20 104 Q18 40 65 30 Q112 40 110 104 Q104 116 98 104 Q92 118 84 104 Q76 112 70 104 Q62 120 54 104 Q46 112 40 104 Q32 116 20 104Z"/>']; break;
+    default: shapes = ['<circle cx="45" cy="58" r="24"/>', '<circle cx="85" cy="58" r="24"/>', '<circle cx="65" cy="46" r="24"/>', '<circle cx="34" cy="86" r="22"/>', '<circle cx="96" cy="86" r="22"/>', '<ellipse cx="65" cy="86" rx="40" ry="28"/>'];
+  }
+  const noFeet = body === 1 || body === 5;
+  const bodyOutline = `<g fill="${dark}" stroke="${ink}" stroke-width="7" stroke-linejoin="round">${shapes.join('')}</g>`;
+  const bodyFill = `<g fill="${color}">${shapes.join('')}</g>`;
+
+  let back = '', front = '';
+  back += '<ellipse cx="65" cy="124" rx="42" ry="5" fill="rgba(0,0,0,.18)"/>';
+  // Kanatlar
+  if (wings) {
+    const w = `M32 62 Q-2 26 2 74 Q12 64 16 80 Q22 68 30 82Z`;
+    back += `<path d="${w}" fill="${shade(color, -.25)}" ${S}/><path d="${w}" transform="translate(130 0) scale(-1 1)" fill="${shade(color, -.25)}" ${S}/>`;
+  }
+  // Ada süsü (arkada kalanlar)
+  if (island === 't5' && !wings) back += `<path d="M24 70 L4 58 L10 84Z" fill="${light}" ${S}/><path d="M106 70 L126 58 L120 84Z" fill="${light}" ${S}/>`;
+  // Kafa üstü (gövdenin arkasında)
+  switch (topT) {
+    case 0: back += `<path d="M40 44 L30 8 L56 34Z M90 44 L100 8 L74 34Z" fill="#fff3c4" ${S}/>`; break;
+    case 1: back += `<path d="M44 38 Q22 30 26 12 Q36 22 46 20 M86 38 Q108 30 104 12 Q94 22 84 20" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M44 38 Q22 30 26 12 Q36 22 46 20 M86 38 Q108 30 104 12 Q94 22 84 20" fill="none" stroke="#e9d8a6" stroke-width="5" stroke-linecap="round"/>`; break;
+    case 2: back += `<path d="M50 36 Q42 18 34 8 M80 36 Q88 18 96 8" stroke="${ink}" stroke-width="3" fill="none"/><circle cx="34" cy="8" r="6" fill="#ffd166" ${S}/><circle cx="96" cy="8" r="6" fill="#ffd166" ${S}/>`; break;
+    case 3: back += `<path d="M30 46 L34 14 L54 36Z M100 46 L96 14 L76 36Z" fill="${color}" ${S}/><path d="M36 38 L37 24 L46 34Z M94 38 L93 24 L84 34Z" fill="#ffb3c7"/>`; break;
+    case 4: back += `<circle cx="32" cy="38" r="13" fill="${color}" ${S}/><circle cx="98" cy="38" r="13" fill="${color}" ${S}/><circle cx="32" cy="38" r="6" fill="${light}"/><circle cx="98" cy="38" r="6" fill="${light}"/>`; break;
+    case 5: back += `<path d="M44 36 L48 10 L56 30 L62 4 L68 30 L76 8 L80 32 L88 14 L86 38Z" fill="${p(['#ff6b35', '#ffd166', '#2a9d4b', '#e63985'])}" ${S}/>`; break;
+  }
+  // Ayaklar / dokunaçlar / bacaklar
+  if (!noFeet) {
+    if (limbs === 0) back += `<ellipse cx="44" cy="116" rx="14" ry="8" fill="${dark}" ${S}/><ellipse cx="86" cy="116" rx="14" ry="8" fill="${dark}" ${S}/>`;
+    else if (limbs === 1) back += [34, 52, 78, 96].map((x, i) => `<path d="M${x} 100 Q${x + (i < 2 ? -8 : 8)} 112 ${x + (i < 2 ? 2 : -2)} 122" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x} 100 Q${x + (i < 2 ? -8 : 8)} 112 ${x + (i < 2 ? 2 : -2)} 122" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('');
+    else back += `<rect x="44" y="100" width="8" height="20" fill="${dark}" ${S}/><rect x="78" y="100" width="8" height="20" fill="${dark}" ${S}/><ellipse cx="46" cy="121" rx="11" ry="5" fill="${ink}"/><ellipse cx="84" cy="121" rx="11" ry="5" fill="${ink}"/>`;
+  }
+  // Kollar
+  if (arms) back += `<path d="M26 80 Q10 74 8 56" stroke="${ink}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M26 80 Q10 74 8 56" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="8" cy="54" r="7" fill="${light}" ${S}/>
+    <path d="M104 80 Q120 74 122 56" stroke="${ink}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M104 80 Q120 74 122 56" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="122" cy="54" r="7" fill="${light}" ${S}/>`;
+
+  // Desen (gövdeye kırpılmış)
+  let pat = '';
+  if (pattern === 1) pat = Array.from({ length: 6 }, () => `<circle cx="${20 + r() * 90}" cy="${36 + r() * 76}" r="${3 + r() * 6}" fill="${light}" opacity=".55"/>`).join('');
+  if (pattern === 2) pat = [0, 1, 2, 3].map(i => `<rect x="0" y="${44 + i * 20}" width="130" height="8" fill="${dark}" opacity=".35"/>`).join('');
+  if (pattern === 3) pat = `<ellipse cx="65" cy="98" rx="28" ry="22" fill="${light}" opacity=".8"/>`;
+  front += `<defs><clipPath id="${uid}">${shapes.join('')}</clipPath></defs><g clip-path="url(#${uid})">${pat}</g>`;
+
+  // Gözler: normal (kırpar) ve acıyan (✕) iki katman
+  let eyes;
+  switch (eyesT) {
+    case 0: eyes = [[65, 58, 17]]; break;
+    case 1: eyes = [[49, 60, 11], [81, 60, 11]]; break;
+    case 2: eyes = [[44, 62, 9], [65, 52, 10], [86, 62, 9]]; break;
+    case 3: eyes = [[48, 60, 13], [82, 62, 8]]; break;
+    default: eyes = [[44, 16, 10], [86, 16, 10]];
+  }
+  if (eyesT === 4) front += `<path d="M52 40 L46 24 M78 40 L84 24" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M52 40 L46 24 M78 40 L84 24" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`;
+  let en = '', eh = '';
+  eyes.forEach(([x, y, er]) => {
+    en += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${S}/><circle cx="${x - er * .25}" cy="${y + er * .1}" r="${er * .5}" fill="${ink}"/><circle cx="${x - er * .4}" cy="${y - er * .15}" r="${er * .17}" fill="#fff"/>`;
+    const k = er * .55;
+    eh += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${S}/><path d="M${x - k} ${y - k} L${x + k} ${y + k} M${x + k} ${y - k} L${x - k} ${y + k}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
   });
-  b += '<path d="M44 88 Q65 104 86 88 Z" fill="#7a1c2e" stroke="#23304a" stroke-width="3" stroke-linejoin="round"/><path d="M50 89 L54 96 L58 90 M72 90 L76 96 L80 89" fill="#fff" stroke="#23304a" stroke-width="1.5"/>';
-  if (boss) b += '<path d="M42 30 L42 12 L52 22 L65 4 L78 22 L88 12 L88 30 Z" fill="#ffd166" stroke="#a67c00" stroke-width="3" stroke-linejoin="round"/><circle cx="65" cy="22" r="4" fill="#e63985"/>';
-  return { name, svg: `<svg viewBox="0 -4 130 134" width="128" height="128" xmlns="http://www.w3.org/2000/svg">${b}</svg>` };
+  front += `<g class="e-n" style="animation-delay:${(r() * 3).toFixed(2)}s">${en}</g><g class="e-h" display="none">${eh}</g>`;
+  if (brows && eyesT !== 4) front += eyes.map(([x, y, er]) => `<path d="M${x - er} ${y - er - 6} L${x + er} ${y - er - 1}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`).join('');
+  if (blush) front += `<ellipse cx="36" cy="82" rx="7" ry="4" fill="#ff8fab" opacity=".55"/><ellipse cx="94" cy="82" rx="7" ry="4" fill="#ff8fab" opacity=".55"/>`;
+
+  // Ağızlar
+  switch (mouthT) {
+    case 0: front += `<path d="M44 86 Q65 104 86 86 Z" fill="#7a1c2e" ${S}/><path d="M50 87 L54 94 L58 88 M72 88 L76 94 L80 87" fill="#fff" stroke="${ink}" stroke-width="1.5"/>`; break;
+    case 1: front += `<path d="M46 88 Q65 100 84 88" fill="none" ${S}/><path d="M52 91 L55 100 L58 93 M72 93 L75 100 L78 91" fill="#fff" ${S}/>`; break;
+    case 2: front += `<ellipse cx="65" cy="92" rx="11" ry="13" fill="#7a1c2e" ${S}/><ellipse cx="65" cy="99" rx="7" ry="4" fill="#ff7b9c"/>`; break;
+    case 3: front += `<path d="M46 86 Q65 100 84 86" fill="none" ${S}/><path d="M60 93 Q60 108 66 108 Q72 108 71 92" fill="#ff7b9c" ${S}/>`; break;
+    case 4: front += `<path d="M36 82 Q65 116 94 82 Z" fill="#7a1c2e" ${S}/><path d="M38 84 L44 92 L50 86 L56 94 L62 87 L68 95 L74 87 L80 94 L86 86 L92 84" fill="#fff" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`; break;
+    default: front += `<path d="M46 88 Q65 96 84 88" fill="none" ${S}/><rect x="58" y="91" width="7" height="9" fill="#fff" ${S}/><rect x="65" y="91" width="7" height="9" fill="#fff" ${S}/>`;
+  }
+  // Ada süsü (önde)
+  if (island === 't1' && ch(.6) && topT === 6) front += `<path d="M65 30 Q64 18 66 10" stroke="#3a6b1f" stroke-width="3" fill="none"/><path d="M66 12 Q80 2 88 12 Q76 20 66 12Z" fill="#6ab04c" ${S}/>`;
+  if (island === 't3' && topT === 6) front += `<path d="M52 34 Q48 14 60 4 Q60 16 66 18 Q68 6 78 2 Q76 18 82 34Z" fill="#ff6b35" ${S}/><path d="M60 32 Q58 22 64 16 Q66 24 72 24 Q72 30 74 32Z" fill="#ffd166"/>`;
+  if (island === 't2' && topT === 6) front += `<path d="M38 34 Q65 4 92 34Z" fill="#e9c46a" ${S}/><ellipse cx="65" cy="34" rx="38" ry="6" fill="#d4a24c" ${S}/>`;
+  if (island === 't4' && topT === 6) front += `<path d="M40 40 Q40 18 65 18 Q90 18 90 40Z" fill="#aeb4bf" ${S}/><path d="M65 18 L65 6" stroke="#e63985" stroke-width="6" stroke-linecap="round"/>`;
+  if (boss) front += `<path d="M42 30 L42 10 L52 20 L65 0 L78 20 L88 10 L88 30 Z" fill="#ffd166" stroke="#a67c00" stroke-width="3" stroke-linejoin="round"/><circle cx="65" cy="20" r="4" fill="#e63985"/><circle cx="50" cy="26" r="2.5" fill="#3a86ff"/><circle cx="80" cy="26" r="2.5" fill="#2a9d4b"/>`;
+
+  return { name, boss, svg: `<svg viewBox="-4 -8 138 138" width="128" height="128" xmlns="http://www.w3.org/2000/svg">${back}${bodyOutline}${bodyFill}${front}</svg>` };
 }
 
 /* =========================================================
@@ -991,7 +1092,7 @@ function map() {
       <button class="btn gold" id="shop">🛒 Dükkân</button></div></div>
     <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Tüm konulardan karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>
     ${THEMES.map((th, i) => {
-      const is = ISLANDS[th.id], boss = monster('boss-' + th.id, is.mon, true), bs = store.bosses[th.id] || 0;
+      const is = ISLANDS[th.id], boss = monster('boss-' + th.id, th.id, true), bs = store.bosses[th.id] || 0;
       const allDone = th.topics.every(t => tstat(t.id).best > 0) && bs > 0;
       return `<section class="island" style="background:${is.bg}">
         <span class="deco">${is.deco}</span>${allDone ? '<span class="done">✔ Ada kurtarıldı</span>' : ''}
@@ -1023,7 +1124,7 @@ function startBattle(opt) {
     Object.assign(b, { topics: Object.keys(TOPICS), island: pick(Object.keys(ISLANDS)), title: 'Arena', maxHp: 3, seed: 'arena-' + Math.random() });
   }
   b.hp = b.maxHp;
-  b.mon = monster(b.seed, ISLANDS[b.island].mon, !!b.boss);
+  b.mon = monster(b.seed, b.island, !!b.boss);
   B = b;
   renderBattle(true);
   nextQ();
@@ -1040,7 +1141,7 @@ function renderBattle(enter) {
       <div class="lives" id="lives"></div>
       <div class="hp"><div class="nm" id="mname">${B.mon.name}</div><div class="tr"><div class="fl" id="hpbar"></div></div></div>
       <div class="hero idle" id="hero">${heroSVG()}</div>
-      <div class="mon ${enter ? 'enter' : ''}" id="mon"><div class="idle">${B.mon.svg}</div></div>
+      <div class="mon ${B.mon.boss ? 'boss' : ''} ${enter ? 'enter' : ''}" id="mon"><div class="idle">${B.mon.svg}</div></div>
       <div class="combo" id="combo"></div>
     </div>
     <div id="qarea"></div>`;
@@ -1048,6 +1149,7 @@ function renderBattle(enter) {
   updateHud();
 }
 function updateHud() {
+  if (!$('#lives')) return;
   $('#lives').textContent = '❤️'.repeat(B.hearts) + '🤍'.repeat(3 - B.hearts);
   $('#hpbar').style.width = Math.max(0, B.hp / B.maxHp * 100) + '%';
   $('#coins').textContent = '🪙 ' + store.coins;
@@ -1055,6 +1157,7 @@ function updateHud() {
 }
 function addCoins(n) { store.coins += n; B.coins += n; save(); updateHud(); }
 function floatText(txt, cls = '') {
+  if (!$('.scene')) return;
   const d = document.createElement('div'); d.className = 'dmg ' + cls; d.textContent = txt;
   $('.scene').appendChild(d); setTimeout(() => d.remove(), 950);
 }
@@ -1141,7 +1244,8 @@ function wireOrder(q) {
 
 // Doğru: canavara vuruş. İlk yanlış: canavar güler, bir hak daha. İkinci yanlış: canavar vurur, kalp gider.
 async function judge(q, ok, reveal, retry) {
-  const fb = $('#fb'), hero = $('#hero'), mon = $('#mon');
+  const fb = $('#fb'), hero = $('#hero'), mon = $('#mon'), tok = B;
+  const gone = () => B !== tok || !$('.scene');
   q.tries++;
   q.busy = true;
   if (ok) {
@@ -1152,7 +1256,7 @@ async function judge(q, ok, reveal, retry) {
     if (first) {
       B.firstRight++; B.combo++;
       fb.innerHTML = `<div class="feedback ok">${pick(['Harika! 💥', 'Süper vuruş! ⭐', 'Aferin Atlas! 👏', 'Bravo! 🌟', 'Doğru! 💪'])}</div>`;
-      await attack();
+      await attack(); if (gone()) return;
       const bonus = B.combo >= 3 ? 1 : 0;
       addCoins(3 + bonus); sndCoin();
       if (B.combo >= 3) comboText(`KOMBO x${B.combo}!`);
@@ -1160,10 +1264,10 @@ async function judge(q, ok, reveal, retry) {
       B.combo = 0;
       fb.innerHTML = `<div class="feedback ok">Buldun! 👍 Canavar kalkanıyla korundu 🛡️</div>`;
       addCoins(1);
-      mon.classList.add('laugh'); await wait(700); mon.classList.remove('laugh');
+      mon.classList.add('laugh'); await wait(700); if (gone()) return; mon.classList.remove('laugh');
     }
     if (B.hp <= 0) return monsterDown();
-    await wait(first ? 650 : 500);
+    await wait(first ? 650 : 500); if (gone()) return;
     nextQ();
     return;
   }
@@ -1180,41 +1284,121 @@ async function judge(q, ok, reveal, retry) {
   q.done = true;
   const st = tstat(q.topic); st.total++; save();
   reveal();
-  mon.classList.add('attack'); await wait(220); sndBad(); hero.classList.add('hurt'); mon.classList.remove('attack');
+  mon.classList.add('attack'); await wait(220); if (gone()) return; sndBad(); hero.classList.add('hurt'); mon.classList.remove('attack');
   B.hearts--; updateHud();
-  await wait(450); hero.classList.remove('hurt');
+  await wait(450); if (gone()) return; hero.classList.remove('hurt');
   fb.innerHTML = `<div class="feedback bad"><b>Doğru cevap:</b> ${Array.isArray(q.answer) ? q.answer.join(', ') : /<svg/.test(q.answer) ? 'yeşil olan' : esc(q.answer)}<br>💡 ${q.ex}</div>
     <button class="next" id="next">${B.hearts > 0 ? 'Devam ➜' : 'Sonucu gör'}</button>`;
   $('#next').onclick = () => B.hearts > 0 ? nextQ() : finish(false);
   $('#next').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// Sihre göre efekt renkleri
+const WAND_FX = {
+  yildiz: ['#ffd166', '#fff3b0', '#ffb703'], simsek: ['#fff275', '#8fd3ff', '#ffffff'], ates: ['#ff6b35', '#ffd166', '#e0503a'],
+  buz: ['#8fd3ff', '#e0f4ff', '#4ea8de'], gokkusagi: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'],
+};
+const fxColors = () => WAND_FX[store.eq.wand] || WAND_FX.yildiz;
+function fx(cls, x, y, extra = '') {
+  const d = document.createElement('div'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px';
+  if (extra) d.style.cssText += extra;
+  const sc = $('.scene'); if (sc) sc.appendChild(d); return d;
+}
+function anim(el, frames, ms, easing = 'ease-out') {
+  const a = el.animate(frames, { duration: ms, easing, fill: 'forwards' });
+  a.onfinish = () => el.remove(); return a;
+}
+const sndCharge = () => tone([392, 523, 659, 784], .08, 'sine', .05);
+const sndWhoosh = () => tone([880, 660, 440], .07, 'sawtooth', .04);
+
+function fly(sx, sy, tx, ty, big, delay) {
+  return new Promise(res => setTimeout(() => {
+    const cols = fxColors();
+    const p = fx('proj', sx, sy); p.textContent = shopItem('wand', store.eq.wand).e;
+    if (big) p.style.fontSize = '2.6rem';
+    const dx = tx - sx, dy = ty - sy;
+    const T = 'translate(-50%,-50%)';
+    const a = p.animate([
+      { transform: `${T} translate(0,0) rotate(0) scale(.5)` },
+      { transform: `${T} translate(${dx * .5}px,${dy * .5 - 48}px) rotate(360deg) scale(1.25)`, offset: .5 },
+      { transform: `${T} translate(${dx}px,${dy}px) rotate(720deg) scale(1)` },
+    ], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+    const trail = setInterval(() => {
+      const sr = $('.scene') && $('.scene').getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (!sr) return;
+      const d = fx('pt', pr.left - sr.left + pr.width / 2, pr.top - sr.top + pr.height / 2, `background:${pick(cols)};width:${big ? 12 : 9}px;height:${big ? 12 : 9}px`);
+      anim(d, [{ opacity: .9, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: `translate(-50%,-50%) translate(${rnd(-8, 8)}px,${rnd(4, 16)}px) scale(.2)` }], 420);
+    }, 30);
+    a.onfinish = () => { clearInterval(trail); p.remove(); res(); };
+  }, delay));
+}
+
+function impact(x, y, big) {
+  const cols = fxColors(), scene = $('.scene');
+  const ring = fx('ring', x, y, `border-color:${cols[0]}`);
+  anim(ring, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(-50%,-50%) scale(${big ? 7 : 5})`, opacity: 0 }], 450);
+  const flash = fx('flash', x, y);
+  anim(flash, [{ opacity: .95, transform: 'translate(-50%,-50%) scale(.4)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.6)' }], 300);
+  const n = big ? 22 : 14;
+  for (let i = 0; i < n; i++) {
+    const ang = i / n * Math.PI * 2 + Math.random() * .4, dist = rnd(34, big ? 92 : 66);
+    const star = Math.random() < .35;
+    const d = fx(star ? 'pt star' : 'pt', x, y, star ? `color:${pick(cols)}` : `background:${pick(cols)}`);
+    if (star) d.textContent = '✦';
+    anim(d, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+      { transform: `translate(-50%,-50%) translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist}px) scale(.3) rotate(${rnd(90, 360)}deg)`, opacity: 0 }], rnd(450, 650), 'cubic-bezier(.2,.8,.3,1)');
+  }
+  scene.classList.remove('quake'); void scene.offsetWidth; scene.classList.add('quake'); if (big) scene.classList.add('big');
+  setTimeout(() => scene.classList.remove('quake', 'big'), 450);
+}
+
 async function attack() {
-  const hero = $('#hero'), mon = $('#mon'), scene = $('.scene');
-  hero.classList.add('attack');
-  const p = document.createElement('div'); p.className = 'proj'; p.textContent = shopItem('wand', store.eq.wand).e;
-  scene.appendChild(p); void p.offsetWidth;
-  p.style.left = '74%'; p.style.bottom = '64px';
-  await wait(380);
-  p.remove(); hero.classList.remove('attack');
-  sndHit(); mon.classList.add('hit'); B.hp--; updateHud(); floatText('-1');
-  await wait(450); mon.classList.remove('hit');
+  const hero = $('#hero'), mon = $('#mon'), scene = $('.scene'), tok = B;
+  const gone = () => B !== tok || !$('.scene');
+  const sr = scene.getBoundingClientRect(), hr = hero.getBoundingClientRect(), mr = mon.getBoundingClientRect();
+  const sx = hr.left - sr.left + hr.width * .88, sy = hr.top - sr.top + hr.height * .3;
+  const tx = mr.left - sr.left + mr.width * .5, ty = mr.top - sr.top + mr.height * .48;
+  const big = B.combo >= 3, shots = big ? 3 : 1;
+  // 1) Güç toplama: asa parlar, Atlas geri çekilir
+  hero.classList.add('charge'); sndCharge();
+  const glow = fx('glow', sx, sy, `background:radial-gradient(circle,${fxColors()[1]} 0%,${fxColors()[0]}88 45%,transparent 70%)`);
+  anim(glow, [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: .4 }, { transform: `translate(-50%,-50%) scale(${big ? 1.8 : 1.3})`, opacity: 1, offset: .8 }, { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }], 360);
+  await wait(300); if (gone()) return;
+  // 2) Fırlatma
+  hero.classList.remove('charge'); hero.classList.add('attack'); sndWhoosh();
+  if (big) comboText('SÜPER SALDIRI!');
+  const flights = Array.from({ length: shots }, (_, i) => fly(sx, sy + (i - 1) * (big ? 10 : 0), tx, ty, big, i * 120));
+  await flights[0]; if (gone()) return;
+  hero.classList.remove('attack');
+  // 3) Vuruş
+  for (let i = 0; i < shots; i++) {
+    if (i) await flights[i]; if (gone()) return;
+    impact(tx + (i ? rnd(-14, 14) : 0), ty + (i ? rnd(-14, 14) : 0), big && i === shots - 1);
+    sndHit();
+    mon.classList.remove('hit'); void mon.offsetWidth; mon.classList.add('hit');
+  }
+  B.hp--; updateHud(); floatText(big ? '-1 💥' : '-1');
+  hero.classList.add('hop');
+  await wait(560); if (gone()) return;
+  mon.classList.remove('hit'); hero.classList.remove('hop');
 }
 
 async function monsterDown() {
-  const mon = $('#mon');
-  await wait(200);
+  const mon = $('#mon'), tok = B;
+  const gone = () => B !== tok || !$('.scene');
+  await wait(200); if (gone()) return;
   mon.classList.add('dead'); sndWin();
   if (B.mode === 'arena') {
     B.kills++; addCoins(5); floatText('+5 🪙', 'heal');
-    await wait(700);
-    B.mon = monster('arena-' + Math.random(), ISLANDS[B.island = pick(Object.keys(ISLANDS))].mon, B.kills % 5 === 4);
+    await wait(700); if (gone()) return;
+    B.island = pick(Object.keys(ISLANDS));
+    B.mon = monster('arena-' + Math.random(), B.island, B.kills % 5 === 4);
     B.maxHp = B.hp = 3 + Math.floor(B.kills / 4);
     renderBattle(true);
     nextQ();
     return;
   }
-  await wait(700);
+  await wait(700); if (gone()) return;
   finish(true);
 }
 
