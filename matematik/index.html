@@ -98,7 +98,31 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .token { position: absolute; width: 36px; height: 45px; transform: translate(-50%, -100%); margin: -24px 0 0 24px; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
 .token svg { animation: idle 1.4s ease-in-out infinite; }
 .startflag { position: absolute; transform: translate(-50%, -50%); background: #e0503a; color: #fff; font-weight: 900; font-size: .8rem; padding: 3px 10px; border-radius: 10px; z-index: 1; box-shadow: 0 3px 0 #8a2a1b; }
-.board .ship { position: absolute; width: 66px; height: 58px; margin: 0; transform: translate(-50%, -70%); z-index: 4; pointer-events: none; }
+.board .ship { position: absolute; width: 72px; height: 79px; margin: 0; transform: translate(-50%, -84%); z-index: 4; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
+.ship .rk { animation: rock2 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 92%; }
+@keyframes rock2 { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg) translateY(-3px); } }
+.flag { animation: flagw .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+@keyframes flagw { from { transform: skewY(-7deg); } to { transform: skewY(7deg) scaleX(.85); } }
+/* Ara sahne */
+.cine { position: fixed; inset: 0; z-index: 300; background: #000; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cine .cs { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cine .lb { position: absolute; left: 0; right: 0; height: 11vh; background: #000; z-index: 2; transition: transform .9s ease; }
+.cine .lb.top { top: 0; transform: translateY(-100%); } .cine .lb.bot { bottom: 0; transform: translateY(100%); }
+.cine.on .lb { transform: none; }
+.cine .cap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; color: #fff; font-weight: 800; font-size: 1.05rem; text-align: center; opacity: 0; transition: opacity .4s; }
+.cine .cap.show { opacity: 1; }
+.cine .cskip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 5; background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.5); border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: .9rem; width: auto; margin: 0; box-shadow: none; }
+.cine .ctitle { position: absolute; left: 50%; top: 24%; z-index: 3; width: 92%; text-align: center; opacity: 0; transform: translate(-50%, -50%) scale(0); pointer-events: none; }
+.cine .ctitle small { display: block; font-size: 1.25rem; letter-spacing: .25em; color: #ffd166; font-weight: 900; text-shadow: 0 2px 0 #23304a, 0 4px 10px rgba(0,0,0,.6); }
+.cine .ctitle b { display: block; font-size: 2.7rem; line-height: 1.1; color: #fff; font-weight: 900; -webkit-text-stroke: 2px #23304a; text-shadow: 0 4px 0 #23304a, 0 8px 18px rgba(0,0,0,.55); }
+.cine .ctitle.show { animation: slam .7s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes slam { 0% { opacity: 0; transform: translate(-50%, -50%) scale(3) rotate(-10deg); } 50% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); } }
+.cine .cfade { position: absolute; inset: 0; z-index: 4; background: #000; opacity: 1; pointer-events: none; transition: opacity .7s; }
+.cine.on .cfade { opacity: 0; } .cine.on.out .cfade { opacity: 1; transition-duration: .35s; }
+.cine .gull { animation: flap .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes flap { to { transform: scaleY(-.5); } }
+.cine .bboss { animation: bb .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes bb { to { transform: translateY(-4px) scaleY(1.04); } }
 .mapfloat { position: absolute; transform: translate(-50%, -50%); background: #fff; color: #23304a; font-weight: 900; font-size: .85rem; padding: 4px 10px; border-radius: 12px; z-index: 5; white-space: nowrap; animation: up 1.6s forwards; }
 .board.world { margin: 0 auto 8px; width: 100%; }
 .bar h1 .brand { font-family: "Arial Black", "Nunito", system-ui, sans-serif; font-size: 1.3rem; color: #f77f00; text-shadow: 0 2px 0 #ffe0a8; white-space: nowrap; }
@@ -1181,16 +1205,22 @@ function heroSVG(eq = store.eq, w = 104, h = 128) {
     <path d="M42 66 L24 138 Q60 146 96 138 L78 66 Z" fill="${cape.c}" stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"/>
     <rect x="47" y="112" width="11" height="28" rx="4" fill="#2b3a67"/><rect x="62" y="112" width="11" height="28" rx="4" fill="#2b3a67"/>
     <ellipse cx="52" cy="141" rx="9" ry="5" fill="#23304a"/><ellipse cx="68" cy="141" rx="9" ry="5" fill="#23304a"/>
-    <rect x="42" y="66" width="36" height="50" rx="12" fill="#3a86ff" stroke="#23304a" stroke-width="2.5"/>
-    <text x="60" y="99" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="Arial Black,Arial">A</text>
-    <path d="M76 76 Q92 80 98 66" stroke="#f2b98d" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <rect x="42" y="66" width="36" height="50" rx="12" fill="#9cbfa9" stroke="#23304a" stroke-width="2.5"/>
+    <path d="M50 67 L60 78 L70 67 L66 66 L60 72 L54 66 Z" fill="#b9d6c4" stroke="#23304a" stroke-width="1.8" stroke-linejoin="round"/>
+    <line x1="60" y1="78" x2="60" y2="90" stroke="#7fa48d" stroke-width="2"/><circle cx="60" cy="82" r="1.6" fill="#e9f3ec"/><circle cx="60" cy="88" r="1.6" fill="#e9f3ec"/>
+    <text x="60" y="108" text-anchor="middle" font-size="12" font-weight="900" fill="#3d6b52" font-family="Arial Black,Arial">A</text>
+    <path d="M76 76 Q92 80 98 66" stroke="#e6b48a" stroke-width="9" stroke-linecap="round" fill="none"/>
     <line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/>
     <text x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>
-    <path d="M44 76 Q32 88 36 100" stroke="#f2b98d" stroke-width="9" stroke-linecap="round" fill="none"/>
-    <circle cx="60" cy="44" r="25" fill="#f7c9a0" stroke="#23304a" stroke-width="2.5"/>
-    <path d="M36 40 Q38 16 60 17 Q84 16 85 40 Q78 28 66 30 Q58 24 48 31 Q42 30 36 40 Z" fill="#5b3a1e" stroke="#23304a" stroke-width="2"/>
-    <circle cx="51" cy="46" r="4.2" fill="#23304a"/><circle cx="69" cy="46" r="4.2" fill="#23304a"/>
-    <circle cx="52.5" cy="44.5" r="1.4" fill="#fff"/><circle cx="70.5" cy="44.5" r="1.4" fill="#fff"/>
+    <path d="M44 76 Q32 88 36 100" stroke="#e6b48a" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
+    <circle cx="60" cy="44" r="25" fill="#f0c49c" stroke="#23304a" stroke-width="2.5"/>
+    <path d="M33 50 Q27 24 43 13 Q60 3 79 12 Q94 22 87 50 Q85 41 82 37 Q80 43 77 45 Q76 35 70 31 Q66 38 60 37 Q55 31 49 36 Q46 40 41 38 Q39 43 36 42 Q35 46 33 50Z" fill="#2a1a12" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46 19 Q58 13 72 18" stroke="#4a3022" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M44 41.5 Q50 38.5 56 41" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 41 Q70 38.5 76 41.5" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="51" cy="47.5" rx="5.4" ry="5" fill="#fff" stroke="#23304a" stroke-width="1.2"/><ellipse cx="69" cy="47.5" rx="5.4" ry="5" fill="#fff" stroke="#23304a" stroke-width="1.2"/>
+    <circle cx="51.5" cy="48" r="3.6" fill="#3b2314"/><circle cx="69.5" cy="48" r="3.6" fill="#3b2314"/>
+    <circle cx="52.7" cy="46.6" r="1.3" fill="#fff"/><circle cx="70.7" cy="46.6" r="1.3" fill="#fff"/>
     <circle cx="45" cy="54" r="4" fill="#ff9e9e" opacity=".6"/><circle cx="75" cy="54" r="4" fill="#ff9e9e" opacity=".6"/>
     <path d="M52 56 Q60 63 68 56" stroke="#23304a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     ${hatSVG(eq.hat)}
@@ -1488,16 +1518,236 @@ function wireTop(back) {
 const islandDat = n => n + (/[aıou][^aeıioöuü]*$/.test(n) ? "'na" : "'ne");
 const unlocked = i => i === 0 || (store.bosses[THEMES[i - 1].id] || 0) > 0;
 const bossOpen = th => th.topics.every(t => tstat(t.id).best > 0);
+const GINK = '#2b1a0e';
+function nestFrontG() {
+  return `<path d="M127 50 L173 50 L167 71 L133 71 Z" fill="#8b5a2b" stroke="${GINK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M129.5 57.5 L170.5 57.5 M131 64.5 L169 64.5" stroke="#5b3a1e" stroke-width="1.8"/><path d="M126 50 L174 50" stroke="#f2c14e" stroke-width="3.5" stroke-linecap="round"/>`;
+}
+// Eski ahşap kalyon (yerel koordinatlar 0-310 × 0-340)
+function galleonG(o = {}) {
+  const S = `stroke="${GINK}" stroke-width="2.5" stroke-linejoin="round"`;
+  const sail = d => `<path d="${d}" fill="url(#gSail)" ${S}/>`;
+  const emb = (x, y, r, c, s) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${GINK}" stroke-width="2"/><text x="${x}" y="${y + r * .45}" text-anchor="middle" font-size="${r * 1.4}" font-weight="900" fill="#fff" font-family="Arial Black,Arial">${s}</text>`;
+  const yard = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${GINK}" stroke-width="5" stroke-linecap="round"/>`;
+  const mast = (x, y1, y2, w) => `<rect x="${x - w / 2}" y="${y1}" width="${w}" height="${y2 - y1}" rx="2" fill="#6b4423" stroke="${GINK}" stroke-width="2"/>`;
+  return `<defs><linearGradient id="gSail" x1="0" x2="1"><stop offset="0" stop-color="#fff8e6"/><stop offset=".6" stop-color="#f3e4c2"/><stop offset="1" stop-color="#dcc597"/></linearGradient></defs>
+  <path d="M150 26 L94 244 M150 26 L206 244 M150 26 L232 74 M232 74 L306 220 M232 74 L200 244 M232 74 L270 244 M70 98 L24 210 M70 98 L84 210 M150 26 L70 98" stroke="#3b2a1a" stroke-width="1.5" opacity=".85" fill="none"/>
+  <line x1="274" y1="248" x2="308" y2="218" stroke="${GINK}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M238 82 L304 222 L246 214 Z" fill="#efe0c0" ${S}/>
+  ${mast(70, 92, 214, 7)}${mast(232, 66, 248, 7)}${mast(150, 18, 248, 9)}
+  ${sail('M48 116 L92 116 Q102 146 90 176 L50 176 Q38 146 48 116Z')}${yard(42, 98, 116)}${emb(70, 148, 11, '#2a9d8f', '−')}
+  ${sail('M208 104 L256 104 Q266 124 254 146 L210 146 Q198 124 208 104Z')}${yard(202, 262, 104)}${emb(232, 126, 10, '#9d4edd', '÷')}
+  ${sail('M198 156 L266 156 Q280 184 264 210 L200 210 Q186 184 198 156Z')}${yard(192, 272, 156)}${emb(232, 184, 13, '#3a86ff', '×')}
+  ${sail('M116 80 L184 80 Q196 105 182 130 L118 130 Q104 105 116 80Z')}${yard(108, 192, 80)}
+  ${sail('M100 140 L200 140 Q216 178 196 210 L104 210 Q84 178 100 140Z')}${yard(92, 208, 140)}${emb(150, 176, 18, '#e0503a', '+')}
+  <line x1="150" y1="18" x2="150" y2="3" stroke="${GINK}" stroke-width="2.5"/>
+  <path class="flag" d="M151 3 Q165 -1 180 7 Q166 12 151 15Z" fill="#e0503a" stroke="${GINK}" stroke-width="1.5"/>
+  <path class="flag" d="M234 66 L252 70 L234 75Z" fill="#ffd166" stroke="${GINK}" stroke-width="1.2"/>
+  <path class="flag" d="M72 92 L88 96 L72 101Z" fill="#ffd166" stroke="${GINK}" stroke-width="1.2"/>
+  <ellipse cx="150" cy="50" rx="23" ry="4.5" fill="#4a2c12" stroke="${GINK}" stroke-width="2"/>
+  ${o.head ? `<circle cx="150" cy="38" r="16" fill="#f0c49c" stroke="${GINK}" stroke-width="2.5"/><path d="M133 40 Q131 21 150 19 Q169 21 167 40 Q163 30 158 33 Q154 28 149 32 Q143 28 138 33 Q136 35 133 40Z" fill="#2a1a12" stroke="${GINK}" stroke-width="1.5"/><circle cx="144.5" cy="41" r="2.8" fill="#3b2314"/><circle cx="155.5" cy="41" r="2.8" fill="#3b2314"/>` : ''}
+  ${o.noFront ? '' : nestFrontG()}
+  <path d="M14 200 L14 212 M84 200 L84 212 M14 200 L84 200 M26 200 L26 212 M38 200 L38 212 M50 200 L50 212 M62 200 L62 212 M74 200 L74 212" stroke="${GINK}" stroke-width="2" fill="none"/>
+  <line x1="16" y1="200" x2="16" y2="192" stroke="${GINK}" stroke-width="2"/><circle cx="16" cy="188" r="5" fill="#ffd166" stroke="${GINK}" stroke-width="1.8"/>
+  <path d="M14 212 L84 212 L90 246 L286 246 Q300 248 296 260 L276 316 Q160 336 44 316 L18 262 Z" fill="#8b5a2b" ${S}/>
+  <path d="M26 296 Q160 318 288 292 L276 316 Q160 336 44 316 Z" fill="#5b3a1e"/>
+  <path d="M18 238 L86 238 M20 252 Q160 264 296 256 M26 294 Q160 312 286 290" stroke="#6b4423" stroke-width="1.8" fill="none"/>
+  <path d="M22 266 Q160 284 294 264" stroke="#f2c14e" stroke-width="3.5" fill="none"/>
+  <path d="M14 212 L84 212 M90 246 L286 246" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
+  ${[24, 42, 60].map(x => `<rect x="${x}" y="220" width="13" height="11" rx="2" fill="#ffd166" stroke="${GINK}" stroke-width="1.8"/>`).join('')}
+  ${[104, 134, 164, 194].map(x => `<rect x="${x}" y="279" width="12" height="9" rx="1.5" fill="${GINK}" stroke="#f2c14e" stroke-width="1.5"/>`).join('')}
+  <text x="236" y="262" font-size="11" font-weight="900" fill="#f2c14e" font-family="Arial Black,Arial" text-anchor="middle">ATLAS</text>
+  <path d="M288 248 Q309 240 304 257 Q302 267 292 264 Z" fill="#f2c14e" stroke="${GINK}" stroke-width="2"/>`;
+}
 function shipSVG(withAtlas = true) {
-  return `<svg viewBox="0 0 80 70" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><g class="rock">
-    <line x1="40" y1="6" x2="40" y2="50" stroke="#5b3a1e" stroke-width="3"/>
-    <path d="M42 8 L66 44 L42 44Z" fill="#fff" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/><path d="M42 26 L54 26 L58 32 L42 32Z" fill="#e0503a"/>
-    <path d="M38 12 L22 40 L38 40Z" fill="#fff6d6" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
-    <path class="flag" d="M40 6 L52 3 L40 0Z" fill="#ffb703"/>
-    ${withAtlas ? `<circle cx="27" cy="44" r="7" fill="#f7c9a0" stroke="#23304a" stroke-width="1.6"/><path d="M20 43 Q21 35 28 36 Q34 36 34 42 Q30 39 27 40 Q23 39 20 43Z" fill="#5b3a1e"/><circle cx="29.5" cy="44.5" r="1.2" fill="#23304a"/>` : ''}
-    <path d="M6 48 L74 48 Q70 62 58 64 L20 64 Q10 62 6 48Z" fill="#a0662f" stroke="#23304a" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M10 54 L70 54" stroke="#7a4a1d" stroke-width="2"/><circle cx="30" cy="58" r="2" fill="#ffd166"/><circle cx="44" cy="58" r="2" fill="#ffd166"/><circle cx="58" cy="58" r="2" fill="#ffd166"/>
-  </g></svg>`;
+  return `<svg viewBox="-4 -6 318 348" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><g class="rk">${galleonG({ head: withAtlas })}</g></svg>`;
+}
+
+/* ---------- Ara sahne: Atlas gemiye biner, direğe tırmanır, dürbünle hedefi görür ---------- */
+function seaNoise() {
+  if (!store.sound) return () => { };
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const n = actx.sampleRate * 2, buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 450;
+    const g = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain();
+    lfo.frequency.value = .25; lg.gain.value = .03; lfo.connect(lg).connect(g.gain);
+    const t0 = actx.currentTime; g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(.06, t0 + 1);
+    src.connect(f).connect(g).connect(actx.destination); src.start(); lfo.start();
+    return () => { try { const t = actx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.05, t); g.gain.linearRampToValueAtTime(0, t + .5); src.stop(t + .6); lfo.stop(t + .6); } catch (e) { } };
+  } catch (e) { return () => { }; }
+}
+function cinematic(i) {
+  return new Promise(resolve => {
+    const th = THEMES[i + 1]; if (!th) return resolve();
+    const name = ISLANDS[th.id].name, look = ISL_LOOK[th.id], mon = monster('boss-' + th.id, th.id, true);
+    const SX = 90, SY = 250;
+    const ov = document.createElement('div'); ov.className = 'cine';
+    const gull = (id) => `<g id="${id}"><path class="gull" d="M-9 0 Q-4.5 -6 0 0 Q4.5 -6 9 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+    const emoT = (x, y, e, s) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${e}</text>`;
+    ov.innerHTML = `<svg class="cs" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2257"/><stop offset=".5" stop-color="#7d4a86"/><stop offset=".82" stop-color="#ef8a5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+        <linearGradient id="cSea" gradientUnits="userSpaceOnUse" x1="0" y1="380" x2="0" y2="900"><stop offset="0" stop-color="#3a6f9c"/><stop offset=".35" stop-color="#1c4c78"/><stop offset="1" stop-color="#0a2440"/></linearGradient>
+        <radialGradient id="cSun"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+        <pattern id="cWv" width="80" height="34" patternUnits="userSpaceOnUse"><path d="M8 12 q7 -6 14 0 t14 0" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M48 28 q6 -5 12 0 t12 0" stroke="#ffd9a0" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/></pattern>
+        <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec1ef"/><stop offset="1" stop-color="#d6f1ff"/></linearGradient>
+        <pattern id="bWv" width="50" height="22" patternUnits="userSpaceOnUse"><path d="M6 10 q5 -4 10 0 t10 0" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none" stroke-linecap="round"/></pattern>
+        <radialGradient id="bVig"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+        <mask id="bMask"><rect width="400" height="700" fill="#000"/><circle cx="146" cy="350" r="108" fill="#fff"/><circle cx="254" cy="350" r="108" fill="#fff"/></mask>
+        <filter id="bBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="bBlurS" stdDeviation="5"/></filter>
+      </defs>
+      <g id="cam">
+        <rect x="-300" y="-300" width="1000" height="682" fill="url(#cSky)"/>
+        ${[[40, 40], [120, 90], [210, 30], [300, 70], [360, 130], [70, 160], [250, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff" opacity=".7"/>`).join('')}
+        <circle cx="64" cy="360" r="90" fill="url(#cSun)"/><circle cx="64" cy="366" r="30" fill="#ffe7a3"/>
+        <g id="clouds" fill="#f7a6a0" opacity=".55"><ellipse cx="300" cy="230" rx="60" ry="9"/><ellipse cx="270" cy="222" rx="34" ry="8"/><ellipse cx="90" cy="280" rx="50" ry="7"/><ellipse cx="380" cy="300" rx="44" ry="6"/></g>
+        <path d="M150 381 Q180 362 210 370 Q236 356 262 381Z M-40 381 Q-10 368 20 381Z" fill="#5a3a6b" opacity=".8"/>
+        <rect x="-300" y="380" width="1000" height="520" fill="url(#cSea)"/>
+        <rect id="wv1" x="-300" y="380" width="1000" height="520" fill="url(#cWv)"/>
+        <g fill="#ffd27a"><ellipse cx="64" cy="392" rx="34" ry="2.5" opacity=".6"/><ellipse id="gl1" cx="66" cy="404" rx="24" ry="2" opacity=".45"/><ellipse id="gl2" cx="60" cy="418" rx="16" ry="2" opacity=".35"/></g>
+        <g id="dock">
+          ${[-60, -20, 20, 56, 88].map(x => `<rect x="${x}" y="522" width="9" height="90" fill="#4a2c12" stroke="${GINK}" stroke-width="1.5"/>`).join('')}
+          <rect x="-90" y="514" width="192" height="12" rx="2" fill="#8b5a2b" stroke="${GINK}" stroke-width="2"/>
+          <path d="M-70 514 v12 M-40 514 v12 M-10 514 v12 M20 514 v12 M50 514 v12 M80 514 v12" stroke="#5b3a1e" stroke-width="1.5"/>
+          <rect x="-36" y="490" width="20" height="24" rx="5" fill="#a0662f" stroke="${GINK}" stroke-width="2"/><path d="M-36 497 h20 M-36 507 h20" stroke="#5b3a1e" stroke-width="2"/>
+          <rect x="84" y="500" width="10" height="14" rx="3" fill="#4a2c12" stroke="${GINK}" stroke-width="1.5"/>
+          <path d="M89 502 Q100 520 108 470" stroke="#d9b77a" stroke-width="2" fill="none"/>
+        </g>
+        <g id="shipL">
+          <g transform="translate(${SX} ${SY})">${galleonG({ noFront: true })}</g>
+          <g id="plank"><path d="M66 518 L130 461" stroke="${GINK}" stroke-width="8" stroke-linecap="round"/><path d="M66 518 L130 461" stroke="#a0662f" stroke-width="5" stroke-linecap="round"/></g>
+          <g id="atl"><g transform="translate(-18 -42)">${heroSVG(store.eq, 36, 44)}</g>
+            <g id="bino" opacity="0"><circle cx="-6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><circle cx="6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><rect x="-3" y="-28.6" width="6" height="3" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="-4.3" cy="-27.4" r=".7" fill="#fff"/><circle cx="2.9" cy="-27.4" r=".7" fill="#fff"/></g>
+          </g>
+          <g transform="translate(${SX} ${SY})">${nestFrontG()}</g>
+        </g>
+        <path d="M-300 552 ${Array.from({ length: 25 }, () => 'q20 -7 40 0').join(' ')} L700 900 L-300 900Z" fill="url(#cSea)"/>
+        <rect id="wv2" x="-300" y="556" width="1000" height="344" fill="url(#cWv)"/>
+        <path d="M100 552 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        ${gull('g1')}${gull('g2')}${gull('g3')}
+      </g>
+      <g id="bview" opacity="0">
+        <rect x="-300" y="-300" width="1000" height="1300" fill="#000"/>
+        <g mask="url(#bMask)"><g filter="url(#bBlur)"><g id="bscn">
+          <rect x="-300" y="200" width="1000" height="175" fill="url(#bSky)"/>
+          <g fill="#fff" opacity=".9"><ellipse cx="90" cy="272" rx="30" ry="9"/><ellipse cx="320" cy="292" rx="36" ry="9"/></g>
+          <rect x="-300" y="372" width="1000" height="140" fill="#2f8fcf"/><rect x="-300" y="372" width="1000" height="140" fill="url(#bWv)"/>
+          <ellipse cx="200" cy="380" rx="132" ry="15" fill="#f3dc9b" stroke="#23304a" stroke-width="2"/>
+          <path d="M84 378 Q104 332 156 336 Q188 300 238 318 Q292 312 316 378Z" fill="${look.g}" stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M108 372 Q138 348 178 352 Q214 336 250 348 Q286 346 296 372Z" fill="${look.g2}" opacity=".85"/>
+          ${emoT(120, 360, look.deco[0], 30)}${emoT(284, 362, look.deco[1], 26)}${emoT(150, 344, look.deco[2], 18)}${emoT(258, 340, look.deco[3], 18)}
+          <g class="bboss">${mon.svg.replace('width="128" height="128"', 'x="162" y="262" width="76" height="76"')}</g>
+          <text id="bex" x="244" y="268" font-size="26" opacity="0">❗</text>
+        </g></g>
+          <rect x="38" y="242" width="324" height="216" fill="url(#bVig)"/>
+          <path d="M80 300 A80 80 0 0 1 130 262" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+    <div class="lb top"></div><div class="lb bot"><div class="cap" id="cCap"></div></div>
+    <button class="cskip" id="cSkip">Geç ⏭</button>
+    <div class="ctitle" id="cTitle"><small>🎯 HEDEF</small><b>${name}!</b></div>
+    <div class="cfade"></div>`;
+    document.body.appendChild(ov);
+    const q = s => ov.querySelector(s);
+    const cam = q('#cam'), shipL = q('#shipL'), atl = q('#atl'), bino = q('#bino'), plank = q('#plank'), bview = q('#bview'),
+      bscn = q('#bscn'), blur = q('#bBlurS'), bex = q('#bex'), cap = q('#cCap'), title = q('#cTitle'), wv1 = q('#wv1'), wv2 = q('#wv2'),
+      clouds = q('#clouds'), gulls = ['#g1', '#g2', '#g3'].map(q), gl1 = q('#gl1'), gl2 = q('#gl2');
+    const clamp = x => Math.max(0, Math.min(1, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+    const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    // Atlas'ın yolu: [başla, bitir, nereden, nereye, adım, tür]
+    const AP = [
+      [.4, 1.6, [-14, 518], [66, 518], 5, 'walk'], [1.6, 2.4, [66, 518], [128, 462], 4, 'walk'],
+      [2.4, 2.8, [128, 462], [165, 462], 2, 'walk'], [2.8, 3.25, [165, 462], [196, 496], 1, 'hop'],
+      [3.25, 3.9, [196, 496], [240, 496], 3, 'walk'], [4.4, 7.4, [240, 496], [240, 320], 7, 'climb'],
+    ];
+    const atlasAt = t => {
+      let p = AP[0][2];
+      for (const [a, b, f, to, n, kind] of AP) {
+        if (t < a) break;
+        if (t >= b) { p = to; continue; }
+        const k = (t - a) / (b - a);
+        if (kind === 'climb') {
+          const j = Math.floor(k * n), kk = (j + ease(k * n - j)) / n;
+          return [f[0] + Math.sin(k * Math.PI * n) * 2.2, lerp(f[1], to[1], kk)];
+        }
+        const y = lerp(f[1], to[1], kind === 'hop' ? ease(k) : k) - (kind === 'hop' ? Math.sin(k * Math.PI) * 24 : Math.abs(Math.sin(k * Math.PI * n)) * 2.6);
+        return [lerp(f[0], to[0], k), y];
+      }
+      return p;
+    };
+    // Kamera: [zaman, merkezX, merkezY, ölçek]
+    const CK = [[0, 205, 380, 1], [1.2, 205, 385, 1.02], [4.2, 220, 430, 1.18], [7.4, 240, 328, 1.75], [8.3, 240, 292, 2.7], [11, 240, 292, 2.7], [11.5, 238, 286, 1.9], [99, 238, 286, 1.9]];
+    const camAt = t => {
+      for (let k = 1; k < CK.length; k++) if (t <= CK[k][0]) {
+        const A = CK[k - 1], Bk = CK[k], e = ease(seg(t, A[0], Bk[0]));
+        return [lerp(A[1], Bk[1], e), lerp(A[2], Bk[2], e), lerp(A[3], Bk[3], e)];
+      }
+      return CK[CK.length - 1].slice(1);
+    };
+    // Altyazılar ve sesler
+    const CAPS = [[.5, 4.2, 'Atlas gemiye biniyor… ⚓'], [4.4, 7.7, 'Direğe tırmanıyor! 🧗'], [7.8, 8.8, 'Ufukta bir şey var… 🔭'], [9.1, 11, 'Bir ada! Üstünde de bir canavar var! 👀'], [11.4, 14, 'Rota belirlendi. Yelkenler fora! ⛵']];
+    const EV = [];
+    AP.forEach(([a, b, , , n, kind]) => { for (let j = 0; j < n; j++) EV.push([a + (j + .5) * (b - a) / n, kind === 'climb' ? () => tone([300 + j * 30], .06, 'square') : kind === 'hop' ? () => tone([520, 780], .07) : () => tone([170], .05, 'triangle')]); });
+    EV.push([.9, () => tone([1500, 1300, 1600], .07, 'triangle', .09)], [3.2, () => tone([1400, 1250], .07, 'triangle', .1)], [3.9, () => tone([392, 523], .18, 'triangle', .14)],
+      [8.2, () => tone([440, 660, 880], .08, 'sine', .06)], [9.15, () => tone([330, 466], .35, 'sawtooth', .18)],
+      [11.3, () => { tone([196], 1.1, 'sawtooth'); tone([247], 1.1, 'sawtooth'); tone([294], 1.1, 'triangle'); }], [12.3, sndWin]);
+    EV.sort((a, b) => a[0] - b[0]);
+    let ev = 0, capI = -1, raf, done = false, t0 = performance.now(), titled = false, faded = false;
+    const stopSea = seaNoise();
+    const END = 14;
+    const render = t => {
+      // kamera
+      const [cx, cy, s] = camAt(t);
+      cam.setAttribute('transform', `translate(${200 - cx * s} ${350 - cy * s}) scale(${s})`);
+      // gemi sallantısı (Atlas bindikten sonra)
+      const amp = seg(t, 2.6, 3.6);
+      shipL.setAttribute('transform', `rotate(${Math.sin(t * 1.1) * 1.3 * amp} 240 540) translate(0 ${Math.sin(t * 1.7) * 2.2 * amp})`);
+      plank.setAttribute('opacity', 1 - seg(t, 3.2, 3.8));
+      // Atlas
+      let [ax, ay] = atlasAt(t);
+      if (t > 11.3) ay -= Math.abs(Math.sin((t - 11.3) * Math.PI * 2.4)) * 7;
+      else if (t > 7.4 && t < 7.8) ay -= Math.sin(seg(t, 7.4, 7.8) * Math.PI) * 5;
+      atl.setAttribute('transform', `translate(${ax} ${ay}) scale(1.2)`);
+      bino.setAttribute('opacity', t > 7.9 && t < 11.2 ? 1 : 0);
+      // deniz, bulut, martılar
+      const wx = (t * 14) % 80;
+      wv1.setAttribute('x', -300 + wx); wv2.setAttribute('x', -300 - wx);
+      clouds.setAttribute('transform', `translate(${t * 3} 0)`);
+      gl1.setAttribute('opacity', .3 + Math.sin(t * 5) * .2); gl2.setAttribute('opacity', .25 + Math.cos(t * 4) * .15);
+      gulls.forEach((g, k) => g.setAttribute('transform', `translate(${-40 + t * (32 + k * 8) + k * 70} ${150 + k * 40 + Math.sin(t * 2 + k) * 8}) scale(${1 - k * .2})`));
+      // dürbün görüntüsü
+      bview.setAttribute('opacity', seg(t, 8.25, 8.6) * (1 - seg(t, 10.9, 11.3)));
+      const pan = (1 - ease(seg(t, 8.3, 9.4))) * 120;
+      bscn.setAttribute('transform', `translate(${pan + Math.sin(t * 1.4) * 3} ${Math.cos(t * 1.9) * 2.5})`);
+      blur.setAttribute('stdDeviation', (1 - seg(t, 8.4, 9.2)) * 5);
+      bex.setAttribute('opacity', t > 9.15 ? 1 : 0);
+      bex.setAttribute('transform', `translate(0 ${t > 9.15 ? -Math.abs(Math.sin((t - 9.15) * 6)) * 6 : 0})`);
+      // altyazı
+      const ci = CAPS.findIndex(([a, b]) => t >= a && t < b);
+      if (ci !== capI) { capI = ci; cap.classList.remove('show'); if (ci >= 0) { cap.textContent = CAPS[ci][2]; void cap.offsetWidth; cap.classList.add('show'); } }
+      if (!titled && t >= 11.3) { titled = true; title.classList.add('show'); }
+      if (!faded && t >= END - .7) { faded = true; ov.classList.add('out'); }
+      while (ev < EV.length && EV[ev][0] <= t) EV[ev++][1]();
+    };
+    const finish = () => {
+      if (done) return; done = true; cancelAnimationFrame(raf); stopSea();
+      ov.remove(); resolve();
+    };
+    const loop = now => {
+      if (done) return;
+      const t = (now - t0) / 1000;
+      if (t >= END) return finish();
+      render(t); raf = requestAnimationFrame(loop);
+    };
+    render(0);
+    q('#cSkip').onclick = () => { sndTap(); ov.classList.add('out'); done = true; cancelAnimationFrame(raf); stopSea(); setTimeout(() => { ov.remove(); resolve(); }, 350); };
+    window.__cineSeek = t => { t0 = performance.now() - t * 1000; };
+    requestAnimationFrame(() => { ov.classList.add('on'); raf = requestAnimationFrame(loop); });
+  });
 }
 
 /* ---------- Haritalar: dünya haritası + ada iç haritası ---------- */
@@ -1589,7 +1839,7 @@ function map(opt) {
     if (!open(i)) { sndBad(); ask(`Bu ada henüz kapalı. Önce ${i}. Ada'nın boss'unu yen, sonra gemiyle buraya gel! ⛵`); return; }
     sndTap(); islandMap(i);
   });
-  if (sailFrom >= 0) return sailAnim(sailFrom);
+  if (sailFrom >= 0) return sailAnim(sailFrom, !!opt.boarded);
   window.scrollTo(0, 0);
 }
 // Dünya haritası ekrana sığsın: kalan yüksekliğe göre boyutlandır
@@ -1685,7 +1935,7 @@ function hopTo(el, L, from, to, hops, ms) {
   return el.animate(fr, { duration: ms, easing: 'linear', fill: 'forwards' }).finished.then(a => { el.style.cssText = pct(L, to[0], to[1]); a.cancel(); });
 }
 // Boss yenilince (dünya haritasında): Atlas gemiye biner, gemi rotada yeni adaya gider, Atlas iner
-async function sailAnim(i) {
+async function sailAnim(i, boarded = false) {
   const W = worldLayout(), board = $('#board'), tokEl = $('#token'), path = board && board.querySelector('#rt' + i);
   if (!path) return;
   const alive = () => board.isConnected;
@@ -1699,12 +1949,15 @@ async function sailAnim(i) {
   ship.style.cssText = pct(W, P0.x, P0.y); board.appendChild(ship);
   const toPage = y => board.getBoundingClientRect().top + window.scrollY + y * board.clientWidth / MW;
   window.scrollTo(0, toPage((A.y + Bi.y) / 2) - innerHeight / 2);
-  await wait(800); if (!alive()) return;
-  // 1) Atlas gemiye zıplar
-  await hopTo(tokEl, W, [A.x - 56, A.y - 6], [P0.x - 4, P0.y - 12], 3, 1100); if (!alive()) return;
-  tokEl.style.cssText += ';visibility:hidden';
-  ship.innerHTML = shipSVG(true); sndCoin();
-  ship.animate([{ transform: 'translate(-50%,-70%)' }, { transform: 'translate(-50%,-56%)' }, { transform: 'translate(-50%,-74%)' }, { transform: 'translate(-50%,-70%)' }], 600);
+  if (boarded) { tokEl.style.cssText += ';visibility:hidden'; ship.innerHTML = shipSVG(true); }
+  await wait(boarded ? 500 : 800); if (!alive()) return;
+  // 1) Atlas gemiye zıplar (ara sahnede bindiyse atla)
+  if (!boarded) {
+    await hopTo(tokEl, W, [A.x - 56, A.y - 6], [P0.x - 4, P0.y - 12], 3, 1100); if (!alive()) return;
+    tokEl.style.cssText += ';visibility:hidden';
+    ship.innerHTML = shipSVG(true); sndCoin();
+    ship.animate([{ transform: 'translate(-50%,-84%)' }, { transform: 'translate(-50%,-72%)' }, { transform: 'translate(-50%,-88%)' }, { transform: 'translate(-50%,-84%)' }], 600);
+  }
   floatOn(board, W, P0.x, P0.y - 52, '⚓ Yelkenler fora!');
   await wait(900); if (!alive()) return;
   // 2) Gemi rotada ilerler
@@ -2172,7 +2425,7 @@ function finish(win, fled) {
     </div>`;
   const opt = B.mode === 'level' ? { mode: 'level', topic: B.topic } : B.mode === 'boss' ? { mode: 'boss', island: B.island } : { mode: 'arena' };
   if ($('#nx')) $('#nx').onclick = () => startBattle(next);
-  if ($('#sail')) $('#sail').onclick = () => map({ sail: thIdx });
+  if ($('#sail')) $('#sail').onclick = () => { sndTap(); cinematic(thIdx).then(() => map({ sail: thIdx, boarded: true })); };
   $('#again').onclick = () => startBattle(opt);
   $('#home').onclick = () => arena ? map() : firstBoss && sail ? map({ sail: thIdx }) : islandMap(thIdx);
   window.scrollTo(0, 0);
