@@ -113,6 +113,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .cine .cap.show { opacity: 1; }
 .cine .cskip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 5; background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.5); border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: .9rem; width: auto; margin: 0; box-shadow: none; }
 .cine .ctitle { position: absolute; left: 50%; top: 24%; z-index: 3; width: 92%; text-align: center; opacity: 0; transform: translate(-50%, -50%) scale(0); pointer-events: none; }
+.cine .ctitle .cav { display: block; width: 120px; height: 120px; margin: 0 auto 10px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: radial-gradient(#ffe7a3, #f08a5d); border: 5px solid #ffd166; box-shadow: 0 0 0 3px #23304a, 0 10px 24px rgba(0,0,0,.5); }
 .cine .ctitle small { display: block; font-size: 1.25rem; letter-spacing: .25em; color: #ffd166; font-weight: 900; text-shadow: 0 2px 0 #23304a, 0 4px 10px rgba(0,0,0,.6); }
 .cine .ctitle b { display: block; font-size: 2.7rem; line-height: 1.1; color: #fff; font-weight: 900; -webkit-text-stroke: 2px #23304a; text-shadow: 0 4px 0 #23304a, 0 8px 18px rgba(0,0,0,.55); }
 .cine .ctitle.show { animation: slam .7s cubic-bezier(.2,1.5,.4,1) forwards; }
@@ -1197,7 +1198,7 @@ function hatSVG(id) {
     default: return '';
   }
 }
-function heroSVG(eq = store.eq, w = 104, h = 128) {
+function heroSVG(eq = store.eq, w = 104, h = 128, avatar = false) {
   const cape = shopItem('cape', eq.cape), wand = shopItem('wand', eq.wand);
   return `<svg viewBox="-8 -10 136 160" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".25" stop-color="#ffca3a"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>
@@ -1213,7 +1214,7 @@ function heroSVG(eq = store.eq, w = 104, h = 128) {
     <line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/>
     <text x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>
     <path d="M44 76 Q32 88 36 100" stroke="#e6b48a" stroke-width="9" stroke-linecap="round" fill="none"/>
-    <circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
+    ${avatar ? `<image href="${AVATAR.head}" x="23.5" y="-10" width="71.8" height="87.5"/>` : `<circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
     <circle cx="60" cy="44" r="25" fill="#f0c49c" stroke="#23304a" stroke-width="2.5"/>
     <path d="M33 50 Q27 24 43 13 Q60 3 79 12 Q94 22 87 50 Q85 41 82 37 Q80 43 77 45 Q76 35 70 31 Q66 38 60 37 Q55 31 49 36 Q46 40 41 38 Q39 43 36 42 Q35 46 33 50Z" fill="#2a1a12" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
     <path d="M46 19 Q58 13 72 18" stroke="#4a3022" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -1223,7 +1224,7 @@ function heroSVG(eq = store.eq, w = 104, h = 128) {
     <circle cx="52.7" cy="46.6" r="1.3" fill="#fff"/><circle cx="70.7" cy="46.6" r="1.3" fill="#fff"/>
     <circle cx="45" cy="54" r="4" fill="#ff9e9e" opacity=".6"/><circle cx="75" cy="54" r="4" fill="#ff9e9e" opacity=".6"/>
     <path d="M52 56 Q60 63 68 56" stroke="#23304a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    ${hatSVG(eq.hat)}
+    ${hatSVG(eq.hat)}`}
   </svg>`;
 }
 
@@ -1499,6 +1500,9 @@ function speak(html) {
 const app = $('#app');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let B = null; // aktif savaş
+// Atlas'ın kişisel avatarı (yalnızca özel web sürümünde bulunur; yoksa çizilmiş yüz kullanılır)
+const AVATAR = { head: 'atlas-head.png', bust: 'atlas-bust.png', ok: false };
+(() => { const im = new Image(); im.onload = () => { AVATAR.ok = true; new Image().src = AVATAR.bust; }; im.src = AVATAR.head; })();
 
 function starRow(n) { return Array.from({ length: 3 }, (_, i) => `<span class="${i < n ? 'on' : ''}">★</span>`).join(''); }
 function topBar(title, sub) {
@@ -1619,8 +1623,8 @@ function cinematic(i) {
         <g id="shipL">
           <g transform="translate(${SX} ${SY})">${galleonG({ noFront: true })}</g>
           <g id="plank"><path d="M66 518 L130 461" stroke="${GINK}" stroke-width="8" stroke-linecap="round"/><path d="M66 518 L130 461" stroke="#a0662f" stroke-width="5" stroke-linecap="round"/></g>
-          <g id="atl"><g transform="translate(-18 -42)">${heroSVG(store.eq, 36, 44)}</g>
-            <g id="bino" opacity="0"><circle cx="-6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><circle cx="6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><rect x="-3" y="-28.6" width="6" height="3" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="-4.3" cy="-27.4" r=".7" fill="#fff"/><circle cx="2.9" cy="-27.4" r=".7" fill="#fff"/></g>
+          <g id="atl"><g transform="translate(-18 -42)">${heroSVG(store.eq, 36, 44, AVATAR.ok)}</g>
+            <g id="bino" opacity="0"><circle cx="-6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><circle cx="6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><g transform="translate(0 ${AVATAR.ok ? -1.2 : 0})"><rect x="-3" y="-28.6" width="6" height="3" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="-4.3" cy="-27.4" r=".7" fill="#fff"/><circle cx="2.9" cy="-27.4" r=".7" fill="#fff"/></g></g>
           </g>
           <g transform="translate(${SX} ${SY})">${nestFrontG()}</g>
         </g>
@@ -1649,7 +1653,7 @@ function cinematic(i) {
     </svg>
     <div class="lb top"></div><div class="lb bot"><div class="cap" id="cCap"></div></div>
     <button class="cskip" id="cSkip">Geç ⏭</button>
-    <div class="ctitle" id="cTitle"><small>🎯 HEDEF</small><b>${name}!</b></div>
+    <div class="ctitle" id="cTitle">${AVATAR.ok ? `<img class="cav" src="${AVATAR.bust}" alt="Kaptan Atlas">` : ''}<small>🎯 HEDEF</small><b>${name}!</b></div>
     <div class="cfade"></div>`;
     document.body.appendChild(ov);
     const q = s => ov.querySelector(s);
