@@ -10,6 +10,8 @@ android {
         // CI her derlemede sürüm numarasını artırır (-PversionCode=...); telefon yeni APK'yı güncelleme olarak kabul eder
         versionCode((project.findProperty('versionCode') ?: '1') as Integer)
         versionName "1." + (project.findProperty('versionCode') ?: '0')
+        // Kontrol sürümü (-Pkontrol): ayrı uygulama kimliği, gerçek oyunun yanına kurulur
+        if (project.hasProperty('kontrol')) applicationIdSuffix '.kontrol'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
