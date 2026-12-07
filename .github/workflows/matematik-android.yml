@@ -37,9 +37,13 @@ jobs:
 
       - name: APK derle
         working-directory: matematik-app/android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then echo "$ANDROID_KEYSTORE_B64" | base64 -d > app/atlas-imza.keystore; fi
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon -PversionCode=$((100 + GITHUB_RUN_NUMBER))
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/atlas-matematik.apk"
 
       - uses: actions/upload-artifact@v4
