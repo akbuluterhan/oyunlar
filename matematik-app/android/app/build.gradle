@@ -23,9 +23,9 @@ android {
     signingConfigs {
         atlas {
             storeFile imza
-            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: ''
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'atlasmatematik'
             keyAlias 'atlas'
-            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: ''
+            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'atlasmatematik'
         }
     }
     buildTypes {
