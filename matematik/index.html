@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Kim Korkar Matematikten">
+<meta name="apple-mobile-web-app-title" content="Matematik Adası">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Kim Korkar Matematikten?</title>
+<title>Matematik Adası</title>
 <style>
 :root {
   --bg: #fff8e7; --ink: #23304a; --soft: #6b7590; --card: #ffffff; --line: #e9dfc7;
@@ -1552,7 +1552,7 @@ function map(opt) {
   const W = worldLayout(), hideI = sailFrom >= 0 ? sailFrom + 1 : -1, open = i => unlocked(i) && i !== hideI;
   const done = THEMES.filter(islandDone).length, tokI = sailFrom >= 0 ? sailFrom : frontIsland(), ti = W.islands[tokI];
   app.innerHTML = `
-    <div class="logo"><span class="l1">Kim Korkar</span><span class="l2">Matematikten?</span><span class="l3">➕ ➖ ✖️ ➗</span></div>
+    <div class="logo"><span class="l1">🏝️ Matematik</span><span class="l2">Adası</span><span class="l3">➕ ➖ ✖️ ➗</span></div>
     ${topBar('Macera Haritası', '2. sınıf · ' + done + '/6 ada kurtarıldı')}
     <div class="herocard"><div class="hs">${stage(84, 100, { idle: true })}</div>
       <div><b>Kahraman Atlas</b><p>Bir adaya dokun, canavarlarla savaş! Altınlarla kendini süsle, dostunu besle.</p>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kim Korkar Matematikten</string>
-    <string name="title_activity_main">Kim Korkar Matematikten</string>
+    <string name="app_name">Matematik Adası</string>
+    <string name="title_activity_main">Matematik Adası</string>
     <string name="package_name">com.akbuluterhan.atlasmatematik</string>
     <string name="custom_url_scheme">com.akbuluterhan.atlasmatematik</string>
 </resources>

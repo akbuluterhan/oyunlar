@@ -55,6 +55,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view matematik-apk >/dev/null 2>&1 || \
-            gh release create matematik-apk --title "Kim Korkar Matematikten? (Android)" --notes "Telefonda bu sayfadan atlas-matematik.apk dosyasını indirip kur."
+            gh release create matematik-apk --title "Matematik Adası (Android)" --notes "Telefonda bu sayfadan atlas-matematik.apk dosyasını indirip kur."
           gh release upload matematik-apk atlas-matematik.apk --clobber
-          gh release edit matematik-apk --title "Kim Korkar Matematikten? (Android)"
+          gh release edit matematik-apk --title "Matematik Adası (Android)"

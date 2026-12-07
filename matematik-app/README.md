@@ -1,4 +1,4 @@
-# Kim Korkar Matematikten? Android ve iOS uygulaması
+# Matematik Adası: Android ve iOS uygulaması
 
 Uygulamanın tek kaynağı `../matematik/` klasörüdür. Bu klasör onu [Capacitor](https://capacitorjs.com) ile
 Android (`android/`) ve iOS (`ios/`) yerel uygulamalarına sarar. Bir soruyu değiştirmek için
@@ -7,7 +7,7 @@ Android (`android/`) ve iOS (`ios/`) yerel uygulamalarına sarar. Bir soruyu de�
 ## Android
 
 **Hazır APK:** Depoda `main` dalına her gönderimde GitHub Actions APK'yı derler.
-- Depo → **Releases** → "Kim Korkar Matematikten? (Android)" → `atlas-matematik.apk` dosyasını telefona indir.
+- Depo → **Releases** → "Matematik Adası (Android)" → `atlas-matematik.apk` dosyasını telefona indir.
 - Dosyaya dokun. Telefon "bilinmeyen kaynaklardan yükleme" izni isterse Chrome'a (veya Dosyalar'a) bu izni ver, sonra **Yükle**.
 
 **Kendin derlemek istersen** (Android Studio ve JDK 21 gerekir):

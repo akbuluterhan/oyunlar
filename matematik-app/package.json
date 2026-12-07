@@ -2,7 +2,7 @@
   "name": "atlas-matematik",
   "version": "1.0.0",
   "private": true,
-  "description": "Kim Korkar Matematikten?: 2. sınıf matematik alıştırmaları (Android ve iOS)",
+  "description": "Matematik Adası: 2. sınıf matematik alıştırmaları (Android ve iOS)",
   "scripts": {
     "copy-web": "node scripts/copy-web.js",
     "sync": "npm run copy-web && cap sync",
