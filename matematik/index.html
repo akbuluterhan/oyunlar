@@ -100,7 +100,15 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .startflag { position: absolute; transform: translate(-50%, -50%); background: #e0503a; color: #fff; font-weight: 900; font-size: .8rem; padding: 3px 10px; border-radius: 10px; z-index: 1; box-shadow: 0 3px 0 #8a2a1b; }
 .board .ship { position: absolute; width: 66px; height: 58px; margin: 0; transform: translate(-50%, -70%); z-index: 4; pointer-events: none; }
 .mapfloat { position: absolute; transform: translate(-50%, -50%); background: #fff; color: #23304a; font-weight: 900; font-size: .85rem; padding: 4px 10px; border-radius: 12px; z-index: 5; white-space: nowrap; animation: up 1.6s forwards; }
-.board.world { margin-bottom: 14px; }
+.board.world { margin: 0 auto 8px; width: 100%; }
+.bar h1 .brand { font-family: "Arial Black", "Nunito", system-ui, sans-serif; font-size: 1.3rem; color: #f77f00; text-shadow: 0 2px 0 #ffe0a8; white-space: nowrap; }
+.mini { display: flex; align-items: center; gap: 8px; background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 4px 8px; margin-bottom: 8px; }
+.mini .hs { flex: none; height: 54px; }
+.mini .stats { flex: 1; display: flex; flex-direction: column; font-weight: 900; font-size: .9rem; line-height: 1.35; white-space: nowrap; }
+.mini .fbar { margin: 0; }
+.mini .btn { padding: 8px 10px; font-size: .85rem; border-bottom-width: 4px; white-space: nowrap; }
+.btn.arena-sm { background: linear-gradient(135deg, #6a3df0, #e63985); color: #fff; border-color: #4a23b8; }
+.wisl { transform: scale(var(--ws, 1)); }
 .wisl { position: absolute; width: 150px; margin-left: -75px; margin-top: -50px; display: flex; flex-direction: column; align-items: center; z-index: 2; }
 .wisl .bossimg { position: relative; width: 78px; height: 78px; border-radius: 50%; background: #2b2140; border: 4px solid var(--gold); display: grid; place-items: center; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
 .wisl .bossimg svg { width: 68px; height: 68px; }
@@ -1529,7 +1537,7 @@ function seaDeco(H, avoid, seed, count) {
 let WORLD = null;
 function worldLayout() {
   if (WORLD) return WORLD;
-  const H = 760, pos = [[118, 668], [284, 548], [116, 428], [284, 308], [116, 188], [284, 72]];
+  const H = 760, pos = [[118, 74], [284, 192], [116, 310], [284, 428], [116, 546], [284, 664]];
   const islands = pos.map((p, i) => {
     const r = seeded('ada' + i), blobs = [[p[0], p[1] + 4, 64]];
     for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + r() * .8, d = 40 + r() * 14; blobs.push([p[0] + Math.cos(a) * d * 1.15, p[1] + 6 + Math.sin(a) * d * .7, 32 + r() * 12]); }
@@ -1552,17 +1560,18 @@ function map(opt) {
   const W = worldLayout(), hideI = sailFrom >= 0 ? sailFrom + 1 : -1, open = i => unlocked(i) && i !== hideI;
   const done = THEMES.filter(islandDone).length, tokI = sailFrom >= 0 ? sailFrom : frontIsland(), ti = W.islands[tokI];
   app.innerHTML = `
-    <div class="logo"><span class="l1">🏝️ Matematik</span><span class="l2">Adası</span><span class="l3">➕ ➖ ✖️ ➗</span></div>
-    ${topBar('Macera Haritası', '2. sınıf · ' + done + '/6 ada kurtarıldı')}
-    <div class="herocard"><div class="hs">${stage(84, 100, { idle: true })}</div>
-      <div><b>Kahraman Atlas</b><p>Bir adaya dokun, canavarlarla savaş! Altınlarla kendini süsle, dostunu besle.</p>
-      ${petBar()}<button class="btn gold" id="shop">🛒 Dükkân</button></div></div>
+    <div class="bar"><div class="grow"><h1><span class="brand">🏝️ Matematik Adası</span><small>2. sınıf · ${done}/6 ada kurtarıldı</small></h1></div>
+      <button class="iconbtn" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
+      <button class="iconbtn" id="par" aria-label="Veli">👪</button></div>
+    <div class="mini"><div class="hs">${stage(44, 54, { idle: true })}</div>
+      <div class="stats"><span>🪙 ${store.coins}</span><span>⭐ ${totalStars()}</span></div>
+      <button class="btn gold" id="shop">🛒 Dükkân</button><button class="btn arena-sm" id="arena">⚔️ Arena</button></div>
     <div class="board world" id="board" style="padding-top:${W.H / MW * 100}%">
       <svg viewBox="0 0 ${MW} ${W.H}" xmlns="http://www.w3.org/2000/svg">${SEA_DEFS}${seaRect(W.H)}
         ${W.routes.map((d, i) => `<path id="rt${i}" d="${d}" fill="none" stroke="#fff" stroke-opacity="${open(i + 1) ? .95 : .5}" stroke-width="4" stroke-dasharray="11 10" stroke-linecap="round"/>`).join('')}
         ${W.islands.map(is => { const look = ISL_LOOK[THEMES[is.i].id];
           return `<g class="isl" data-i="${is.i}">${blobSVG(is.blobs, look, !open(is.i))}${emo(is.x + (is.x < 200 ? 64 : -64), is.y - 30, look.deco[0], 34, open(is.i) ? 1 : .5)}${emo(is.x + (is.x < 200 ? -62 : 62), is.y + 22, look.deco[1], 24, open(is.i) ? 1 : .5)}</g>`; }).join('')}
-        ${W.sea}${emo(200, 34, '🏆', 40)}
+        ${W.sea}${emo(112, 712, '🏆', 40)}
       </svg>
       ${W.islands.map(is => { const th = THEMES[is.i], mon = monster('boss-' + th.id, th.id, true), o = open(is.i);
         return `<button class="wisl ${o ? '' : 'locked'} ${islandDone(th) ? 'won' : ''}" data-i="${is.i}" style="${pct(W, is.x, is.y)}">
@@ -1570,8 +1579,8 @@ function map(opt) {
           <span class="nm">${is.i + 1}. Ada · ${ISLANDS[th.id].name}</span>
           <span class="pr">${o ? `⭐ ${islandStars(th)}/${th.topics.length * 3 + 3}` : '🔒 Kilitli'}</span></button>`; }).join('')}
       <div class="token" id="token" style="${pct(W, ti.x - 56, ti.y - 6)}">${heroSVG(store.eq, 36, 45)}</div>
-    </div>
-    <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Açık adaların konularından karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>`;
+    </div>`;
+  fitBoard();
   wireTop(map);
   $('#shop').onclick = () => { sndTap(); shop('hat'); };
   $('#arena').onclick = () => { sndTap(); startBattle({ mode: 'arena' }); };
@@ -1583,6 +1592,16 @@ function map(opt) {
   if (sailFrom >= 0) return sailAnim(sailFrom);
   window.scrollTo(0, 0);
 }
+// Dünya haritası ekrana sığsın: kalan yüksekliğe göre boyutlandır
+function fitBoard() {
+  const b = $('#board.world'); if (!b) return;
+  const W = worldLayout(), full = app.clientWidth - 24;
+  const avail = window.innerHeight - (b.getBoundingClientRect().top + window.scrollY) - 34;
+  const w = Math.max(250, Math.min(full, avail * MW / W.H));
+  b.style.width = w + 'px'; b.style.height = w * W.H / MW + 'px'; b.style.paddingTop = '0';
+  b.style.setProperty('--ws', Math.min(1, Math.max(.72, w / 370)).toFixed(3));
+}
+window.addEventListener('resize', fitBoard);
 
 // Ada iç haritası: bölümler numaralı duraklar, en üstte boss
 const ISLE = {};
