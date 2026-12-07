@@ -327,7 +327,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* Dükkân */
 .shophero { display: flex; justify-content: center; background: linear-gradient(#bde0fe, #e8f4ff); border-radius: 22px; padding: 8px; margin-bottom: 10px; }
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
 .tabs button { padding: 10px 2px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-weight: 900; font-size: .8rem; }
 .item .fav { font-size: .72rem; color: var(--soft); font-weight: 800; text-align: center; line-height: 1.2; }
 .tabs button.on { background: var(--blue); color: #fff; border-color: #2560c4; }
@@ -1144,7 +1144,8 @@ store.bosses = store.bosses || {};
 store.sound = store.sound !== false;
 store.coins = store.coins || 0;
 store.owned = store.owned || {};
-store.eq = Object.assign({ hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }, store.eq || {});
+const EQ0 = { hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz', top: 'polo', jacket: '', pants: 'lacivert', shoes: 'siyah', gloves: '' };
+store.eq = Object.assign({}, EQ0, store.eq || {});
 store.arenaBest = store.arenaBest || 0;
 store.seen = store.seen || {};
 store.pets = store.pets || {};
@@ -1158,34 +1159,83 @@ const totalStars = () => Object.values(store.topics).reduce((a, t) => a + (t.bes
 const SHOP = {
   hat: { label: 'Şapka', items: [
     { id: '', name: 'Şapkasız', price: 0 },
-    { id: 'kep', name: 'Kırmızı Kep', price: 60 },
-    { id: 'buyucu', name: 'Büyücü Şapkası', price: 120 },
-    { id: 'korsan', name: 'Korsan Şapkası', price: 150 },
-    { id: 'tac', name: 'Altın Taç', price: 300 },
+    { id: 'kep', name: 'Kırmızı Kep', price: 40 },
+    { id: 'buyucu', name: 'Büyücü Şapkası', price: 80 },
+    { id: 'korsan', name: 'Korsan Şapkası', price: 100 },
+    { id: 'tac', name: 'Altın Taç', price: 200 },
   ] },
   cape: { label: 'Pelerin', items: [
     { id: 'kirmizi', name: 'Kırmızı', price: 0, c: '#e0503a' },
-    { id: 'mavi', name: 'Mavi', price: 40, c: '#3a86ff' },
-    { id: 'yesil', name: 'Yeşil', price: 40, c: '#2a9d4b' },
-    { id: 'mor', name: 'Mor', price: 70, c: '#8338ec' },
-    { id: 'altin', name: 'Altın', price: 200, c: '#ffb703' },
-    { id: 'gokkusagi', name: 'Gökkuşağı', price: 320, c: 'url(#rb)' },
+    { id: 'mavi', name: 'Mavi', price: 25, c: '#3a86ff' },
+    { id: 'yesil', name: 'Yeşil', price: 25, c: '#2a9d4b' },
+    { id: 'mor', name: 'Mor', price: 45, c: '#8338ec' },
+    { id: 'altin', name: 'Altın', price: 130, c: '#ffb703' },
+    { id: 'gokkusagi', name: 'Gökkuşağı', price: 220, c: 'url(#rb)' },
   ] },
   pet: { label: 'Dost', items: [
     { id: '', name: 'Yok', price: 0, e: '' },
-    { id: 'kopek', name: 'Köpek', price: 100, e: '🐶' },
-    { id: 'kedi', name: 'Kedi', price: 100, e: '🐱' },
-    { id: 'baykus', name: 'Baykuş', price: 160, e: '🦉' },
-    { id: 'dino', name: 'Dinozor', price: 250, e: '🦖' },
-    { id: 'ejder', name: 'Ejderha', price: 400, e: '🐉' },
+    { id: 'kopek', name: 'Köpek', price: 70, e: '🐶' },
+    { id: 'kedi', name: 'Kedi', price: 70, e: '🐱' },
+    { id: 'baykus', name: 'Baykuş', price: 110, e: '🦉' },
+    { id: 'dino', name: 'Dinozor', price: 170, e: '🦖' },
+    { id: 'ejder', name: 'Ejderha', price: 280, e: '🐉' },
   ] },
   wand: { label: 'Sihir', items: [
     { id: 'yildiz', name: 'Yıldız', price: 0, e: '⭐' },
-    { id: 'simsek', name: 'Şimşek', price: 90, e: '⚡' },
-    { id: 'ates', name: 'Ateş Topu', price: 90, e: '🔥' },
-    { id: 'buz', name: 'Buz Kristali', price: 90, e: '❄️' },
-    { id: 'gokkusagi', name: 'Gökkuşağı', price: 250, e: '🌈' },
+    { id: 'simsek', name: 'Şimşek', price: 60, e: '⚡' },
+    { id: 'ates', name: 'Ateş Topu', price: 60, e: '🔥' },
+    { id: 'buz', name: 'Buz Kristali', price: 60, e: '❄️' },
+    { id: 'gokkusagi', name: 'Gökkuşağı', price: 170, e: '🌈' },
   ] },
+  // Kıyafetler: Tişört ve Sweat aynı yeri (üst) paylaşır
+  tshirt: { label: 'Tişört', slot: 'top', items: [
+    { id: 'polo', name: 'Yeşil Polo', price: 0, c: '#9cbfa9', c2: '#b9d6c4', pat: 'polo' },
+    { id: 'kirmizi', name: 'Kırmızı Tişört', price: 20, c: '#e63946', c2: '#b8232f', pat: 'tee' },
+    { id: 'cizgili', name: 'Çizgili Tişört', price: 30, c: '#ffffff', c2: '#3a86ff', pat: 'stripe' },
+    { id: 'yildiz', name: 'Yıldızlı Tişört', price: 45, c: '#ffd166', c2: '#e09f00', pat: 'star' },
+    { id: 'kahraman', name: 'Kahraman Tişörtü', price: 60, c: '#3a86ff', c2: '#e63946', pat: 'logo' },
+  ] },
+  sweat: { label: 'Sweat', slot: 'top', items: [
+    { id: 'gri', name: 'Gri Kapüşonlu', price: 40, c: '#9aa5b1', c2: '#7b8794', pat: 'hood' },
+    { id: 'turuncu', name: 'Turuncu Sweat', price: 50, c: '#f77f00', c2: '#c96500', pat: 'hood' },
+    { id: 'dino', name: 'Dinozor Sweat', price: 70, c: '#52b788', c2: '#2d6a4f', pat: 'dino' },
+    { id: 'uzay', name: 'Uzay Sweat', price: 90, c: '#22223b', c2: '#4a4e69', pat: 'space' },
+  ] },
+  jacket: { label: 'Ceket', items: [
+    { id: '', name: 'Ceketsiz', price: 0 },
+    { id: 'kot', name: 'Kot Ceket', price: 60, c: '#5b8fd4', c2: '#3f6fb0' },
+    { id: 'deri', name: 'Deri Ceket', price: 90, c: '#3b3b3b', c2: '#1f1f1f' },
+    { id: 'kaptan', name: 'Kaptan Ceketi', price: 140, c: '#1d3557', c2: '#ffd166', pat: 'kaptan' },
+    { id: 'altin', name: 'Altın Ceket', price: 200, c: '#ffc300', c2: '#d4a000', pat: 'parla' },
+  ] },
+  pants: { label: 'Pantolon', items: [
+    { id: 'lacivert', name: 'Lacivert', price: 0, c: '#2b3a67' },
+    { id: 'kot', name: 'Kot Pantolon', price: 25, c: '#4a78b5', c2: '#e9c46a', pat: 'kot' },
+    { id: 'kargo', name: 'Kargo', price: 35, c: '#6b8f4e', c2: '#4f6d38', pat: 'kargo' },
+    { id: 'esofman', name: 'Kırmızı Eşofman', price: 40, c: '#d62828', c2: '#ffffff', pat: 'serit' },
+    { id: 'kareli', name: 'Kareli', price: 55, c: '#c1121f', c2: '#23304a', pat: 'kare' },
+  ] },
+  shoes: { label: 'Ayakkabı', items: [
+    { id: 'siyah', name: 'Siyah', price: 0, c: '#23304a' },
+    { id: 'kirmizi', name: 'Kırmızı Spor', price: 30, c: '#e63946', c2: '#ffffff', pat: 'spor' },
+    { id: 'beyaz', name: 'Beyaz Spor', price: 35, c: '#f1f3f5', c2: '#3a86ff', pat: 'spor' },
+    { id: 'bot', name: 'Kaşif Botu', price: 50, c: '#8b5a2b', c2: '#5b3a1e', pat: 'bot' },
+    { id: 'isikli', name: 'Işıklı Ayakkabı', price: 80, c: '#7b2cbf', c2: '#7dfcff', pat: 'isik' },
+  ] },
+  gloves: { label: 'Eldiven', items: [
+    { id: '', name: 'Eldivensiz', price: 0 },
+    { id: 'kirmizi', name: 'Kırmızı Eldiven', price: 20, c: '#e63946', c2: '#b8232f' },
+    { id: 'kaleci', name: 'Kaleci Eldiveni', price: 35, c: '#3a86ff', c2: '#ffd166' },
+    { id: 'kayak', name: 'Kayak Eldiveni', price: 45, c: '#ffffff', c2: '#e63946' },
+    { id: 'kahraman', name: 'Kahraman Eldiveni', price: 70, c: '#ffd166', c2: '#e63946' },
+  ] },
+};
+const slotOf = tab => SHOP[tab].slot || tab;
+// Takılı eşya: üst yer için Tişört ve Sweat listelerinin ikisine de bakılır
+const eqItem = (sk, eq = store.eq) => {
+  const tabs = Object.keys(SHOP).filter(t => slotOf(t) === sk);
+  for (const t of tabs) { const it = SHOP[t].items.find(i => i.id === eq[sk]); if (it) return it; }
+  return SHOP[tabs[0]].items[0];
 };
 const shopItem = (slot, id) => SHOP[slot].items.find(i => i.id === id) || SHOP[slot].items[0];
 const owns = (slot, id) => shopItem(slot, id).price === 0 || !!store.owned[slot + ':' + id];
@@ -1202,22 +1252,74 @@ function hatSVG(id) {
     default: return '';
   }
 }
-function heroSVG(eq = store.eq, w = 104, h = 128, avatar = false) {
+/* ---------- Kıyafet çizimleri (kahraman koordinatları) ---------- */
+const INK = '#23304a';
+function pantsSVG(it) {
+  let s = `<rect x="47" y="112" width="11" height="28" rx="4" fill="${it.c}" stroke="${INK}" stroke-width="1.2"/><rect x="62" y="112" width="11" height="28" rx="4" fill="${it.c}" stroke="${INK}" stroke-width="1.2"/>`;
+  if (it.pat === 'kot') s += `<path d="M50 116 V138 M65 116 V138" stroke="${it.c2}" stroke-width="1" stroke-dasharray="2 2"/>`;
+  if (it.pat === 'kargo') s += `<rect x="47.5" y="122" width="6" height="7" rx="1.5" fill="${it.c2}"/><rect x="66.5" y="122" width="6" height="7" rx="1.5" fill="${it.c2}"/>`;
+  if (it.pat === 'serit') s += `<path d="M48.5 113 V139 M71.5 113 V139" stroke="${it.c2}" stroke-width="2.2"/>`;
+  if (it.pat === 'kare') s += `<path d="M47 119 H58 M47 127 H58 M47 135 H58 M62 119 H73 M62 127 H73 M62 135 H73 M52.5 112 V140 M67.5 112 V140" stroke="${it.c2}" stroke-width="1.3" opacity=".7"/>`;
+  return s;
+}
+function shoesSVG(it) {
+  const one = x => {
+    let s = it.pat === 'bot' ? `<rect x="${x - 6}" y="131" width="12" height="9" rx="2" fill="${it.c}" stroke="${INK}" stroke-width="1.2"/>` : '';
+    s += `<ellipse cx="${x}" cy="141" rx="9" ry="5" fill="${it.c}" stroke="${INK}" stroke-width="1.4"/>`;
+    if (it.pat === 'spor') s += `<path d="M${x - 8} 143.5 H${x + 8}" stroke="${it.c2}" stroke-width="2.2" stroke-linecap="round"/><path d="M${x - 3} 138 l4 2" stroke="${it.c2}" stroke-width="1.5"/>`;
+    if (it.pat === 'bot') s += `<path d="M${x - 8} 144 H${x + 8}" stroke="${it.c2}" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (it.pat === 'isik') s += `<path d="M${x - 8} 144 H${x + 8}" stroke="${it.c2}" stroke-width="3" stroke-linecap="round"><animate attributeName="stroke" values="${it.c2};#ff4fd8;#ffe66d;${it.c2}" dur="1.2s" repeatCount="indefinite"/></path>`;
+    return s;
+  };
+  return one(52) + one(68);
+}
+function topSVG(it) {
+  const hood = ['hood', 'dino', 'space'].includes(it.pat);
+  let s = hood ? `<path d="M44 70 Q46 58 60 58 Q74 58 76 70" fill="${it.c2}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` : '';
+  s += `<rect x="42" y="66" width="36" height="50" rx="12" fill="${it.c}" stroke="${INK}" stroke-width="2.5"/>`;
+  switch (it.pat) {
+    case 'polo': s += `<path d="M50 67 L60 78 L70 67 L66 66 L60 72 L54 66 Z" fill="${it.c2}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><line x1="60" y1="78" x2="60" y2="90" stroke="#7fa48d" stroke-width="2"/><circle cx="60" cy="82" r="1.6" fill="#e9f3ec"/><circle cx="60" cy="88" r="1.6" fill="#e9f3ec"/><text x="60" y="108" text-anchor="middle" font-size="12" font-weight="900" fill="#3d6b52" font-family="Arial Black,Arial">A</text>`; break;
+    case 'tee': s += `<path d="M52 67 Q60 75 68 67" fill="none" stroke="${it.c2}" stroke-width="2.5"/><text x="60" y="100" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Arial Black,Arial">A</text>`; break;
+    case 'stripe': s += `<clipPath id="tsc"><rect x="43" y="67" width="34" height="48" rx="11"/></clipPath><g clip-path="url(#tsc)" stroke="${it.c2}" stroke-width="3.5"><path d="M42 76 H78 M42 85 H78 M42 94 H78 M42 103 H78 M42 112 H78"/></g><path d="M52 67 Q60 74 68 67" fill="none" stroke="${INK}" stroke-width="1.5"/>`; break;
+    case 'star': s += `<path d="M52 67 Q60 74 68 67" fill="none" stroke="${it.c2}" stroke-width="2.5"/><path d="M60 80 L63.5 88 L72 88.5 L65.5 94 L67.5 102.5 L60 98 L52.5 102.5 L54.5 94 L48 88.5 L56.5 88 Z" fill="#fff" stroke="${it.c2}" stroke-width="1.8" stroke-linejoin="round"/>`; break;
+    case 'logo': s += `<path d="M52 67 Q60 74 68 67" fill="none" stroke="${INK}" stroke-width="1.5"/><path d="M60 78 L73 86 L60 106 L47 86 Z" fill="${it.c2}" stroke="#ffd166" stroke-width="2" stroke-linejoin="round"/><text x="60" y="96" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial Black,Arial">A</text>`; break;
+    case 'hood': case 'dino': case 'space':
+      s += `<path d="M56 68 L55 80 M64 68 L65 80" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M48 98 H72 L69 110 H51 Z" fill="${it.c2}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      if (it.pat === 'dino') s += `<path d="M47 60 l3 -6 l3 5 l3 -7 l3 6 l3 -7 l3 6 l3 -6 l3 6" fill="#95d5b2" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><text x="60" y="94" text-anchor="middle" font-size="13">🦖</text>`;
+      if (it.pat === 'space') s += `<circle cx="48" cy="74" r="1" fill="#fff"/><circle cx="72" cy="80" r="1.2" fill="#fff"/><circle cx="66" cy="72" r=".8" fill="#fff"/><text x="60" y="94" text-anchor="middle" font-size="13">🚀</text>`;
+      break;
+  }
+  return s;
+}
+function jacketSVG(it) {
+  if (!it.id) return '';
+  let s = `<path d="M44 68 Q42 66 50 66 L56 66 L55 116 L48 116 Q42 116 42 108 Z" fill="${it.c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M76 68 Q78 66 70 66 L64 66 L65 116 L72 116 Q78 116 78 108 Z" fill="${it.c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M50 66 L56 66 L55 80 Z M70 66 L64 66 L65 80 Z" fill="${it.c2}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  if (it.id === 'kot') s += `<path d="M44 86 H54 M66 86 H76" stroke="#e9c46a" stroke-width="1" stroke-dasharray="2 2"/>`;
+  if (it.pat === 'kaptan') s += `<circle cx="53" cy="90" r="1.6" fill="${it.c2}"/><circle cx="53" cy="100" r="1.6" fill="${it.c2}"/><circle cx="67" cy="90" r="1.6" fill="${it.c2}"/><circle cx="67" cy="100" r="1.6" fill="${it.c2}"/><rect x="40" y="65" width="11" height="4" rx="2" fill="${it.c2}"/><rect x="69" y="65" width="11" height="4" rx="2" fill="${it.c2}"/>`;
+  if (it.pat === 'parla') s += `<path d="M47 76 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 l3 -1.5 Z" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></path>`;
+  return s;
+}
+function armsSVG(top, jacket, gloves, wand) {
+  const R = 'M76 76 Q92 80 98 66', L = 'M44 76 Q32 88 36 100', skin = '#e6b48a';
+  const long = jacket.id ? jacket.c : ['hood', 'dino', 'space'].includes(top.pat) ? top.c : null;
+  let s = `<path d="${R}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/><path d="${L}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  if (!long) s += `<path d="M76 76 Q82 79 86 78" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M44 76 Q40 80 39 84" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+  s += `<line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/><text x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>`;
+  s += gloves.id ? [[98, 66], [36, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${gloves.c}" stroke="${INK}" stroke-width="1.6"/><path d="M${x - 5} ${y + 3.5} h10" stroke="${gloves.c2}" stroke-width="2.4" stroke-linecap="round"/>`).join('')
+    : long ? `<circle cx="98" cy="66" r="4.6" fill="${skin}"/><circle cx="36" cy="100" r="4.6" fill="${skin}"/>` : '';
+  return s;
+}
+function heroSVG(eq = store.eq, w = 104, h = 128, avatar = false, vb = '-8 -10 136 160') {
   const cape = shopItem('cape', eq.cape), wand = shopItem('wand', eq.wand);
-  return `<svg viewBox="-8 -10 136 160" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".25" stop-color="#ffca3a"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>
     <ellipse cx="60" cy="146" rx="34" ry="5" fill="rgba(0,0,0,.18)"/>
     <path d="M42 66 L24 138 Q60 146 96 138 L78 66 Z" fill="${cape.c}" stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"/>
-    <rect x="47" y="112" width="11" height="28" rx="4" fill="#2b3a67"/><rect x="62" y="112" width="11" height="28" rx="4" fill="#2b3a67"/>
-    <ellipse cx="52" cy="141" rx="9" ry="5" fill="#23304a"/><ellipse cx="68" cy="141" rx="9" ry="5" fill="#23304a"/>
-    <rect x="42" y="66" width="36" height="50" rx="12" fill="#9cbfa9" stroke="#23304a" stroke-width="2.5"/>
-    <path d="M50 67 L60 78 L70 67 L66 66 L60 72 L54 66 Z" fill="#b9d6c4" stroke="#23304a" stroke-width="1.8" stroke-linejoin="round"/>
-    <line x1="60" y1="78" x2="60" y2="90" stroke="#7fa48d" stroke-width="2"/><circle cx="60" cy="82" r="1.6" fill="#e9f3ec"/><circle cx="60" cy="88" r="1.6" fill="#e9f3ec"/>
-    <text x="60" y="108" text-anchor="middle" font-size="12" font-weight="900" fill="#3d6b52" font-family="Arial Black,Arial">A</text>
-    <path d="M76 76 Q92 80 98 66" stroke="#e6b48a" stroke-width="9" stroke-linecap="round" fill="none"/>
-    <line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/>
-    <text x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>
-    <path d="M44 76 Q32 88 36 100" stroke="#e6b48a" stroke-width="9" stroke-linecap="round" fill="none"/>
+    ${pantsSVG(eqItem('pants', eq))}${shoesSVG(eqItem('shoes', eq))}
+    ${topSVG(eqItem('top', eq))}${jacketSVG(eqItem('jacket', eq))}
+    ${armsSVG(eqItem('top', eq), eqItem('jacket', eq), eqItem('gloves', eq), wand)}
     ${avatar ? `<image href="${AVATAR.head}" x="23.5" y="-10" width="71.8" height="87.5"/>` : `<circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
     <circle cx="60" cy="44" r="25" fill="#f0c49c" stroke="#23304a" stroke-width="2.5"/>
     <path d="M33 50 Q27 24 43 13 Q60 3 79 12 Q94 22 87 50 Q85 41 82 37 Q80 43 77 45 Q76 35 70 31 Q66 38 60 37 Q55 31 49 36 Q46 40 41 38 Q39 43 36 42 Q35 46 33 50Z" fill="#2a1a12" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
@@ -2564,6 +2666,7 @@ function finish(win, fled) {
 }
 
 /* ---------- Dükkân ---------- */
+const CLOTH_VB = { tshirt: '30 54 60 66', sweat: '30 52 60 66', jacket: '30 54 60 66', pants: '36 106 48 40', shoes: '38 124 44 26', gloves: '28 52 80 56' };
 function shop(tab) {
   const food = tab === 'food', slot = SHOP[tab], pid = PETS[store.eq.pet] ? store.eq.pet : '';
   app.innerHTML = `
@@ -2576,9 +2679,10 @@ function shop(tab) {
       return `<button class="item ${store.coins < f.price ? 'no' : ''}" data-id="${f.id}"><span class="pv">${f.e}</span><b>${f.name}</b>
         <span class="fav">${!pid ? '' : fav ? '❤️ En sevdiği' : 'Yarım doyurur'}</span><span class="pr">🪙 ${f.price}</span></button>`;
     }).join('') : slot.items.map(it => {
-      const own = owns(tab, it.id), eq = store.eq[tab] === it.id;
+      const sk = slotOf(tab), own = owns(tab, it.id), eq = store.eq[sk] === it.id;
       const pv = tab === 'hat' ? `<svg viewBox="26 -10 68 50">${hatSVG(it.id) || '<text x="60" y="28" text-anchor="middle" font-size="22">🚫</text>'}</svg>`
         : tab === 'cape' ? `<svg viewBox="0 0 60 60"><defs><linearGradient id="rb2" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".5" stop-color="#8ac926"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs><path d="M20 6 L6 54 Q30 60 54 54 L40 6 Z" fill="${it.c === 'url(#rb)' ? 'url(#rb2)' : it.c}" stroke="#23304a" stroke-width="2.5"/></svg>`
+        : CLOTH_VB[tab] ? heroSVG(Object.assign({}, store.eq, { [slotOf(tab)]: it.id }), 60, 60, false, CLOTH_VB[tab])
         : tab === 'pet' && PETS[it.id] ? PETS[it.id].svg
         : (it.e || '🚫');
       return `<button class="item ${eq ? 'eq' : ''} ${!own && store.coins < it.price ? 'no' : ''}" data-id="${it.id}"><span class="pv">${pv}</span><b>${it.name}</b><span class="pr">${eq ? '✔ Takılı' : own ? 'Tak' : '🪙 ' + it.price}</span></button>`;
@@ -2588,9 +2692,9 @@ function shop(tab) {
   app.querySelectorAll('.item').forEach(b => b.onclick = () => {
     if (food) return feed(FOODS.find(f => f.id === b.dataset.id));
     const it = shopItem(tab, b.dataset.id);
-    if (owns(tab, it.id)) { store.eq[tab] = it.id; save(); sndTap(); shop(tab); return; }
+    if (owns(tab, it.id)) { store.eq[slotOf(tab)] = it.id; save(); sndTap(); shop(tab); return; }
     if (store.coins < it.price) { sndBad(); ask(`${it.name} için ${it.price - store.coins} altın daha lazım. Canavarları yenerek altın topla!`); return; }
-    ask(`${it.name} ${it.price} altın. Alalım mı?`, () => { store.coins -= it.price; store.owned[tab + ':' + it.id] = true; store.eq[tab] = it.id; save(); sndCoin(); shop(tab); });
+    ask(`${it.name} ${it.price} altın. Alalım mı?`, () => { store.coins -= it.price; store.owned[tab + ':' + it.id] = true; store.eq[slotOf(tab)] = it.id; save(); sndCoin(); shop(tab); });
   });
 }
 function feed(f) {
@@ -2637,7 +2741,7 @@ function parent() {
       <button class="btn wide" id="reset" style="margin-top:8px;color:var(--bad)">İlerlemeyi sıfırla</button>
     </div>`;
   $('#back').onclick = map;
-  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = { hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }; store.arenaBest = 0; store.seen = {}; store.pets = {}; save(); parent(); });
+  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = Object.assign({}, EQ0); store.arenaBest = 0; store.seen = {}; store.pets = {}; save(); parent(); });
   window.scrollTo(0, 0);
 }
 

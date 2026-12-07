@@ -43,7 +43,7 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - İki kez yanlışta canavar vurur, Atlas **bir kalp** kaybeder; doğru cevap ve kısa açıklama gösterilir. 3 kalp bitince bölüm kaybedilir.
 - **Yıldız**: bölümde 9+ vuruş 3 yıldız, 7½+ vuruş 2 yıldız, diğer kazanışlar 1 yıldız (boss: 11+ / 9½+).
 - **Altın** az az gelir: ilk denemede doğru +1, art arda her 3 doğruda +1 bonus, kazanılan bölüm +3 ve yıldız sayısı kadar, boss +8 ve yıldızın iki katı. Arenada her canavar +2.
-- **Dükkân**: şapka (60–300), pelerin (40–320), dost (100–400), sihir (90–250) ve **Mama**. Dostlar (köpek, kedi, dinozor, baykuş, ejderha) tam vücutla Atlas'ın yanında durur, hoplar, koşar; kuşlar ve ejderha başının yanında uçar, arada Atlas'ın etrafında döner.
+- **Dükkân**: şapka (40–200), pelerin (25–220), dost (70–280), sihir (60–170); kıyafetler: tişört (0–60) ve sweat (40–90) aynı yeri paylaşır, ceket (60–200), pantolon (25–55), ayakkabı (30–80), eldiven (20–70); ayrıca **Mama**. Kıyafetler Atlas'ın üzerinde görünür. Dostlar (köpek, kedi, dinozor, baykuş, ejderha) tam vücutla Atlas'ın yanında durur, hoplar, koşar; kuşlar ve ejderha başının yanında uçar, arada Atlas'ın etrafında döner.
 - **Dost besleme**: her dostun bir tokluk çubuğu var; her savaşta ve her gün azalır. En sevdiği yemek tam, diğerleri yarım doyurur, pastayı herkes sever. Mutlu dost daha çok zıplar ve kazanılan bölümde +1 altın getirir; aç dost oturur ve “Acıktım” der.
 - **Arena**: açık adaların konularından, canavar yendikçe zorlaşan sorularla art arda canavarlar; amaç rekor kırmak.
 - **Veli bölümü** (👪): her konunun ilk denemede doğru yüzdesi, havuzdan görülen soru sayısı, en iyi yıldızı ve tekrar önerilen konular.
