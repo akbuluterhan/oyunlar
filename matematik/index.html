@@ -129,6 +129,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .bar h1 .brand { font-family: "Arial Black", "Nunito", system-ui, sans-serif; font-size: 1.3rem; color: #f77f00; text-shadow: 0 2px 0 #ffe0a8; white-space: nowrap; }
 .mini { display: flex; align-items: center; gap: 8px; background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 4px 8px; margin-bottom: 8px; }
 .mini .hs { flex: none; height: 54px; }
+.mini .mav { display: block; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; background: radial-gradient(#fff3c4, #8fd3f4); border: 3px solid #ffd166; box-shadow: 0 0 0 2px #23304a; }
 .mini .stats { flex: 1; display: flex; flex-direction: column; font-weight: 900; font-size: .9rem; line-height: 1.35; white-space: nowrap; }
 .mini .fbar { margin: 0; }
 .mini .btn { padding: 8px 10px; font-size: .85rem; border-bottom-width: 4px; white-space: nowrap; }
@@ -1502,7 +1503,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 let B = null; // aktif savaş
 // Atlas'ın kişisel avatarı (yalnızca özel web sürümünde bulunur; yoksa çizilmiş yüz kullanılır)
 const AVATAR = { head: 'atlas-head.png', bust: 'atlas-bust.png', ok: false };
-(() => { const im = new Image(); im.onload = () => { AVATAR.ok = true; new Image().src = AVATAR.bust; }; im.src = AVATAR.head; })();
+const miniHero = () => AVATAR.ok ? `<img class="mav" src="${AVATAR.bust}" alt="Atlas">` : stage(44, 54, { idle: true });
+(() => { const im = new Image(); im.onload = () => { AVATAR.ok = true; const b = new Image(); b.onload = () => document.querySelectorAll('.mini .hs').forEach(h => h.innerHTML = miniHero()); b.src = AVATAR.bust; }; im.src = AVATAR.head; })();
 
 function starRow(n) { return Array.from({ length: 3 }, (_, i) => `<span class="${i < n ? 'on' : ''}">★</span>`).join(''); }
 function topBar(title, sub) {
@@ -1817,7 +1819,7 @@ function map(opt) {
     <div class="bar"><div class="grow"><h1><span class="brand">🏝️ Matematik Adası</span><small>2. sınıf · ${done}/6 ada kurtarıldı</small></h1></div>
       <button class="iconbtn" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
       <button class="iconbtn" id="par" aria-label="Veli">👪</button></div>
-    <div class="mini"><div class="hs">${stage(44, 54, { idle: true })}</div>
+    <div class="mini"><div class="hs">${miniHero()}</div>
       <div class="stats"><span>🪙 ${store.coins}</span><span>⭐ ${totalStars()}</span></div>
       <button class="btn gold" id="shop">🛒 Dükkân</button><button class="btn arena-sm" id="arena">⚔️ Arena</button></div>
     <div class="board world" id="board" style="padding-top:${W.H / MW * 100}%">
