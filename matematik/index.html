@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Matematik">
+<meta name="apple-mobile-web-app-title" content="Kim Korkar Matematikten">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Atlas'ın Matematik Macerası</title>
+<title>Kim Korkar Matematikten?</title>
 <style>
 :root {
   --bg: #fff8e7; --ink: #23304a; --soft: #6b7590; --card: #ffffff; --line: #e9dfc7;
@@ -40,7 +40,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* Harita */
 .herocard { display: flex; align-items: center; gap: 12px; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 8px 12px; margin-bottom: 12px; }
-.herocard .hs { width: 92px; height: 108px; flex: none; }
+.herocard .hs { flex: none; }
+.fbar { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 900; color: var(--soft); margin: 0 0 8px; }
+.fbar .tr { flex: 1; height: 10px; border-radius: 99px; background: #efe6d0; overflow: hidden; min-width: 60px; }
+.fbar .tr i { display: block; height: 100%; border-radius: 99px; transition: width .5s; }
 .herocard b { font-size: 1.1rem; }
 .herocard p { margin: 2px 0 8px; color: var(--soft); font-size: .9rem; font-weight: 700; }
 .btn { border-radius: 16px; padding: 12px 14px; font-weight: 900; font-size: 1.05rem; background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; }
@@ -68,14 +71,89 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .node.boss .dot svg { width: 84px; height: 84px; }
 .node.boss .lbl { font-size: .95rem; min-height: 0; }
 
+/* Logo */
+.logo { text-align: center; margin: 4px 0 8px; line-height: 1; font-family: "Arial Black", "Nunito", system-ui, sans-serif; font-weight: 900; transform: rotate(-2deg); }
+.logo .l1 { display: block; font-size: 1.35rem; color: #2f6b4f; letter-spacing: 1px; }
+.logo .l2 { display: inline-block; font-size: 2.2rem; color: #fff; background: linear-gradient(135deg, #ffb703, #f77f00); padding: 4px 14px 6px; border-radius: 16px; box-shadow: 0 5px 0 #c25e00; text-shadow: 0 3px 0 #c25e00; margin-top: 4px; }
+.logo .l3 { display: block; font-size: .95rem; margin-top: 10px; letter-spacing: 4px; }
+/* Deniz haritası */
+.sea { position: relative; border-radius: 28px; padding: 14px 10px 18px; margin-bottom: 14px; overflow: hidden;
+  background: radial-gradient(circle at 20% 12%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0 / 46px 40px, radial-gradient(circle at 70% 60%, rgba(255,255,255,.14) 0 2px, transparent 3px) 0 0 / 58px 52px, linear-gradient(#5cc6e8, #2f8fc4 60%, #2378ad); }
+.sea .island { width: 88%; border: 5px solid #f6dfae; box-shadow: 0 0 0 5px rgba(255,255,255,.22), 0 8px 0 rgba(0,0,0,.15); margin-bottom: 0; }
+.sea .island.r { margin-left: auto; }
+.island.locked { filter: grayscale(.8) brightness(.88); }
+.island.locked .path { opacity: .45; }
+.island .lock { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
+.island .lock span { background: rgba(35,48,74,.85); color: #fff; font-weight: 900; padding: 10px 14px; border-radius: 16px; text-align: center; font-size: .95rem; line-height: 1.3; max-width: 80%; }
+.island.unlock { animation: unlock .9s ease-out; }
+@keyframes unlock { 0% { filter: grayscale(.8) brightness(.88); transform: scale(.96); } 50% { transform: scale(1.04); filter: none brightness(1.25); } 100% { filter: none; transform: none; } }
+.route { position: relative; height: 96px; margin: -6px 0; z-index: 1; }
+.route svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route .wave { position: absolute; font-size: 1rem; opacity: .7; animation: idle 3s ease-in-out infinite; }
+.ship { position: absolute; width: 74px; height: 66px; margin: -48px 0 0 -37px; z-index: 4; pointer-events: none; }
+.ship .rock { animation: rock 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes rock { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-2px); } }
+.ship.flip svg { transform: scaleX(-1); }
+.dock { position: absolute; z-index: 3; width: 54px; height: 48px; }
+
 /* Savaş sahnesi */
 .scene { position: relative; height: 176px; border-radius: 22px; overflow: hidden; margin-bottom: 10px; }
 .scene .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; }
-.scene .hero { position: absolute; left: 4%; bottom: 14px; width: 104px; height: 128px; transition: transform .18s; }
+.scene .stage { position: absolute; left: 1%; bottom: 14px; }
+.stage { position: relative; flex: none; }
+.stage .hero { position: absolute; right: 0; bottom: 0; z-index: 1; line-height: 0; transition: transform .18s; }
+/* Dostlar */
+.pet { position: absolute; z-index: 2; line-height: 0; }
+.pet svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pet.ground { left: 0; bottom: -2px; }
+.pet.fly { left: 3%; top: -4%; }
+.pet .pi { animation: pbob 1.6s ease-in-out infinite; }
+.pet.fly .pi { animation: pfloat 1.3s ease-in-out infinite; }
+@keyframes pbob { 50% { transform: translateY(-2px) scaleY(1.03); } }
+@keyframes pfloat { 50% { transform: translateY(-7px); } }
+.pet .tail { animation: wag .32s ease-in-out infinite alternate; }
+@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+.pet .wing { animation: flapL .22s ease-in-out infinite alternate; }
+.pet .wing.r { animation-name: flapR; }
+.pet .wing.v { animation-name: flapV; }
+@keyframes flapL { from { transform: rotate(-12deg); } to { transform: rotate(30deg); } }
+@keyframes flapR { from { transform: rotate(12deg); } to { transform: rotate(-30deg); } }
+@keyframes flapV { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+.pet.hop { animation: phop .7s ease-in-out; }
+@keyframes phop { 25% { transform: translateY(calc(var(--j) * -1)); } 50% { transform: none; } 70% { transform: translateY(calc(var(--j) * -.55)); } 85% { transform: none; } }
+.pet.run { animation: prun 2.4s ease-in-out; }
+@keyframes prun { 0% { transform: none; } 8% { transform: translateY(-4px); } 40% { transform: translateX(var(--run)); } 50% { transform: translateX(var(--run)) translateY(calc(var(--j) * -.8)) scaleX(-1); } 60% { transform: translateX(var(--run)) scaleX(-1); } 94% { transform: scaleX(-1); } 100% { transform: none; } }
+.pet.run .pi, .pet.orbit .pi { animation: pbob .18s linear infinite; }
+.pet.swoop { animation: pswoop 1.4s ease-in-out; }
+@keyframes pswoop { 30% { transform: translate(calc(var(--r) * .5), calc(var(--j) * -.9)) rotate(-12deg); } 65% { transform: translate(calc(var(--r) * .2), calc(var(--j) * .4)) rotate(8deg); } }
+.pet.orbit { animation: porbit 2.2s linear 2; }
+@keyframes porbit {
+  0% { transform: translate(0, 0) scale(1); z-index: 3; }
+  25% { transform: translate(var(--r), calc(var(--r) * .32)) scale(1.15); z-index: 3; }
+  49% { transform: translate(calc(var(--r) * 2), 0) scale(1); z-index: 3; }
+  51% { transform: translate(calc(var(--r) * 2), 0) scale(-1, 1); z-index: 0; }
+  75% { transform: translate(var(--r), calc(var(--r) * -.32)) scale(-.82, .82); z-index: 0; }
+  99% { transform: translate(0, 0) scale(-1, 1); z-index: 0; }
+  100% { transform: translate(0, 0) scale(1); z-index: 3; }
+}
+.pet.cheer { animation: pcheer .8s ease-out; }
+@keyframes pcheer { 30% { transform: translateY(calc(var(--j) * -1.5)) rotate(-14deg) scale(1.1); } 55% { transform: none; } 75% { transform: translateY(calc(var(--j) * -.6)) rotate(8deg); } }
+.pet.hungry .pi { animation: none; transform: translateY(3px) rotate(4deg); filter: saturate(.55) brightness(.95); }
+.pet.hungry .tail, .pet.hungry .wing { animation: none; }
+.pet.fly.hungry { top: auto; bottom: -2px; }
+.pet .bub { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 12px; padding: 3px 7px; font-size: 11px; line-height: 1.2; font-weight: 900; white-space: nowrap; animation: bub 2.4s ease-in-out infinite; }
+@keyframes bub { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.08); } }
+.food-drop { position: fixed; font-size: 2.2rem; line-height: 1; pointer-events: none; z-index: 8; }
+.heart-up { position: fixed; font-size: 1.2rem; pointer-events: none; z-index: 8; }
 .scene .mon { position: absolute; right: 5%; bottom: 14px; width: 128px; height: 128px; transition: transform .2s, opacity .5s; }
 .scene .hp { position: absolute; right: 4%; top: 8px; width: 46%; }
 .scene .hp .nm { color: #fff; font-weight: 900; font-size: .85rem; text-shadow: 0 1px 2px rgba(0,0,0,.5); text-align: right; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scene .hp .tr { height: 14px; background: rgba(0,0,0,.3); border-radius: 99px; overflow: hidden; border: 2px solid rgba(255,255,255,.75); }
+.scene .hp .tr { position: relative; height: 14px; background: rgba(0,0,0,.3); border-radius: 99px; overflow: hidden; border: 2px solid rgba(255,255,255,.75); }
+.scene .hp .mk { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px #23304a; z-index: 1; }
+.scene .hp .goal { color: #fff; font-weight: 900; font-size: .72rem; text-align: right; margin-top: 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.mon.flee { animation: flee 1s ease-in forwards; transform-origin: 50% 100%; }
+@keyframes flee { 0% { transform: none; } 20% { transform: translateY(-16px) scaleX(-1); } 35% { transform: translateY(0) scaleX(-1); } 100% { transform: translateX(320px) scaleX(-1); } }
+.dchip { display: inline-block; color: #fff; border-radius: 99px; padding: 1px 8px; margin-left: 6px; font-size: .72rem; font-weight: 900; vertical-align: 1px; }
 .scene .hp .fl { height: 100%; background: linear-gradient(#ff7a6b, #e0503a); border-radius: 99px; transition: width .35s; }
 .scene .lives { position: absolute; left: 4%; top: 8px; font-size: 1.25rem; letter-spacing: 2px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .scene .combo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #e63985, 0 0 12px #e63985; pointer-events: none; opacity: 0; }
@@ -139,6 +217,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
 .choices.one { grid-template-columns: 1fr; }
 .choices.three { grid-template-columns: 1fr 1fr 1fr; }
+.ch svg { max-width: 100%; height: auto; display: block; margin: auto; }
 .ch { background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 8px; font-size: 1.3rem; font-weight: 800; min-height: 60px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
 .ch.small { font-size: 1.02rem; }
 .ch.huge { font-size: 2.1rem; }
@@ -166,7 +245,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* Sonuç */
 .result { text-align: center; padding-top: 10px; }
-.result .art { width: 180px; height: 170px; margin: 0 auto; }
+.result .art { min-height: 170px; display: flex; justify-content: center; align-items: flex-end; margin: 0 auto; }
 .result .stars { font-size: 3.1rem; letter-spacing: 6px; margin: 6px 0; }
 .result .stars .off { filter: grayscale(1); opacity: .25; }
 .result h2 { font-size: 1.55rem; margin: 4px 0; }
@@ -176,9 +255,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* Dükkân */
 .shophero { display: flex; justify-content: center; background: linear-gradient(#bde0fe, #e8f4ff); border-radius: 22px; padding: 8px; margin-bottom: 10px; }
-.shophero svg { width: 150px; height: 180px; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.tabs button { padding: 10px 4px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-weight: 900; font-size: .9rem; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+.tabs button { padding: 10px 2px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-weight: 900; font-size: .8rem; }
+.item .fav { font-size: .72rem; color: var(--soft); font-weight: 800; text-align: center; line-height: 1.2; }
 .tabs button.on { background: var(--blue); color: #fff; border-color: #2560c4; }
 .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; }
 .item { background: var(--card); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 18px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -202,7 +281,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
-@media (prefers-reduced-motion: reduce) { .idle, .mon.enter { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .idle, .mon.enter, .pet, .pet .pi { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -448,148 +527,178 @@ const ESYA = [
   { b: 'kitap', p: 'kitabı' }, { b: 'balon', p: 'balonu' }, { b: 'oyuncak araba', p: 'oyuncak arabası' }, { b: 'kart', p: 'kartı' },
 ];
 
+// d: 1 = kolay, 2 = orta, 3 = zor
 const THEMES = [
   {
-    id: 't1', name: 'Sayılar ve Nicelikler (1)', color: 'var(--t1)', topics: [
-      { id: 'okuma', name: 'Sayıları Okuma ve Yazma', ic: '🔤', gen() {
-        const n = rnd(11, 100);
-        if (chance(.5)) return {
-          q: `<b class="n">“${soz(n)}”</b> sayısını hangisi gösterir?`, kind: 'choice',
-          choices: numOptions(n, 12, 10, 100), answer: String(n),
-          ex: `“${soz(n)}” rakamla ${n} diye yazılır.`,
-        };
+    id: 't1', name: 'Sayılar ve Nicelikler (1)', topics: [
+      { id: 'okuma', name: 'Sayıları Okuma ve Yazma', ic: '🔤', gen(d) {
+        const [lo, hi] = [[11, 40], [11, 99], [41, 100]][d - 1];
+        const n = rnd(lo, hi);
         const sw = n < 100 && n % 10 !== 0 && Math.floor(n / 10) !== n % 10 ? (n % 10) * 10 + Math.floor(n / 10) : null;
+        const toWord = d === 3 ? chance(.7) : d === 2 ? chance(.5) : chance(.25);
+        if (!toWord) return {
+          q: `<b class="n">“${soz(n)}”</b> sayısını hangisi gösterir?`, kind: 'choice',
+          choices: options(n, () => { const c = pick([sw, n + 1, n - 1, n + 10, n - 10, d === 3 ? sw : n + rnd(-12, 12)]); return c && c >= 10 && c <= 100 && c !== n ? c : undefined; }),
+          answer: String(n), ex: `“${soz(n)}” rakamla ${n} diye yazılır.` };
         return {
           q: `<b class="n">${n}</b> sayısı nasıl okunur?`, kind: 'choice', layout: 'one',
-          choices: options(soz(n), () => { const c = pick([sw, n + 1, n - 1, n + 10, n - 10, n + rnd(-9, 9)]); return c && c >= 10 && c <= 100 && c !== n ? soz(c) : undefined; }),
-          answer: soz(n), ex: `${n} sayısı “${soz(n)}” diye okunur.`,
-        };
+          choices: options(soz(n), () => { const c = pick([sw, sw, n + 1, n - 1, n + 10, n - 10]); return c && c >= 10 && c <= 100 && c !== n ? soz(c) : undefined; }),
+          answer: soz(n), ex: `${n} sayısı “${soz(n)}” diye okunur.` };
       } },
-      { id: 'onluk', name: 'Onluk ve Birlik', ic: '🧱', gen() {
-        const n = rnd(12, 99), t = Math.floor(n / 10), o = n % 10;
+      { id: 'onluk', name: 'Onluk ve Birlik', ic: '🧱', gen(d) {
+        if (d === 3) {
+          const t = rnd(2, 7), o = rnd(10, 19), n = t * 10 + o;
+          if (chance(.5)) return { q: `${t} onluk ve ${o} birlik hangi sayıyı oluşturur?`, kind: 'number', answer: n, ex: `${o} birlik = 1 onluk ${o - 10} birlik. Toplam ${t + 1} onluk ${o - 10} birlik = ${n}.` };
+          const m = rnd(30, 99), k = rnd(1, Math.floor(m / 10) - 1);
+          return { q: `<b class="n">${m}</b> sayısı ${k} onluk ve kaç birlikten oluşur?`, kind: 'number', answer: m - k * 10, ex: `${k} onluk = ${k * 10}. ${m} − ${k * 10} = ${m - k * 10} birlik.` };
+        }
+        const n = d === 1 ? rnd(12, 49) : rnd(50, 99), t = Math.floor(n / 10), o = n % 10;
         const r = rnd(1, 3);
         if (r === 1) return { q: 'Mavi çubuklar 10, sarı küpler 1. Toplam kaç tane var?', vis: blocksSVG(n), kind: 'number', answer: n, ex: `${t} onluk ve ${o} birlik: ${t * 10} + ${o} = ${n}` };
-        if (r === 2) return { q: `<b class="n">${n}</b> sayısında kaç <b>onluk</b> vardır?`, kind: 'choice', choices: options(t, () => rnd(1, 9)), answer: String(t), ex: `${n} = ${t} onluk + ${o} birlik` };
+        if (r === 2) { const askT = chance(.6); return { q: `<b class="n">${n}</b> sayısında kaç <b>${askT ? 'onluk' : 'birlik'}</b> vardır?`, kind: 'choice', choices: options(askT ? t : o, () => rnd(0, 9)), answer: String(askT ? t : o), ex: `${n} = ${t} onluk + ${o} birlik` }; }
         return { q: `${t} onluk ve ${o} birlik hangi sayıyı oluşturur?`, kind: 'number', answer: n, ex: `${t} onluk = ${t * 10}. ${t * 10} + ${o} = ${n}` };
       } },
-      { id: 'basamak', name: 'Basamak Değeri', ic: '🏠', gen() {
+      { id: 'basamak', name: 'Basamak Değeri', ic: '🏠', gen(d) {
         let n; do n = rnd(12, 99); while (Math.floor(n / 10) === n % 10 || n % 10 === 0);
         const t = Math.floor(n / 10), o = n % 10;
-        if (chance(.5)) {
-          const d = chance(.6) ? t : o, val = d === t ? t * 10 : o;
-          return { q: `<b class="n">${n}</b> sayısındaki <b>${d}</b> rakamının basamak değeri kaçtır?`, kind: 'choice',
-            choices: options(val, () => pick([d, d * 10, t + o, n, d + 10])), answer: String(val),
-            ex: d === t ? `${t} onlar basamağında, yani ${t} onluk = ${val}.` : `${o} birler basamağında, değeri ${o}.` };
+        if (d === 1) {
+          const askT = chance(.5);
+          return { q: `<b class="n">${n}</b> sayısının <b>${askT ? 'onlar' : 'birler'}</b> basamağında hangi rakam var?`, kind: 'choice',
+            choices: options(askT ? t : o, () => pick([t, o, rnd(1, 9)])), answer: String(askT ? t : o), ex: `${n}: onlar basamağında ${t}, birler basamağında ${o} var.` };
         }
-        const askT = chance(.5);
-        return { q: `<b class="n">${n}</b> sayısının <b>${askT ? 'onlar' : 'birler'}</b> basamağında hangi rakam var?`, kind: 'choice',
-          choices: options(askT ? t : o, () => pick([t, o, rnd(1, 9)])), answer: String(askT ? t : o),
-          ex: `${n}: onlar basamağında ${t}, birler basamağında ${o} var.` };
+        if (d === 2) {
+          const dg = chance(.6) ? t : o, val = dg === t ? t * 10 : o;
+          return { q: `<b class="n">${n}</b> sayısındaki <b>${dg}</b> rakamının basamak değeri kaçtır?`, kind: 'choice',
+            choices: options(val, () => pick([dg, dg * 10, t + o, n, dg + 10])), answer: String(val),
+            ex: dg === t ? `${t} onlar basamağında, yani ${t} onluk = ${val}.` : `${o} birler basamağında, değeri ${o}.` };
+        }
+        const r = rnd(1, 3);
+        if (r === 1) return { q: `Onlar basamağında <b>${t}</b>, birler basamağında <b>${o}</b> olan sayı kaçtır?`, kind: 'number', answer: n, ex: `${t} onluk ve ${o} birlik: ${n}` };
+        if (r === 2) return { q: `<b class="n">${n}</b> sayısındaki rakamların basamak değerleri toplamı kaçtır?`, kind: 'number', answer: n, ex: `${t * 10} + ${o} = ${n}. Basamak değerleri toplamı sayının kendisidir.` };
+        const ans = rnd(1, 9) * 10 + rnd(1, 9), at = Math.floor(ans / 10);
+        return { q: `Hangi sayıda <b>${at}</b> rakamının basamak değeri <b>${at * 10}</b>'dır?`, kind: 'choice',
+          choices: options(ans, () => { const c = pick([(ans % 10) * 10 + at, rnd(11, 99)]); return c % 10 === 0 || Math.floor(c / 10) === at ? undefined : c; }), answer: String(ans),
+          ex: `${at} rakamının değeri ${at * 10} ise onlar basamağındadır: ${ans}.` };
       } },
-      { id: 'karsilastir', name: 'Büyük mü Küçük mü?', ic: '🐊', gen() {
-        const a = rnd(10, 100); let b;
-        if (chance(.15)) b = a; else if (chance(.5)) b = Math.floor(a / 10) * 10 + rnd(0, 9); else b = rnd(10, 100);
-        if (b > 100) b = 100;
+      { id: 'karsilastir', name: 'Büyük mü Küçük mü?', ic: '🐊', gen(d) {
+        let a, b, left, right;
+        if (d === 1) { a = rnd(1, 9) * 10 + rnd(0, 9); do b = rnd(1, 9) * 10 + rnd(0, 9); while (Math.floor(a / 10) === Math.floor(b / 10)); left = a; right = b; }
+        else if (d === 2) { const t = rnd(1, 9) * 10; a = t + rnd(0, 9); b = chance(.2) ? a : t + rnd(0, 9); left = a; right = b; }
+        else {
+          const x = rnd(1, 8) * 10, y = rnd(1, 9); a = x + y; b = a + pick([-2, -1, 0, 1, 2, 10, -10]);
+          if (b < 10 || b > 100) b = a;
+          left = chance(.5) ? `${x} + ${y}` : `${a + 10} − 10`; right = b;
+        }
         const ans = a > b ? '>' : a < b ? '<' : '=';
-        return { q: `Boşluğa hangi işaret gelir?<div style="font-size:2.4rem;text-align:center;margin-top:10px">${a} <span style="display:inline-block;width:56px;border-bottom:4px dashed #cbbf9f">&nbsp;</span> ${b}</div>`,
+        return { q: `Boşluğa hangi işaret gelir?<div style="font-size:${d === 3 ? 2 : 2.4}rem;text-align:center;margin-top:10px">${left} <span style="display:inline-block;width:50px;border-bottom:4px dashed #cbbf9f">&nbsp;</span> ${right}</div>`,
           kind: 'choice', layout: 'three', big: true, choices: ['<', '=', '>'], answer: ans,
-          ex: ans === '=' ? `${a} ile ${b} eşittir.` : ans === '>' ? `${a}, ${b} sayısından büyüktür. Timsahın ağzı büyük sayıya açılır.` : `${a}, ${b} sayısından küçüktür. Timsahın ağzı büyük sayıya açılır.` };
+          ex: (d === 3 ? `${left} = ${a}. ` : '') + (ans === '=' ? `${a} ile ${b} eşittir.` : `${a}, ${b} sayısından ${ans === '>' ? 'büyüktür' : 'küçüktür'}. Timsahın ağzı büyük sayıya açılır.`) };
       } },
-      { id: 'sirala', name: 'Sıralama', ic: '📶', gen() {
-        const set = new Set(); const base = rnd(1, 7) * 10;
-        while (set.size < 4) set.add(chance(.5) ? base + rnd(0, 25) : rnd(5, 99));
-        const items = [...set].filter(x => x <= 100);
-        while (items.length < 4) { const x = rnd(5, 99); if (!items.includes(x)) items.push(x); }
-        const asc = chance(.6);
+      { id: 'sirala', name: 'Sıralama', ic: '📶', gen(d) {
+        const set = new Set();
+        if (d === 1) { const tens = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4); tens.forEach(t => set.add(t * 10 + rnd(0, 9))); }
+        else if (d === 2) { const base = rnd(1, 7) * 10; while (set.size < 4) set.add(base + rnd(0, 25)); }
+        else { const t = rnd(1, 9) * 10; while (set.size < 4) set.add(t + rnd(0, 9)); }
+        const items = [...set], asc = chance(.55);
         const sorted = items.slice().sort((x, y) => asc ? x - y : y - x);
         return { q: `Sayıları <b>${asc ? 'küçükten büyüğe' : 'büyükten küçüğe'}</b> sırala. Sırayla dokun.`, kind: 'order', items: shuffle(items), answer: sorted, ex: `Doğru sıra: ${sorted.join(asc ? ' < ' : ' > ')}` };
       } },
-      { id: 'ritmik', name: 'Ritmik Sayma', ic: '🥁', gen() {
-        const step = pick([2, 2, 3, 4, 5, 5, 10, 10]);
-        const back = chance(.35), len = 5;
-        const maxStart = 100 - step * (len - 1);
-        let start = step * rnd(0, Math.floor(maxStart / step));
-        if (step === 10 && chance(.4)) start = rnd(1, 9) + 10 * rnd(0, 5);
+      { id: 'ritmik', name: 'Ritmik Sayma', ic: '🥁', gen(d) {
+        const step = d === 1 ? pick([10, 5, 2]) : d === 2 ? pick([2, 3, 4, 5]) : pick([3, 4, 5, 10, 2]);
+        const back = d === 1 ? false : d === 2 ? chance(.35) : chance(.6);
+        const len = 5, span = step * (len - 1);
+        let start = d === 3 && step !== 2 ? rnd(1, 100 - span) : step * rnd(0, Math.floor((100 - span) / step));
         let seq = Array.from({ length: len }, (_, i) => start + i * step);
         if (back) seq.reverse();
-        const hole = rnd(1, len - 1);
+        const hole = d === 1 ? rnd(2, 4) : rnd(1, len - 1);
         const shown = seq.map((v, i) => i === hole ? '<span style="color:#ff6b35">?</span>' : v).join(', ');
-        return { q: `${back ? 'Geriye' : 'İleriye'} doğru <b>${step}'${step === 2 ? 'şer' : step === 3 ? 'er' : step === 4 ? 'er' : step === 5 ? 'er' : 'ar'}</b> sayıyoruz. Soru işaretinin yerine hangi sayı gelir?<div style="font-size:1.8rem;text-align:center;margin-top:10px">${shown}</div>`,
+        const suf = { 2: "'şer", 3: "'er", 4: "'er", 5: "'er", 10: "'ar" }[step];
+        return { q: `${back ? 'Geriye' : 'İleriye'} doğru <b>${step}${suf}</b> sayıyoruz. Soru işaretinin yerine hangi sayı gelir?<div style="font-size:1.8rem;text-align:center;margin-top:10px">${shown}</div>`,
           kind: 'number', answer: seq[hole], ex: `Her seferinde ${step} ${back ? 'azalıyor' : 'artıyor'}: ${seq.join(', ')}` };
       } },
-      { id: 'sayidogrusu', name: 'Sayı Doğrusu', ic: '📏', gen() {
-        if (chance(.7)) {
-          const start = rnd(0, 9) * 10, target = start + rnd(1, 9);
-          return { q: 'Ok hangi sayıyı gösteriyor?', vis: numberLineSVG(start, 1, 10, target), kind: 'number', answer: target, ex: `${start}'dan itibaren çentikleri say: ${target}.` };
-        }
-        const n = rnd(11, 99), after = chance(.5);
-        return { q: `Sayı doğrusunda <b class="n">${n}</b> sayısından hemen ${after ? '<b>sonra</b>' : '<b>önce</b>'} hangi sayı gelir?`, kind: 'number', answer: after ? n + 1 : n - 1, ex: after ? `${n} + 1 = ${n + 1}` : `${n} − 1 = ${n - 1}` };
+      { id: 'sayidogrusu', name: 'Sayı Doğrusu', ic: '📏', gen(d) {
+        if (d === 1) { const n = rnd(11, 99), after = chance(.5); return { q: `Sayı doğrusunda <b class="n">${n}</b> sayısından hemen ${after ? '<b>sonra</b>' : '<b>önce</b>'} hangi sayı gelir?`, kind: 'number', answer: after ? n + 1 : n - 1, ex: after ? `${n} + 1 = ${n + 1}` : `${n} − 1 = ${n - 1}` }; }
+        if (d === 2) { const start = rnd(0, 9) * 10, target = start + rnd(1, 9); return { q: 'Ok hangi sayıyı gösteriyor?', vis: numberLineSVG(start, 1, 10, target), kind: 'number', answer: target, ex: `${start}'dan itibaren çentikleri say: ${target}.` }; }
+        const [step, start] = pick([[10, 0], [2, rnd(0, 4) * 10], [5, 0], [5, 50]]);
+        let target; do target = start + step * rnd(1, 9); while (target % (step * 5) === 0);
+        return { q: `Çentikler ${step}'${step === 10 ? 'ar' : step === 2 ? 'şer' : 'er'} artıyor. Ok hangi sayıyı gösteriyor?`, vis: numberLineSVG(start, step, 10, target), kind: 'number', answer: target, ex: `${start}'dan başlayıp ${step}'${step === 10 ? 'ar' : step === 2 ? 'şer' : 'er'} say: ${target}.` };
       } },
-      { id: 'onluga', name: 'En Yakın Onluk', ic: '🎯', gen() {
-        let n; do n = rnd(11, 94); while (n % 10 === 0);
+      { id: 'onluga', name: 'En Yakın Onluk', ic: '🎯', gen(d) {
+        let n; do n = rnd(11, 94); while (n % 10 === 0 || (d === 1 && [4, 5, 6].includes(n % 10)) || (d === 2 && n % 10 === 5));
         const down = Math.floor(n / 10) * 10, up = down + 10, ans = n % 10 >= 5 ? up : down;
-        return { q: `<b class="n">${n}</b> sayısı en yakın hangi onluğa yuvarlanır?`, vis: numberLineSVG(down, 1, 10, n), kind: 'choice', layout: 'three',
+        if (d === 3 && chance(.5)) {
+          const T = rnd(2, 9) * 10, good = T + pick([-5, -4, -3, -2, -1, 1, 2, 3, 4]);
+          return { q: `Hangi sayı en yakın onluğa yuvarlanınca <b class="n">${T}</b> olur?`, kind: 'choice',
+            choices: options(good, () => { const c = T + pick([-9, -8, -7, -6, 5, 6, 7, 8, 11, 12]); return c > 10 && c < 100 ? c : undefined; }), answer: String(good),
+            ex: `${T - 5} ile ${T + 4} arasındaki sayılar ${T}'a yuvarlanır.` };
+        }
+        return { q: `<b class="n">${n}</b> sayısı en yakın hangi onluğa yuvarlanır?`, vis: d < 3 ? numberLineSVG(down, 1, 10, n) : '', kind: 'choice', layout: 'three',
           choices: options(ans, () => pick([down, up, down - 10 >= 0 ? down - 10 : up + 10]), 3), answer: String(ans),
           ex: n % 10 === 5 ? `Birler basamağı 5 olunca yukarıdaki onluğa yuvarlarız: ${up}.` : `${n}, ${ans} sayısına daha yakın.` };
       } },
-      { id: 'oruntu', name: 'Örüntüler', ic: '🔁', gen() {
+      { id: 'oruntu', name: 'Örüntüler', ic: '🔁', gen(d) {
+        if (d === 3 && chance(.4)) {
+          const st = rnd(1, 20), inc = pick([2, 3, 5, 10]);
+          const seq = Array.from({ length: 5 }, (_, i) => st + i * inc);
+          return { q: `Sayı örüntüsünde sıradaki sayı kaç?<div style="font-size:1.8rem;text-align:center;margin-top:10px">${seq.join(', ')}, <span style="color:#ff6b35">?</span></div>`, kind: 'number', answer: st + 5 * inc, ex: `Her adımda ${inc} artıyor.` };
+        }
         const pool = shuffle(['🔴', '🔵', '🟡', '🟢', '⭐', '🍎', '🐟', '🌙', '🔺', '🟪']);
-        const core = pick([[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 1, 2, 2], [0, 0, 1, 1]]).map(i => pool[i]);
+        const cores = [[[0, 1]], [[0, 0, 1], [0, 1, 1], [0, 1, 2]], [[0, 1, 2, 2], [0, 0, 1, 1], [0, 1, 1, 2], [0, 1, 2, 3]]][d - 1];
+        const core = pick(cores).map(i => pool[i]);
         const total = rnd(core.length * 2, core.length * 2 + core.length - 1);
         const seq = Array.from({ length: total }, (_, i) => core[i % core.length]);
-        const ans = core[total % core.length];
-        const uniq = [...new Set(core)];
-        const ch = options(ans, () => pick(uniq.concat(pool.slice(3, 6))), Math.min(4, uniq.length + 2));
+        const ans = core[total % core.length], uniq = [...new Set(core)];
         return { q: `Örüntüde sırada hangisi var?<div style="font-size:1.9rem;text-align:center;margin-top:10px;line-height:1.5">${seq.join(' ')} <span style="color:#ff6b35">?</span></div>`,
-          kind: 'choice', big: true, choices: ch, answer: ans, ex: `Tekrar eden kısım: ${core.join(' ')}` };
+          kind: 'choice', big: true, choices: options(ans, () => pick(uniq.concat(pool.slice(4, 7))), Math.min(4, uniq.length + 2)), answer: ans, ex: `Tekrar eden kısım: ${core.join(' ')}` };
       } },
     ]
   },
   {
-    id: 't2', name: 'Sayılar ve Nicelikler (2)', color: 'var(--t2)', topics: [
-      { id: 'kesir', name: 'Bütün, Yarım, Çeyrek', ic: '🍕', gen() {
-        const r = rnd(1, 3);
-        if (r === 1) {
+    id: 't2', name: 'Sayılar ve Nicelikler (2)', topics: [
+      { id: 'kesir', name: 'Bütün, Yarım, Çeyrek', ic: '🍕', gen(d) {
+        const OBJ = [['elma', 'elmanın', '🍎'], ['ceviz', 'cevizin', '🌰'], ['bilye', 'bilyenin', '🔵'], ['kalem', 'kalemin', '✏️'], ['şeker', 'şekerin', '🍬'], ['çilek', 'çileğin', '🍓']];
+        if (d === 1 && chance(.35)) { const n = rnd(1, 5) * 2, o = pick(OBJ);
+          return { q: `${n} ${o[1]} <b>yarısı</b> kaç ${o[0]} eder?`, vis: `<div style="font-size:1.6rem;text-align:center;line-height:1.4">${o[2].repeat(n)}</div>`, kind: 'number', answer: n / 2, ex: `${n} şeyi 2 eş gruba ayırırız: ${n / 2} + ${n / 2}.` }; }
+        if (d === 1 && chance(.4)) { const sh = pick(['daire', 'dikdörtgen']), parts = pick([2, 3, 4]), k = rnd(0, parts);
+          return { q: 'Şekil kaç <b>eş parçaya</b> bölünmüş?', vis: fractionSVG(sh, parts, k), kind: 'choice', layout: 'three', choices: ['2', '3', '4'], answer: String(parts), ex: `Parçaları say: ${parts} eş parça.` }; }
+        if (d === 1) {
           const kind = pick(['bütün', 'yarım', 'çeyrek']);
           const parts = kind === 'yarım' ? 2 : kind === 'çeyrek' ? 4 : pick([1, 2, 4]);
-          const shaded = kind === 'bütün' ? parts : 1;
-          return { q: 'Boyalı kısım şeklin ne kadarıdır?', vis: fractionSVG(pick(['daire', 'dikdörtgen']), parts, shaded), kind: 'choice', layout: 'three',
+          return { q: 'Boyalı kısım şeklin ne kadarıdır?', vis: fractionSVG(pick(['daire', 'dikdörtgen']), parts, kind === 'bütün' ? parts : 1), kind: 'choice', layout: 'three',
             choices: ['bütün', 'yarım', 'çeyrek'], answer: kind,
             ex: kind === 'bütün' ? 'Şeklin tamamı boyalı: bütün.' : kind === 'yarım' ? 'Şekil 2 eş parçaya bölünmüş, 1 parçası boyalı: yarım.' : 'Şekil 4 eş parçaya bölünmüş, 1 parçası boyalı: çeyrek.' };
         }
-        if (r === 2) {
-          const half = chance(.5), n = half ? rnd(1, 10) * 2 : rnd(1, 5) * 4;
-          const o = pick([['elma', 'elmanın', '🍎'], ['ceviz', 'cevizin', '🌰'], ['bilye', 'bilyenin', '🔵'], ['kalem', 'kalemin', '✏️'], ['şeker', 'şekerin', '🍬']]);
-          return { q: `${n} ${o[1]} ${half ? '<b>yarısı</b>' : '<b>çeyreği</b>'} kaç ${o[0]} eder?`,
-            vis: `<div style="font-size:1.6rem;text-align:center;line-height:1.4">${o[2].repeat(n)}</div>`,
+        if (d === 2) {
+          if (chance(.25)) { const f = pick([['1 bütün kaç yarımdan oluşur?', 2, 'İki yarım bir bütün eder.'], ['1 bütün kaç çeyrekten oluşur?', 4, 'Dört çeyrek bir bütün eder.'], ['1 yarım kaç çeyrekten oluşur?', 2, 'İki çeyrek bir yarım eder.']]);
+            return { q: f[0], vis: fractionSVG('daire', f[1] === 4 ? 4 : 2, 0), kind: 'choice', layout: 'three', choices: ['1', '2', '4'], answer: String(f[1]), ex: f[2] }; }
+          const half = chance(.6), n = half ? rnd(1, 10) * 2 : rnd(1, 5) * 4, o = pick(OBJ);
+          return { q: `${n} ${o[1]} ${half ? '<b>yarısı</b>' : '<b>çeyreği</b>'} kaç ${o[0]} eder?`, vis: `<div style="font-size:1.5rem;text-align:center;line-height:1.4">${o[2].repeat(n)}</div>`,
             kind: 'number', answer: half ? n / 2 : n / 4, ex: half ? `${n} şeyi 2 eş gruba ayırırız: ${n / 2} + ${n / 2}.` : `${n} şeyi 4 eş gruba ayırırız: her grupta ${n / 4}.` };
         }
-        const f = pick([['1 bütün kaç yarımdan oluşur?', 2, 'İki yarım bir bütün eder.'], ['1 bütün kaç çeyrekten oluşur?', 4, 'Dört çeyrek bir bütün eder.'], ['1 yarım kaç çeyrekten oluşur?', 2, 'İki çeyrek bir yarım eder.']]);
-        return { q: f[0], vis: fractionSVG('daire', f[1] === 4 ? 4 : 2, 0), kind: 'choice', layout: 'three', choices: ['1', '2', '4'], answer: String(f[1]), ex: f[2] };
+        const r = rnd(1, 3), o = pick(OBJ);
+        if (r === 1) { const n = rnd(3, 10) * 4; return { q: `${n} ${o[1]} <b>çeyreği</b> kaç ${o[0]} eder?`, kind: 'number', answer: n / 4, ex: `${n} ÷ 4: önce yarısı ${n / 2}, onun da yarısı ${n / 4}.` }; }
+        if (r === 2) { const n = rnd(3, 12) * 4; return { q: `${n} ${o[1]} <b>yarısının yarısı</b> kaç eder?`, kind: 'number', answer: n / 4, ex: `${n}'in yarısı ${n / 2}, onun yarısı ${n / 4}. Bu, çeyreğe eşittir.` }; }
+        const h = rnd(2, 20); return { q: `Bir sepetteki ${o[0]}ların <b>yarısı</b> ${h} tane. Sepette toplam kaç ${o[0]} var?`.replace(`${o[0]}ların`, o[0] + (/[aıou][^aeıioöuü]*$/.test(o[0]) ? 'lar' : 'ler') + (/[aıou][^aeıioöuü]*$/.test(o[0]) ? 'ın' : 'in')), kind: 'number', answer: h * 2, ex: `Yarısı ${h} ise tamamı ${h} + ${h} = ${h * 2}.` };
       } },
-      { id: 'para', name: 'Paralarımız', ic: '🪙', gen() {
-        const r = rnd(1, 4);
-        if (r === 1) {
-          let list, sum;
-          do { list = Array.from({ length: rnd(2, 4) }, () => pick([1, 5, 10, 10, 25, 25, 50])); sum = list.reduce((a, b) => a + b, 0); } while (sum > 100);
-          list.sort((a, b) => b - a);
-          return { q: 'Toplam kaç kuruş var?', vis: coinsSVG(list), kind: 'number', answer: sum, ex: `${list.join(' + ')} = ${sum} kuruş` };
+      { id: 'para', name: 'Paralarımız', ic: '🪙', gen(d) {
+        if (d === 1) {
+          if (chance(.15)) { const v = pick([1, 5, 10, 25, 50]); return { q: 'Bu madeni para kaç kuruş?', vis: coinsSVG([v]), kind: 'choice', choices: options(v, () => pick([1, 5, 10, 25, 50])), answer: String(v), ex: `Üzerinde ${v} yazıyor: ${v} kuruş.` }; }
+          if (chance(.55)) { let l, s; do { l = Array.from({ length: rnd(2, 3) }, () => pick([1, 5, 10, 10, 25])); s = l.reduce((a, b) => a + b, 0); } while (s > 50); l.sort((a, b) => b - a); return { q: 'Toplam kaç kuruş var?', vis: coinsSVG(l), kind: 'number', answer: s, ex: `${l.join(' + ')} = ${s} kuruş` }; }
+          let l, s; do { l = Array.from({ length: rnd(2, 3) }, () => pick([5, 10, 20])); s = l.reduce((a, b) => a + b, 0); } while (s > 50); l.sort((a, b) => b - a); return { q: 'Toplam kaç lira (TL) var?', vis: notesSVG(l), kind: 'number', answer: s, ex: `${l.join(' + ')} = ${s} TL` };
         }
-        if (r === 2) {
-          let list, sum;
-          do { list = Array.from({ length: rnd(2, 4) }, () => pick([5, 10, 10, 20, 20, 50])); sum = list.reduce((a, b) => a + b, 0); } while (sum > 100);
-          list.sort((a, b) => b - a);
-          return { q: 'Toplam kaç lira (TL) var?', vis: notesSVG(list), kind: 'number', answer: sum, ex: `${list.join(' + ')} = ${sum} TL` };
-        }
-        if (r === 3) {
-          const f = pick([['1 lira kaç kuruştur?', 100], ['Kaç tane 50 kuruş 1 lira eder?', 2], ['Kaç tane 25 kuruş 1 lira eder?', 4], ['Kaç tane 10 kuruş 1 lira eder?', 10], ['2 tane 25 kuruş kaç kuruş eder?', 50]]);
+        if (d === 2) {
+          const r = rnd(1, 3);
+          if (r === 1) { let l, s; do { l = Array.from({ length: rnd(3, 4) }, () => pick([1, 5, 10, 10, 25, 25, 50])); s = l.reduce((a, b) => a + b, 0); } while (s > 100); l.sort((a, b) => b - a); return { q: 'Toplam kaç kuruş var?', vis: coinsSVG(l), kind: 'number', answer: s, ex: `${l.join(' + ')} = ${s} kuruş` }; }
+          if (r === 2) { let l, s; do { l = Array.from({ length: rnd(3, 4) }, () => pick([5, 10, 10, 20, 20, 50])); s = l.reduce((a, b) => a + b, 0); } while (s > 100); l.sort((a, b) => b - a); return { q: 'Toplam kaç lira (TL) var?', vis: notesSVG(l), kind: 'number', answer: s, ex: `${l.join(' + ')} = ${s} TL` }; }
+          const f = pick([['1 lira kaç kuruştur?', 100], ['Kaç tane 50 kuruş 1 lira eder?', 2], ['Kaç tane 25 kuruş 1 lira eder?', 4], ['Kaç tane 10 kuruş 1 lira eder?', 10], ['2 tane 25 kuruş kaç kuruş eder?', 50], ['Kaç tane 5 kuruş 25 kuruş eder?', 5]]);
           return { q: f[0], vis: coinsSVG([100]), kind: 'number', answer: f[1], ex: '1 lira = 100 kuruş. 50 + 50 = 100, 25 + 25 + 25 + 25 = 100.' };
         }
-        const have = rnd(2, 9) * 10 + pick([0, 0, 5]), cost = rnd(10, have - 5);
-        return { q: `${pick(ISIM).n} ${have} liraya sahip. ${cost} liralık bir kitap alıyor. Kaç lirası kalır?`, kind: 'number', answer: have - cost, ex: `${have} − ${cost} = ${have - cost} TL` };
+        const r = rnd(1, 3), who = pick(ISIM).n;
+        if (r === 1) { const have = rnd(4, 10) * 10, cost = rnd(10, have - 5); return { q: `${who} ${have} liraya sahip. ${cost} liralık bir kitap alıyor. Kaç lirası kalır?`, kind: 'number', answer: have - cost, ex: `${have} − ${cost} = ${have - cost} TL` }; }
+        if (r === 2) { const p = pick([15, 20, 30, 35, 40, 45, 60, 65, 75, 80]); return { q: `${who} 1 lira verip ${p} kuruşluk bir silgi aldı. Kaç kuruş para üstü alır?`, kind: 'number', answer: 100 - p, ex: `1 lira = 100 kuruş. 100 − ${p} = ${100 - p} kuruş` }; }
+        const a = rnd(2, 6), b = rnd(1, 4); return { q: `${who}'${'ın'} kumbarasında ${a} tane 10 kuruş ve ${b} tane 5 kuruş var. Toplam kaç kuruş eder?`.replace(`${who}'ın`, ISIM.find(x => x.n === who).gen), kind: 'number', answer: a * 10 + b * 5, ex: `${a} × 10 = ${a * 10}, ${b} × 5 = ${b * 5}. Toplam ${a * 10 + b * 5} kuruş.` };
       } },
-      { id: 'saat', name: 'Saati Okuma', ic: '🕒', gen() {
-        const h = rnd(1, 12), m = pick([0, 0, 30, 30, 15, 45]);
+      { id: 'saat', name: 'Saati Okuma', ic: '🕒', gen(d) {
         const say = (hh, mm) => {
           const nx = hh % 12 + 1;
           if (mm === 0) return `Saat ${SAAT_YALIN[hh]}`;
@@ -597,152 +706,245 @@ const THEMES = [
           if (mm === 15) return `Saat ${SAAT_I[hh]} çeyrek geçiyor`;
           return `Saat ${SAAT_E[nx]} çeyrek var`;
         };
+        const h = rnd(1, 12);
+        if (d < 3 && chance(.5)) {
+          const m = d === 1 ? 0 : 30, r = rnd(1, 3);
+          if (r === 1) { const others = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => x !== h)).slice(0, 2), ans = clockSVG(h, m);
+            return { q: `Hangi saat <b>“${say(h, m)}”</b> gösteriyor?`, kind: 'choice', layout: 'three', choices: shuffle([ans, clockSVG(others[0], m), clockSVG(others[1], m)]), answer: ans, ex: `Akrep (kısa kırmızı) ${m ? h + ' ile ' + (h % 12 + 1) + ' arasında' : h + '’te'}, yelkovan ${m ? '6' : '12'}’de.` }; }
+          if (r === 2) { const ans = say(h, m);
+            return { q: m ? `Yelkovan <b>6</b>’da, akrep <b>${h}</b> ile <b>${h % 12 + 1}</b> arasında. Saat kaç?` : `Akrep <b>${h}</b>’te, yelkovan <b>12</b>’de. Saat kaç?`, kind: 'choice', layout: 'one', small: true,
+              choices: options(ans, () => say(pick([h, h % 12 + 1, (h + 10) % 12 + 1, rnd(1, 12)]), pick([0, 30]))), answer: ans, ex: `Doğrusu: ${ans}.` }; }
+          const k = d === 1 ? pick([1, -1]) : pick([1, 2, -1]), nh = (h + k + 11) % 12 + 1, ans = say(nh, m);
+          return { q: `Saat şimdi şöyle. <b>${Math.abs(k)} saat ${k > 0 ? 'sonra' : 'önce'}</b> saat kaç ${k > 0 ? 'olur' : 'idi'}?`, vis: clockSVG(h, m), kind: 'choice', layout: 'one', small: true,
+            choices: options(ans, () => say((h + pick([k - 1, k + 1, -k, 0]) + 23) % 12 + 1, m)), answer: ans, ex: `${say(h, m)}. ${Math.abs(k)} saat ${k > 0 ? 'ileri' : 'geri'}: ${ans}.` };
+        }
+        if (d === 3 && chance(.35)) {
+          const k = rnd(1, 4), m = pick([0, 30]), nh = (h + k - 1) % 12 + 1, ans = say(nh, m);
+          return { q: `Saat şimdi şöyle. <b>${k} saat sonra</b> saat kaç olur?`, vis: clockSVG(h, m), kind: 'choice', layout: 'one', small: true,
+            choices: options(ans, () => say((h + pick([k - 1, k + 1, k, 0]) + 11) % 12 + 1, pick([m, (m + 30) % 60]))), answer: ans, ex: `${say(h, m)}. ${k} saat ilerletince: ${ans}.` };
+        }
+        const m = d === 1 ? 0 : d === 2 ? pick([0, 30, 30]) : pick([15, 45, 15, 45, 30]);
         const ans = say(h, m);
-        const ch = options(ans, () => {
-          const c = pick([[h, pick([0, 30, 15, 45])], [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, (m + 30) % 60]]);
-          return say(c[0], c[1]);
-        });
+        const ch = options(ans, () => { const c = pick([[h, pick([0, 30, 15, 45])], [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, (m + 30) % 60]]); return say(c[0], c[1]); });
         const words = m === 0 ? 'Yelkovan (uzun mavi) 12’de ise saat tamdır.' : m === 30 ? 'Yelkovan 6’da ise saat buçuktur. Akrep iki sayının arasında.' : m === 15 ? 'Yelkovan 3’te ise çeyrek geçiyordur.' : 'Yelkovan 9’da ise bir sonraki saate çeyrek vardır.';
         return { q: 'Saat kaç?', vis: clockSVG(h, m), kind: 'choice', layout: 'one', small: true, choices: ch, answer: ans, ex: `${words} Doğrusu: ${ans}.` };
       } },
-      { id: 'zaman', name: 'Gün, Hafta, Ay, Yıl', ic: '📅', gen() {
+      { id: 'zaman', name: 'Gün, Hafta, Ay, Yıl', ic: '📅', gen(d) {
         const GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
         const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-        const r = rnd(1, 4);
-        if (r === 1) {
-          const f = pick([['1 hafta kaç gündür?', 7], ['1 yıl kaç aydır?', 12], ['1 gün kaç saattir?', 24], ['1 saat kaç dakikadır?', 60], ['2 hafta kaç gündür?', 14], ['1 yıl kaç mevsimdir?', 4]]);
-          return { q: f[0], kind: 'number', answer: f[1], ex: '1 hafta = 7 gün, 1 yıl = 12 ay, 1 gün = 24 saat, 1 saat = 60 dakika.' };
+        if (d === 1) {
+          const r = rnd(1, 5);
+          if (r === 1) { const f = pick([['1 hafta kaç gündür?', 7], ['1 yıl kaç aydır?', 12], ['1 gün kaç saattir?', 24]]); return { q: f[0], kind: 'number', answer: f[1], ex: '1 hafta = 7 gün, 1 yıl = 12 ay, 1 gün = 24 saat.' }; }
+          if (r === 2) { const i = rnd(0, 6); return { q: `<b>${GUN[i]}</b> haftanın kaçıncı günüdür?`, kind: 'number', answer: i + 1, ex: `Hafta Pazartesi ile başlar: ${GUN.map((g, j) => (j + 1) + '. ' + g).join(', ')}.` }; }
+          if (r === 3) { const i = rnd(0, 11), ans = AY[(i + 1) % 12]; return { q: `<b>${AY[i]}</b> ayından sonra hangi ay gelir?`, kind: 'choice', small: true, choices: options(ans, () => pick(AY)), answer: ans, ex: `Aylar: ${AY.join(', ')}.` }; }
+          if (r === 4) { const i = rnd(0, 6), ans = GUN[(i + 1) % 7]; return { q: `Bugün <b>${GUN[i]}</b>. Yarın hangi gün?`, kind: 'choice', small: true, choices: options(ans, () => pick(GUN)), answer: ans, ex: `${GUN[i]} → ${ans}` }; }
+          const i = rnd(0, 6), ans = GUN[(i + 1) % 7];
+          return { q: `<b>${GUN[i]}</b> gününden sonra hangi gün gelir?`, kind: 'choice', small: true, choices: options(ans, () => pick(GUN)), answer: ans, ex: `Günler: ${GUN.join(', ')}.` };
         }
-        if (r === 2) {
-          const i = rnd(0, 6), after = chance(.5), ans = GUN[(i + (after ? 1 : 6)) % 7];
-          return { q: `<b>${GUN[i]}</b> gününden ${after ? 'sonra' : 'önce'} hangi gün gelir?`, kind: 'choice', small: true, choices: options(ans, () => pick(GUN)), answer: ans, ex: `Günler: ${GUN.join(', ')}.` };
-        }
-        if (r === 3) {
+        if (d === 2) {
+          const r = rnd(1, 3);
+          if (r === 1) { const f = pick([['1 saat kaç dakikadır?', 60], ['2 hafta kaç gündür?', 14], ['1 yıl kaç mevsimdir?', 4], ['Bir mevsim kaç aydır?', 3]]); return { q: f[0], kind: 'number', answer: f[1], ex: '1 saat = 60 dakika, 1 hafta = 7 gün, 1 yıl = 4 mevsim = 12 ay.' }; }
+          if (r === 2 && chance(.5)) { const MEV = ['Kış', 'İlkbahar', 'Yaz', 'Sonbahar'], i = rnd(0, 11), ans = MEV[Math.floor(((i + 1) % 12) / 3)];
+            return { q: `<b>${AY[i]}</b> ayı hangi mevsimdedir?`, kind: 'choice', small: true, choices: shuffle(MEV.slice()), answer: ans, ex: 'Kış: Aralık, Ocak, Şubat. İlkbahar: Mart, Nisan, Mayıs. Yaz: Haziran, Temmuz, Ağustos. Sonbahar: Eylül, Ekim, Kasım.' }; }
+          if (r === 2 && chance(.5)) { const i = rnd(0, 11); return { q: `Yılın <b>${i + 1}.</b> ayı hangisidir?`, kind: 'choice', small: true, choices: options(AY[i], () => pick(AY)), answer: AY[i], ex: `Aylar: ${AY.map((a, j) => (j + 1) + '. ' + a).join(', ')}.` }; }
+          if (r === 2) { const i = rnd(0, 6), ans = GUN[(i + 6) % 7]; return { q: chance(.5) ? `Bugün <b>${GUN[i]}</b>. Dün hangi gündü?` : `<b>${GUN[i]}</b> gününden önce hangi gün gelir?`, kind: 'choice', small: true, choices: options(ans, () => pick(GUN)), answer: ans, ex: `Günler: ${GUN.join(', ')}.` }; }
           const i = rnd(0, 11), after = chance(.6), ans = AY[(i + (after ? 1 : 11)) % 12];
           return { q: `<b>${AY[i]}</b> ayından ${after ? 'sonra' : 'önce'} hangi ay gelir?`, kind: 'choice', small: true, choices: options(ans, () => pick(AY)), answer: ans, ex: `Aylar: ${AY.join(', ')}.` };
         }
-        const i = rnd(0, 6), k = rnd(2, 3), ans = GUN[(i + k) % 7];
-        return { q: `Bugün <b>${GUN[i]}</b>. ${k} gün sonra hangi gün olur?`, kind: 'choice', small: true, choices: options(ans, () => pick(GUN)), answer: ans, ex: `${GUN[i]} → ${Array.from({ length: k }, (_, j) => GUN[(i + j + 1) % 7]).join(' → ')}` };
+        const r = rnd(1, 3);
+        if (r === 1) { const f = pick([['3 hafta kaç gündür?', 21], ['Yarım saat kaç dakikadır?', 30], ['Çeyrek saat kaç dakikadır?', 15], ['2 gün kaç saattir?', 48], ['Yarım yıl kaç aydır?', 6]]); return { q: f[0], kind: 'number', answer: f[1], ex: '1 hafta = 7 gün, 1 saat = 60 dakika, 1 gün = 24 saat, 1 yıl = 12 ay.' }; }
+        if (r === 2) { const i = rnd(0, 6), k = rnd(2, 5), ans = GUN[(i + k) % 7]; return { q: `Bugün <b>${GUN[i]}</b>. ${k} gün sonra hangi gün olur?`, kind: 'choice', small: true, choices: options(ans, () => pick(GUN)), answer: ans, ex: `${GUN[i]} → ${Array.from({ length: k }, (_, j) => GUN[(i + j + 1) % 7]).join(' → ')}` }; }
+        const i = rnd(0, 11), k = rnd(2, 4), ans = AY[(i + k) % 12];
+        return { q: `<b>${AY[i]}</b> ayından ${k} ay sonra hangi ay gelir?`, kind: 'choice', small: true, choices: options(ans, () => pick(AY)), answer: ans, ex: `${AY[i]} → ${Array.from({ length: k }, (_, j) => AY[(i + j + 1) % 12]).join(' → ')}` };
       } },
-      { id: 'uzunluk', name: 'Uzunluk Ölçme', ic: '📐', gen() {
-        if (chance(.75)) {
-          const s = chance(.65) ? 0 : rnd(1, 4), e = rnd(s + 3, 15), obj = pick(['kalem', 'silgi', 'tırtıl', 'şerit']);
-          return { q: `Cetvele bak. ${obj === 'kalem' ? 'Kalemin' : obj === 'silgi' ? 'Silginin' : obj === 'tırtıl' ? 'Tırtılın' : 'Şeridin'} boyu kaç santimetre (cm)?`, vis: rulerSVG(s, e, pick(['#ff6b35', '#3a86ff', '#2a9d8f', '#e63985'])), kind: 'number', answer: e - s,
-            ex: s === 0 ? `Başlangıç 0, bitiş ${e}: ${e} cm.` : `${s}'den başlıyor, ${e}'de bitiyor: ${e} − ${s} = ${e - s} cm.` };
+      { id: 'uzunluk', name: 'Uzunluk Ölçme', ic: '📐', gen(d) {
+        const color = pick(['#ff6b35', '#3a86ff', '#2a9d8f', '#e63985']), obj = pick([['Kalemin', 'kalem'], ['Silginin', 'silgi'], ['Tırtılın', 'tırtıl'], ['Şeridin', 'şerit'], ['Pastelin', 'pastel']]);
+        if (d === 1) { const e = rnd(2, 10); return { q: `Cetvele bak. ${obj[0]} boyu kaç santimetre (cm)?`, vis: rulerSVG(0, e, color), kind: 'number', answer: e, ex: `Başlangıç 0, bitiş ${e}: ${e} cm.` }; }
+        if (d === 2) {
+          if (chance(.25)) return { q: '1 metre kaç santimetredir?', kind: 'number', answer: 100, ex: '1 m = 100 cm' };
+          const s = chance(.5) ? 0 : rnd(1, 3), e = rnd(s + 4, 15);
+          return { q: `Cetvele bak. ${obj[0]} boyu kaç santimetre (cm)?`, vis: rulerSVG(s, e, color), kind: 'number', answer: e - s, ex: s === 0 ? `Başlangıç 0, bitiş ${e}: ${e} cm.` : `${s}'den başlıyor, ${e}'de bitiyor: ${e} − ${s} = ${e - s} cm.` };
         }
-        const f = pick([['1 metre kaç santimetredir?', 100, '1 m = 100 cm'], ['Yarım metre kaç santimetredir?', 50, '1 m = 100 cm, yarısı 50 cm.']]);
-        return { q: f[0], kind: 'number', answer: f[1], ex: f[2] };
+        const r = rnd(1, 3);
+        if (r === 1) { const s = rnd(2, 6), e = rnd(s + 4, 15); return { q: `Cetvele bak. ${obj[0]} boyu kaç santimetre (cm)?`, vis: rulerSVG(s, e, color), kind: 'number', answer: e - s, ex: `${s}'den başlıyor, ${e}'de bitiyor: ${e} − ${s} = ${e - s} cm.` }; }
+        if (r === 2) { const c = rnd(1, 9) * 10; return { q: `1 metrelik bir ipten ${c} cm kesildi. Kaç cm ip kaldı?`, kind: 'number', answer: 100 - c, ex: `1 m = 100 cm. 100 − ${c} = ${100 - c} cm.` }; }
+        const a = rnd(5, 40), b = rnd(5, 40); return { q: `Bir kalem ${a} cm, bir cetvel ${b} cm. Uç uca koyarsak toplam kaç cm olur?`, kind: 'number', answer: a + b, ex: `${a} + ${b} = ${a + b} cm` };
       } },
     ]
   },
   {
-    id: 't3', name: 'İşlemlerden Cebirsel Düşünmeye', color: 'var(--t3)', topics: [
-      { id: 'toplama', name: 'Toplama', ic: '➕', gen() {
-        const carry = chance(.5); let a, b;
-        do { a = rnd(10, 89); b = rnd(3, 60); } while (a + b > 100 || ((a % 10 + b % 10 >= 10) !== carry));
+    id: 't3', name: 'İşlemlerden Cebirsel Düşünmeye', topics: [
+      { id: 'toplama', name: 'Toplama', ic: '➕', gen(d) {
+        let a, b;
+        if (d === 1) do { a = rnd(10, 40); b = rnd(1, 9); } while (a % 10 + b >= 10);
+        else if (d === 2) do { a = rnd(10, 70); b = rnd(10, 29); } while (a % 10 + b % 10 >= 10 || a + b > 100);
+        else do { a = rnd(15, 79); b = rnd(12, 59); } while (a % 10 + b % 10 < 10 || a + b > 100);
+        const carry = a % 10 + b % 10 >= 10;
         return { q: 'İşlemi yap.', vis: vertical(a, b, '+'), kind: 'number', answer: a + b,
           ex: carry ? `Birler: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}, 1 onluk elde. Onlar: ${Math.floor(a / 10)} + ${Math.floor(b / 10)} + 1. Sonuç ${a + b}.` : `Birler: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. Onlar: ${Math.floor(a / 10)} + ${Math.floor(b / 10)} = ${Math.floor(a / 10) + Math.floor(b / 10)}. Sonuç ${a + b}.` };
       } },
-      { id: 'cikarma', name: 'Çıkarma', ic: '➖', gen() {
-        const borrow = chance(.5); let a, b;
-        do { a = rnd(20, 99); b = rnd(3, a - 1); } while ((a % 10 < b % 10) !== borrow);
+      { id: 'cikarma', name: 'Çıkarma', ic: '➖', gen(d) {
+        let a, b;
+        if (d === 1) do { a = rnd(15, 59); b = rnd(1, 9); } while (a % 10 < b);
+        else if (d === 2) do { a = rnd(30, 99); b = rnd(10, a - 10); } while (a % 10 < b % 10);
+        else do { a = rnd(30, 99); b = rnd(6, a - 5); } while (a % 10 >= b % 10);
+        const borrow = a % 10 < b % 10;
         return { q: 'İşlemi yap.', vis: vertical(a, b, '−'), kind: 'number', answer: a - b,
           ex: borrow ? `Birlerde ${a % 10}'den ${b % 10} çıkmaz; 1 onluk bozarız: ${a % 10 + 10} − ${b % 10} = ${a % 10 + 10 - b % 10}. Sonuç ${a - b}.` : `${a} − ${b} = ${a - b}` };
       } },
-      { id: 'zihinden', name: 'Zihinden İşlem', ic: '🧠', gen() {
-        const r = rnd(1, 4); let a, b, op;
-        if (r === 1) { a = rnd(1, 8) * 10; b = rnd(1, 9 - a / 10) * 10; op = '+'; }
-        else if (r === 2) { a = rnd(2, 9) * 10; b = rnd(1, a / 10 - 1) * 10; op = '−'; }
-        else if (r === 3) { a = rnd(11, 89); b = 10; op = chance(.5) ? '+' : '−'; }
-        else { a = rnd(10, 90); b = rnd(1, 9); op = '+'; if (a % 10 + b >= 10) a -= a % 10; }
+      { id: 'zihinden', name: 'Zihinden İşlem', ic: '🧠', gen(d) {
+        let a, b, op;
+        if (d === 1) { if (chance(.5)) { a = rnd(1, 8) * 10; b = rnd(1, 9 - a / 10) * 10; op = '+'; } else { a = rnd(2, 9) * 10; b = rnd(1, a / 10 - 1) * 10; op = '−'; } }
+        else if (d === 2) { if (chance(.5)) { a = rnd(11, 89); b = 10; op = chance(.5) ? '+' : '−'; } else { a = rnd(10, 90); b = rnd(1, 9); op = '+'; if (a % 10 + b >= 10) a -= a % 10; } }
+        else { const r = rnd(1, 3); if (r === 1) { a = rnd(11, 80); b = 9; op = '+'; } else if (r === 2) { a = rnd(20, 99); b = 9; op = '−'; } else { a = rnd(11, 69); b = rnd(2, 3) * 10; op = chance(.5) ? '+' : '−'; if (op === '−' && a < b) op = '+'; } }
         const ans = op === '+' ? a + b : a - b;
         return { q: `Zihninden hesapla:<div style="font-size:2.4rem;text-align:center;margin-top:10px">${a} ${op} ${b} = ?</div>`, kind: 'number', answer: ans,
-          ex: b % 10 === 0 ? `Onlukları ${op === '+' ? 'topla' : 'çıkar'}: ${Math.floor(a / 10)} onluk ${op} ${b / 10} onluk. Sonuç ${ans}.` : `${a} ${op} ${b} = ${ans}` };
+          ex: b === 9 ? `9 yerine 10 ${op === '+' ? 'ekle, sonra 1 çıkar' : 'çıkar, sonra 1 ekle'}: ${ans}.` : b % 10 === 0 ? `Onlukları ${op === '+' ? 'topla' : 'çıkar'}, birlikler aynı kalır. Sonuç ${ans}.` : `${a} ${op} ${b} = ${ans}` };
       } },
-      { id: 'eksik', name: 'Eksik Sayıyı Bul', ic: '❓', gen() {
-        const r = rnd(1, 4), box = '<span style="display:inline-block;min-width:54px;border:3px dashed #ff6b35;border-radius:10px;color:#ff6b35">?</span>';
+      { id: 'eksik', name: 'Eksik Sayıyı Bul', ic: '❓', gen(d) {
+        const box = '<span style="display:inline-block;min-width:54px;border:3px dashed #ff6b35;border-radius:10px;color:#ff6b35">?</span>';
         let txt, ans, ex;
-        if (r === 1) { const a = rnd(5, 60), x = rnd(3, 100 - a > 39 ? 39 : 100 - a); txt = `${a} + ${box} = ${a + x}`; ans = x; ex = `${a + x} − ${a} = ${x}. Toplama ile çıkarma birbirinin tersidir.`; }
-        else if (r === 2) { const a = rnd(5, 60), x = rnd(3, 39); txt = `${box} + ${a} = ${a + x}`; ans = x; ex = `${a + x} − ${a} = ${x}`; }
-        else if (r === 3) { const a = rnd(30, 99), x = rnd(3, a - 5); txt = `${a} − ${box} = ${a - x}`; ans = x; ex = `${a} − ${a - x} = ${x}`; }
-        else { const b = rnd(3, 40), d = rnd(5, 59); txt = `${box} − ${b} = ${d}`; ans = b + d; ex = `${d} + ${b} = ${b + d}. Çıkarmanın tersi toplamadır.`; }
+        if (d === 1) { const a = rnd(2, 12), x = rnd(2, 9); if (chance(.5)) { txt = `${a} + ${box} = ${a + x}`; } else { txt = `${box} + ${a} = ${a + x}`; } ans = x; ex = `${a + x} − ${a} = ${x}`; }
+        else if (d === 2) { const a = rnd(10, 60), x = rnd(5, 39); if (chance(.5)) txt = `${a} + ${box} = ${a + x}`; else txt = `${box} + ${a} = ${a + x}`; ans = x; ex = `${a + x} − ${a} = ${x}. Toplama ile çıkarma birbirinin tersidir.`; }
+        else if (chance(.5)) { const a = rnd(30, 99), x = rnd(6, a - 5); txt = `${a} − ${box} = ${a - x}`; ans = x; ex = `${a} − ${a - x} = ${x}`; }
+        else { const b = rnd(6, 40), dd = rnd(10, 59); txt = `${box} − ${b} = ${dd}`; ans = b + dd; ex = `${dd} + ${b} = ${b + dd}. Çıkarmanın tersi toplamadır.`; }
         return { q: `Soru işaretinin yerine hangi sayı gelmeli?<div style="font-size:2.1rem;text-align:center;margin-top:12px">${txt}</div>`, kind: 'number', answer: ans, ex };
       } },
-      { id: 'problem', name: 'Problemler', ic: '📖', gen() {
+      { id: 'problem', name: 'Problemler', ic: '📖', gen(d) {
         const p1 = pick(ISIM), p2 = pick(ISIM.filter(x => x !== p1)), e = pick(ESYA);
-        const r = rnd(1, 7); let a, b;
-        switch (r) {
-          case 1: a = rnd(10, 60); b = rnd(5, Math.min(39, 100 - a));
-            return { q: `${p1.gen} ${a} ${e.p} var. Annesi ${a > 0 ? 'ona' : ''} ${b} ${e.b} daha aldı. ${p1.gen} şimdi kaç ${e.p} oldu?`, kind: 'number', answer: a + b, ex: `Eklenince artar: ${a} + ${b} = ${a + b}` };
-          case 2: a = rnd(25, 95); b = rnd(5, a - 5);
-            return { q: `${p1.gen} ${a} ${e.p} vardı. ${b} tanesini ${p2.dat} verdi. Kaç ${e.p} kaldı?`, kind: 'number', answer: a - b, ex: `Verince azalır: ${a} − ${b} = ${a - b}` };
-          case 3: a = rnd(10, 18); b = rnd(9, 17);
-            return { q: `Sınıfta ${a} kız ve ${b} erkek öğrenci var. Sınıfta toplam kaç öğrenci var?`, kind: 'number', answer: a + b, ex: `${a} + ${b} = ${a + b}` };
-          case 4: a = rnd(20, 60); b = rnd(5, a - 3);
-            return { q: `Ağaçta ${a} kuş vardı. ${b} kuş uçup gitti. Ağaçta kaç kuş kaldı?`, kind: 'number', answer: a - b, ex: `${a} − ${b} = ${a - b}` };
-          case 5: a = rnd(10, 45); b = rnd(a + 5, 90);
-            return { q: `${p1.gen} ${a}, ${p2.gen} ${b} ${e.p} var. ${p2.gen} ${p1.abl} kaç fazla ${e.p} var?`, kind: 'number', answer: b - a, ex: `Fark için büyükten küçüğü çıkarırız: ${b} − ${a} = ${b - a}` };
-          case 6: b = rnd(4, 8) * 10 + pick([0, 5]); a = rnd(10, b - 5);
-            return { q: `${p1.n} ${b} liralık bir oyuncak almak istiyor. ${a} lirası var. Kaç lira daha biriktirmeli?`, kind: 'number', answer: b - a, ex: `${b} − ${a} = ${b - a} TL` };
-          default: a = rnd(10, 50); b = rnd(5, Math.min(40, 100 - a));
-            return { q: `Otobüste ${a} yolcu vardı. Durakta ${b} yolcu daha bindi. Otobüste kaç yolcu oldu?`, kind: 'number', answer: a + b, ex: `${a} + ${b} = ${a + b}` };
+        let a, b, c;
+        if (d === 1) {
+          a = rnd(5, 20); b = rnd(2, 9);
+          return pick([
+            () => ({ q: `${p1.gen} ${a} ${e.p} var. Annesi ona ${b} ${e.b} daha aldı. ${p1.gen} şimdi kaç ${e.p} oldu?`, kind: 'number', answer: a + b, ex: `Eklenince artar: ${a} + ${b} = ${a + b}` }),
+            () => ({ q: `Ağaçta ${a + b} kuş vardı. ${b} kuş uçup gitti. Ağaçta kaç kuş kaldı?`, kind: 'number', answer: a, ex: `${a + b} − ${b} = ${a}` }),
+            () => ({ q: `Sınıfta ${a} kız ve ${b} erkek öğrenci var. Toplam kaç öğrenci var?`, kind: 'number', answer: a + b, ex: `${a} + ${b} = ${a + b}` }),
+          ])();
         }
+        if (d === 2) return pick([
+          () => { a = rnd(25, 95); b = rnd(5, a - 5); return { q: `${p1.gen} ${a} ${e.p} vardı. ${b} tanesini ${p2.dat} verdi. Kaç ${e.p} kaldı?`, kind: 'number', answer: a - b, ex: `Verince azalır: ${a} − ${b} = ${a - b}` }; },
+          () => { a = rnd(10, 50); b = rnd(10, Math.min(45, 100 - a)); return { q: `Otobüste ${a} yolcu vardı. Durakta ${b} yolcu daha bindi. Otobüste kaç yolcu oldu?`, kind: 'number', answer: a + b, ex: `${a} + ${b} = ${a + b}` }; },
+          () => { a = rnd(10, 45); b = rnd(a + 5, 90); return { q: `${p1.gen} ${a}, ${p2.gen} ${b} ${e.p} var. ${p2.gen} ${p1.abl} kaç fazla ${e.p} var?`, kind: 'number', answer: b - a, ex: `Fark için büyükten küçüğü çıkarırız: ${b} − ${a} = ${b - a}` }; },
+          () => { b = rnd(4, 9) * 10; a = rnd(10, b - 5); return { q: `${p1.n} ${b} liralık bir oyuncak almak istiyor. ${a} lirası var. Kaç lira daha biriktirmeli?`, kind: 'number', answer: b - a, ex: `${b} − ${a} = ${b - a} TL` }; },
+        ])();
+        return pick([
+          () => { a = rnd(20, 50); b = rnd(5, 15); c = rnd(5, 20); return { q: `${p1.gen} ${a} ${e.p} vardı. ${b} tanesini kaybetti, sonra ${c} tane daha buldu. Şimdi kaç ${e.p} var?`, kind: 'number', answer: a - b + c, ex: `Önce ${a} − ${b} = ${a - b}, sonra ${a - b} + ${c} = ${a - b + c}` }; },
+          () => { a = rnd(10, 30); b = rnd(10, 30); c = rnd(5, a + b - 5); return { q: `Bir kutuda ${a} kırmızı ve ${b} mavi balon vardı. ${c} balon patladı. Kaç balon kaldı?`, kind: 'number', answer: a + b - c, ex: `Önce ${a} + ${b} = ${a + b}, sonra ${a + b} − ${c} = ${a + b - c}` }; },
+          () => { a = rnd(10, 40); b = rnd(5, 20); return { q: `${p1.n} ${a} sayfa kitap okudu. ${p2.n} ondan ${b} sayfa fazla okudu. İkisi toplam kaç sayfa okudu?`, kind: 'number', answer: a + a + b, ex: `${p2.n}: ${a} + ${b} = ${a + b}. Toplam: ${a} + ${a + b} = ${2 * a + b}` }; },
+          () => { a = rnd(20, 60); c = rnd(a + 10, 95); return { q: `Bir kutuda ${a} kalem var. Kaç kalem daha eklenirse ${c} kalem olur?`, kind: 'number', answer: c - a, ex: `${c} − ${a} = ${c - a}` }; },
+        ])();
       } },
-      { id: 'carpma', name: 'Çarpma', ic: '✖️', gen() {
-        const g = rnd(2, 5), k = pick([2, 3, 4, 5, 10].filter(x => x * g <= 50)), em = pick(['🍎', '🍓', '⭐', '🐞', '🍪', '⚽']);
+      { id: 'carpma', name: 'Çarpma', ic: '✖️', gen(d) {
+        const ks = d === 1 ? [2, 5, 10] : [2, 3, 4, 5, 10];
+        const g = d === 1 ? rnd(2, 3) : rnd(2, 5), k = pick(ks.filter(x => x * g <= 50)), em = pick(['🍎', '🍓', '⭐', '🐞', '🍪', '⚽', '🌸']);
         const vis = `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Array.from({ length: g }, () => `<div style="border:3px solid #ff6b35;border-radius:14px;padding:6px 8px;font-size:1.3rem;max-width:${k > 5 ? 140 : 120}px;text-align:center">${em.repeat(k)}</div>`).join('')}</div>`;
-        const r = rnd(1, 3);
-        if (r === 1) return { q: `Her grupta ${k} tane var. ${g} grupta toplam kaç tane var?`, vis, kind: 'number', answer: g * k, ex: `${Array(g).fill(k).join(' + ')} = ${g} × ${k} = ${g * k}` };
-        if (r === 2) return { q: `<div style="font-size:1.7rem;text-align:center">${Array(g).fill(k).join(' + ')}</div>Bu toplamayı hangi çarpma gösterir?`, vis, kind: 'choice',
-          choices: options(`${g} × ${k}`, () => pick([`${k} × ${k}`, `${g} × ${g}`, `${g} + ${k}`, `${g + 1} × ${k}`, `${g} × ${k + 1}`])), answer: `${g} × ${k}`, ex: `${g} tane ${k}: ${g} × ${k} = ${g * k}` };
-        return { q: `<div style="font-size:2.4rem;text-align:center">${g} × ${k} = ?</div>`, kind: 'number', answer: g * k, ex: `${g} × ${k}, ${g} tane ${k} demektir: ${Array(g).fill(k).join(' + ')} = ${g * k}` };
-      } },
-    ]
-  },
-  {
-    id: 't4', name: 'Nesnelerin Geometrisi (1)', color: 'var(--t4)', topics: [
-      { id: 'cisim', name: 'Geometrik Cisimler', ic: '🧊', gen() {
-        const ALL = ['küp', 'dikdörtgen prizma', 'silindir', 'koni', 'küre', 'kare piramit'];
-        if (chance(.5)) {
-          const n = pick(ALL);
-          return { q: 'Bu geometrik cismin adı ne?', vis: solidSVG(n), kind: 'choice', small: true, choices: options(n, () => pick(ALL)), answer: n, ex: `Bu bir ${n}.` };
+        if (d === 1) return { q: `Her grupta ${k} tane var. ${g} grupta toplam kaç tane var?`, vis, kind: 'number', answer: g * k, ex: `${Array(g).fill(k).join(' + ')} = ${g * k}` };
+        if (d === 2) {
+          if (chance(.5)) return { q: `<div style="font-size:1.7rem;text-align:center">${Array(g).fill(k).join(' + ')}</div>Bu toplamayı hangi çarpma gösterir?`, vis, kind: 'choice',
+            choices: options(`${g} × ${k}`, () => pick([`${k} × ${k}`, `${g} × ${g}`, `${g} + ${k}`, `${g + 1} × ${k}`, `${g} × ${k + 1}`])), answer: `${g} × ${k}`, ex: `${g} tane ${k}: ${g} × ${k} = ${g * k}` };
+          return { q: `Her grupta ${k} tane var. ${g} grupta toplam kaç tane var?`, vis, kind: 'number', answer: g * k, ex: `${Array(g).fill(k).join(' + ')} = ${g} × ${k} = ${g * k}` };
         }
-        const OBJ = [['🎲', 'Oyun zarı', 'küp'], ['🧊', 'Buz küpü', 'küp'], ['⚽', 'Futbol topu', 'küre'], ['🏀', 'Basketbol topu', 'küre'], ['🌍', 'Dünya maketi', 'küre'], ['🥫', 'Konserve kutusu', 'silindir'], ['🔋', 'Pil', 'silindir'], ['🍦', 'Dondurma külahı', 'koni'], ['🥳', 'Parti şapkası', 'koni'], ['📦', 'Koli', 'dikdörtgen prizma'], ['🧱', 'Tuğla', 'dikdörtgen prizma'], ['🔺', 'Mısır piramidi', 'kare piramit']];
-        const o = pick(OBJ);
-        return { q: `<b>${o[1]}</b> hangi geometrik cisme benzer?`, vis: `<div style="font-size:4rem">${o[0]}</div>`, kind: 'choice', small: true, choices: options(o[2], () => pick(ALL)), answer: o[2], ex: `${o[1]} bir ${o[2]} gibidir.` };
-      } },
-      { id: 'sekil', name: 'Geometrik Şekiller', ic: '🔷', gen() {
-        const ALL = ['üçgen', 'kare', 'dikdörtgen', 'çember'];
-        const r = rnd(1, 3);
-        if (r <= 2) { const n = pick(ALL); return { q: 'Bu şeklin adı ne?', vis: shape2D(n), kind: 'choice', small: true, choices: shuffle(ALL), answer: n, ex: { üçgen: '3 kenarı ve 3 köşesi var: üçgen.', kare: '4 kenarı eşit, 4 köşesi var: kare.', dikdörtgen: '4 kenarı var, karşılıklı kenarları eşit: dikdörtgen.', çember: 'Köşesi ve kenarı yok, yuvarlak: çember.' }[n] }; }
-        const f = pick([['Üçgenin kaç kenarı vardır?', 3], ['Üçgenin kaç köşesi vardır?', 3], ['Karenin kaç kenarı vardır?', 4], ['Dikdörtgenin kaç köşesi vardır?', 4], ['Çemberin kaç köşesi vardır?', 0]]);
-        return { q: f[0], kind: 'choice', layout: 'three', choices: ['0', '3', '4'], answer: String(f[1]), ex: 'Üçgen: 3 kenar, 3 köşe. Kare ve dikdörtgen: 4 kenar, 4 köşe. Çemberin köşesi yoktur.' };
+        if (chance(.5)) return { q: `<div style="font-size:2.4rem;text-align:center">${g} × ${k} = ?</div>`, kind: 'number', answer: g * k, ex: `${g} × ${k}, ${g} tane ${k} demektir: ${Array(g).fill(k).join(' + ')} = ${g * k}` };
+        const t = pick([['tabakta', 'kurabiye'], ['kutuda', 'kalem'], ['vazoda', 'çiçek'], ['sırada', 'öğrenci'], ['pakette', 'çıkartma']]);
+        return { q: `${g} ${t[0]} ${k}'${{ 2: 'şer', 3: 'er', 4: 'er', 5: 'er', 10: 'ar' }[k]} ${t[1]} var. Toplam kaç ${t[1]} var?`, kind: 'number', answer: g * k, ex: `${g} × ${k} = ${g * k}` };
       } },
     ]
   },
   {
-    id: 't5', name: 'Nesnelerin Geometrisi (2)', color: 'var(--t5)', topics: [
-      { id: 'yon', name: 'Yer ve Yön', ic: '🧭', gen() {
-        const pool = shuffle(['🐱', '🐶', '⚽', '🧸', '🚗', '🎈', '📚', '🍎', '🌵']);
-        const cells = Array(9).fill('');
-        const center = pool[0];
-        cells[4] = center; cells[3] = pool[1]; cells[5] = pool[2]; cells[1] = pool[3]; cells[7] = pool[4];
-        if (chance(.5)) cells[0] = pool[5];
-        const grid = `<div style="display:grid;grid-template-columns:repeat(3,72px);gap:6px;background:#a86b3c;padding:8px;border-radius:12px">${cells.map(c => `<div style="height:66px;background:#fbe8cc;border-radius:8px;display:grid;place-items:center;font-size:2.4rem">${c}</div>`).join('')}</div>`;
-        const DIRS = [['sağında', 5], ['solunda', 3], ['üstünde', 1], ['altında', 7]];
-        const d = pick(DIRS);
-        if (chance(.5)) return { q: `Rafa bak. ${center} nesnesinin <b>${d[0]}</b> ne var?`, vis: grid, kind: 'choice', big: true, choices: shuffle([cells[5], cells[3], cells[1], cells[7]]), answer: cells[d[1]], ex: `${center} nesnesinin ${d[0]} ${cells[d[1]]} var. (Sağ ve sol, sana göre.)` };
-        return { q: `Rafa bak. ${cells[d[1]]}, ${center} nesnesinin neresinde?`, vis: grid, kind: 'choice', small: true, choices: DIRS.map(x => x[0]), answer: d[0], ex: `${cells[d[1]]}, ${center} nesnesinin ${d[0]}. (Sağ ve sol, sana göre.)` };
+    id: 't4', name: 'Nesnelerin Geometrisi (1)', topics: [
+      { id: 'cisim', name: 'Geometrik Cisimler', ic: '🧊', gen(d) {
+        const ALL = ['küp', 'dikdörtgen prizma', 'silindir', 'koni', 'küre', 'kare piramit'];
+        const OBJ = [['🎁', 'Hediye kutusu', 'küp'], ['🥤', 'Bardak', 'silindir'], ['🕯️', 'Mum', 'silindir'], ['🧻', 'Tuvalet kağıdı rulosu', 'silindir'], ['🪵', 'Kütük', 'silindir'], ['🎄', 'Çam ağacı', 'koni'], ['🚧', 'Trafik konisi', 'koni'], ['🔺', 'Piramit oyuncağı', 'kare piramit'], ['🏐', 'Voleybol topu', 'küre'], ['🫧', 'Baloncuk', 'küre'], ['🍉', 'Karpuz', 'küre'], ['📚', 'Kitap', 'dikdörtgen prizma'], ['🧃', 'Meyve suyu kutusu', 'dikdörtgen prizma'], ['🧀', 'Kalıp peynir', 'dikdörtgen prizma'], ['🎲', 'Oyun zarı', 'küp'], ['🧊', 'Buz küpü', 'küp'], ['⚽', 'Futbol topu', 'küre'], ['🏀', 'Basketbol topu', 'küre'], ['🌍', 'Dünya maketi', 'küre'], ['🥫', 'Konserve kutusu', 'silindir'], ['🔋', 'Pil', 'silindir'], ['🍦', 'Dondurma külahı', 'koni'], ['🥳', 'Parti şapkası', 'koni'], ['📦', 'Koli', 'dikdörtgen prizma'], ['🧱', 'Tuğla', 'dikdörtgen prizma'], ['🥁', 'Davul', 'silindir'], ['🎾', 'Tenis topu', 'küre'], ['🍊', 'Portakal', 'küre']];
+        if (d === 2 && chance(.35)) {
+          const roll = chance(.5), good = OBJ.filter(x => roll ? ['küre', 'silindir'].includes(x[2]) : ['küp', 'dikdörtgen prizma'].includes(x[2])), bad = OBJ.filter(x => !good.includes(x) && x[2] !== 'koni');
+          const o = pick(good), ch = shuffle([o, ...shuffle(bad).slice(0, 2)]);
+          return { q: roll ? 'Hangisi masada kolayca <b>yuvarlanır</b>?' : 'Hangisi üst üste düzgünce <b>dizilebilir</b>?', kind: 'choice', layout: 'three', choices: ch.map(x => `${x[0]} ${x[1]}`), answer: `${o[0]} ${o[1]}`,
+            ex: roll ? `${o[1]} bir ${o[2]}; yuvarlak yüzeyi olduğu için yuvarlanır.` : `${o[1]} bir ${o[2]}; yüzleri düz olduğu için üst üste dizilir.` };
+        }
+        if (d === 1) {
+          const o = pick(OBJ);
+          if (chance(.45)) { const wr = shuffle(OBJ.filter(x => x[2] !== o[2])).slice(0, 2), ch = shuffle([o, ...wr]);
+            return { q: `Hangisi <b>${o[2]}</b> şeklindedir?`, kind: 'choice', layout: 'three', choices: ch.map(x => `${x[0]} ${x[1]}`), answer: `${o[0]} ${o[1]}`, ex: `${o[1]} bir ${o[2]} gibidir.` }; }
+          return { q: `<b>${o[1]}</b> hangi geometrik cisme benzer?`, vis: `<div style="font-size:4rem">${o[0]}</div>`, kind: 'choice', small: true, choices: options(o[2], () => pick(ALL)), answer: o[2], ex: `${o[1]} bir ${o[2]} gibidir.` };
+        }
+        if (d === 2 && chance(.6)) {
+          const F = { 'küp': [6, 8, 'kare'], 'dikdörtgen prizma': [6, 8, 'dikdörtgen'], 'kare piramit': [5, 5, 'üçgen ve kare'] };
+          const n = pick(Object.keys(F)), what = pick(['yüzü', 'köşesi']), ans = what === 'yüzü' ? F[n][0] : F[n][1];
+          if (chance(.3)) { const fs = pick(['küp', 'dikdörtgen prizma', 'silindir']), ans2 = { 'küp': 'kare', 'dikdörtgen prizma': 'dikdörtgen', 'silindir': 'çember' }[fs];
+            return { q: `Bu cismin bir yüzünü kağıda çizersek hangi şekli elde ederiz?${fs === 'silindir' ? ' (Alt yüzü)' : ''}`, vis: solidSVG(fs), kind: 'choice', small: true, choices: shuffle(['kare', 'dikdörtgen', 'çember', 'üçgen']), answer: ans2, ex: `${fs} yüzünün izi: ${ans2}.` }; }
+          return { q: `Bu cismin kaç ${what} var?`, vis: solidSVG(n), kind: 'number', answer: ans, ex: `Bu bir ${n}. ${F[n][0]} yüzü ve ${F[n][1]} köşesi var.` };
+        }
+        if (d === 2) { const n = pick(ALL); return { q: 'Bu geometrik cismin adı ne?', vis: solidSVG(n), kind: 'choice', small: true, choices: options(n, () => pick(ALL)), answer: n, ex: `Bu bir ${n}.` }; }
+        const f = pick([
+          ['Küpün kaç yüzü vardır?', 6, 'number', 'Küpün 6 kare yüzü vardır.'], ['Küpün kaç köşesi vardır?', 8, 'number', 'Küpün 8 köşesi vardır.'],
+          ['Silindirin kaç düz yüzü vardır?', 2, 'number', 'Silindirin altta ve üstte 2 düz (daire) yüzü vardır.'], ['Koninin kaç düz yüzü vardır?', 1, 'number', 'Koninin tabanı 1 düz yüzdür.'],
+          ['Dikdörtgen prizmanın kaç yüzü vardır?', 6, 'number', 'Dikdörtgen prizmanın 6 yüzü vardır.'], ['Kare piramidin kaç yüzü vardır?', 5, 'number', '1 kare taban ve 4 üçgen yüz: 5.'],
+          ['Hangisinin hiç köşesi ve düz yüzü yoktur?', 'küre', 'choice', 'Küre tamamen yuvarlaktır.'], ['Hangisinin bütün yüzleri eş karedir?', 'küp', 'choice', 'Küpün 6 yüzü de eş karedir.'],
+          ['Hangisinin tek köşesi (sivri ucu) vardır?', 'koni', 'choice', 'Koninin tepesinde tek bir köşe vardır.'], ['Hangisinin 2 daire yüzü vardır?', 'silindir', 'choice', 'Silindirin altı ve üstü dairedir.'],
+        ]);
+        if (chance(.5)) {
+          const S = [['küp', 6, 8], ['dikdörtgen prizma', 6, 8], ['kare piramit', 5, 5]], a = pick(S), b = pick(S), x = rnd(1, 4), y = rnd(1, 3), what = pick(['yüz', 'köşe']), k = what === 'yüz' ? 1 : 2;
+          const tot = a === b ? (x + y) * a[k] : x * a[k] + y * b[k];
+          return { q: a === b ? `${x + y} tane ${a[0]} var. Toplam kaç ${what}leri vardır?`.replace(`${what}leri`, what === 'yüz' ? 'yüzleri' : 'köşeleri') : `${x} ${a[0]} ve ${y} ${b[0]} var. Hepsinin toplam kaç ${what === 'yüz' ? 'yüzü' : 'köşesi'} vardır?`,
+            vis: `<div style="display:flex;gap:6px;justify-content:center">${solidSVG(a[0]).replace('width="180" height="160"', 'width="90" height="80"')}${a === b ? '' : solidSVG(b[0]).replace('width="180" height="160"', 'width="90" height="80"')}</div>`,
+            kind: 'number', answer: tot, ex: a === b ? `Bir ${a[0]}: ${a[k]} ${what}. ${x + y} × ${a[k]} = ${tot}` : `${a[0]}: ${a[k]} ${what}, ${b[0]}: ${b[k]} ${what}. ${x} × ${a[k]} + ${y} × ${b[k]} = ${tot}` };
+        }
+        if (f[2] === 'number') return { q: f[0], vis: solidSVG(f[0].includes('Küp') ? 'küp' : f[0].includes('Silindir') ? 'silindir' : f[0].includes('Koni') ? 'koni' : f[0].includes('piramid') ? 'kare piramit' : 'dikdörtgen prizma'), kind: 'number', answer: f[1], ex: f[3] };
+        return { q: f[0], kind: 'choice', small: true, choices: options(f[1], () => pick(ALL)), answer: f[1], ex: f[3] };
       } },
-      { id: 'simetri', name: 'Simetri', ic: '🦋', gen() {
-        if (chance(.5)) return mirrorQ();
+      { id: 'sekil', name: 'Geometrik Şekiller', ic: '🔷', gen(d) {
+        const ALL = ['üçgen', 'kare', 'dikdörtgen', 'çember'];
+        const EX = { üçgen: '3 kenarı ve 3 köşesi var: üçgen.', kare: '4 kenarı eşit, 4 köşesi var: kare.', dikdörtgen: '4 kenarı var, karşılıklı kenarları eşit: dikdörtgen.', çember: 'Köşesi ve kenarı yok, yuvarlak: çember.' };
+        const COL = pick(['#2a9d8f', '#3a86ff', '#e63985', '#ff6b35', '#8338ec']);
+        if (d === 1) { const n = pick(ALL); return { q: 'Bu şeklin adı ne?', vis: shape2D(n, COL, false), kind: 'choice', small: true, choices: shuffle(ALL), answer: n, ex: EX[n] }; }
+        if (d === 2) {
+          if (chance(.5)) { const n = pick(ALL); return { q: 'Bu şeklin adı ne?', vis: shape2D(n, COL, true), kind: 'choice', small: true, choices: shuffle(ALL), answer: n, ex: EX[n] }; }
+          const f = pick([['Üçgenin kaç kenarı vardır?', 3], ['Üçgenin kaç köşesi vardır?', 3], ['Karenin kaç kenarı vardır?', 4], ['Dikdörtgenin kaç köşesi vardır?', 4], ['Çemberin kaç köşesi vardır?', 0], ['Karenin kaç köşesi vardır?', 4]]);
+          return { q: f[0], kind: 'choice', layout: 'three', choices: ['0', '3', '4'], answer: String(f[1]), ex: 'Üçgen: 3 kenar, 3 köşe. Kare ve dikdörtgen: 4 kenar, 4 köşe. Çemberin köşesi yoktur.' };
+        }
+        if (chance(.5)) { const f = pick([['Hangi şeklin 4 kenarı da eşittir?', 'kare'], ['Hangi şeklin köşesi yoktur?', 'çember'], ['Hangi şeklin 3 köşesi vardır?', 'üçgen'], ['Hangi şeklin karşılıklı kenarları eşit ama hepsi eşit değildir?', 'dikdörtgen']]);
+          return { q: f[0], kind: 'choice', small: true, choices: shuffle(ALL), answer: f[1], ex: EX[f[1]] }; }
+        const a = rnd(1, 4), b = rnd(1, 3), s1 = pick([['üçgen', 3], ['kare', 4], ['dikdörtgen', 4]]), s2 = pick([['üçgen', 3], ['kare', 4]]);
+        const what = pick(['kenar', 'köşe']);
+        return { q: `${a} ${s1[0]} ve ${b} ${s2[0]} çizdim. Toplam kaç ${what} var?`, kind: 'number', answer: a * s1[1] + b * s2[1], ex: `${s1[0]}: ${s1[1]} ${what}, ${s2[0]}: ${s2[1]} ${what}. ${a} × ${s1[1]} + ${b} × ${s2[1]} = ${a * s1[1] + b * s2[1]}` };
+      } },
+    ]
+  },
+  {
+    id: 't5', name: 'Nesnelerin Geometrisi (2)', topics: [
+      { id: 'yon', name: 'Yer ve Yön', ic: '🧭', gen(d) {
+        const pool = shuffle(['🐱', '🐶', '⚽', '🧸', '🚗', '🎈', '📚', '🍎', '🌵', '🎁', '🐸', '⏰']);
+        const cells = d === 1 ? ['', pool[3], '', pool[1], pool[0], pool[2], '', pool[4], ''] : pool.slice(0, 9);
+        const grid = `<div style="display:grid;grid-template-columns:repeat(3,70px);gap:6px;background:#a86b3c;padding:8px;border-radius:12px">${cells.map(c => `<div style="height:62px;background:#fbe8cc;border-radius:8px;display:grid;place-items:center;font-size:2.2rem">${c}</div>`).join('')}</div>`;
+        const DIRS = [['sağında', 1, 0], ['solunda', -1, 0], ['üstünde', 0, -1], ['altında', 0, 1]];
+        const at = (x, y) => x >= 0 && x < 3 && y >= 0 && y < 3 ? cells[y * 3 + x] : '';
+        let cx = 1, cy = 1;
+        if (d > 1) { cx = rnd(0, 2); cy = rnd(0, 2); }
+        const valid = DIRS.filter(([, dx, dy]) => at(cx + dx, cy + dy));
+        const dir = pick(valid), center = at(cx, cy), target = at(cx + dir[1], cy + dir[2]);
+        const note = ' (Sağ ve sol, sana göre.)';
+        if (d === 3 && chance(.6)) {
+          const two = DIRS.flatMap(a => DIRS.map(b => [a, b])).filter(([a, b]) => at(cx + a[1], cy + a[2]) && at(cx + a[1] + b[1], cy + a[2] + b[2]) && !(a[1] + b[1] === 0 && a[2] + b[2] === 0));
+          if (two.length) {
+            const [a, b] = pick(two), mid = at(cx + a[1], cy + a[2]), end = at(cx + a[1] + b[1], cy + a[2] + b[2]);
+            return { q: `Rafa bak. ${center} nesnesinin ${a[0]} ne var? Onun da <b>${b[0]}</b> ne var?`, vis: grid, kind: 'choice', big: true, choices: options(end, () => pick(cells.filter(Boolean))), answer: end, ex: `${center} → ${a[0]}: ${mid} → ${b[0]}: ${end}.${note}` };
+          }
+        }
+        if (chance(.5)) return { q: `Rafa bak. ${center} nesnesinin <b>${dir[0]}</b> ne var?`, vis: grid, kind: 'choice', big: true, choices: options(target, () => pick(cells.filter(Boolean))), answer: target, ex: `${center} nesnesinin ${dir[0]} ${target} var.${note}` };
+        return { q: `Rafa bak. ${target}, ${center} nesnesinin neresinde?`, vis: grid, kind: 'choice', small: true, choices: DIRS.map(x => x[0]), answer: dir[0], ex: `${target}, ${center} nesnesinin ${dir[0]}.${note}` };
+      } },
+      { id: 'simetri', name: 'Simetri', ic: '🦋', gen(d) {
+        if (d === 2) return mirrorQ(4, 3);
+        if (d === 3) return mirrorQ(5, 4);
+        const col = pick(['#e63985', '#3a86ff', '#2a9d8f', '#ff6b35']), fill = col + '33';
         const ITEMS = [
-          ['<rect x="30" y="30" width="100" height="100" fill="#ffd1e3" stroke="#e63985" stroke-width="4"/>', [[80, 10, 80, 150, 1], [10, 80, 150, 80, 1], [16, 16, 144, 144, 1]]],
-          ['<rect x="15" y="45" width="130" height="70" fill="#ffd1e3" stroke="#e63985" stroke-width="4"/>', [[80, 30, 80, 130, 1], [5, 80, 155, 80, 1], [10, 40, 150, 120, 0], [50, 30, 50, 130, 0]]],
-          ['<circle cx="80" cy="80" r="60" fill="#ffd1e3" stroke="#e63985" stroke-width="4"/>', [[80, 10, 80, 150, 1], [10, 80, 150, 80, 1], [30, 30, 130, 130, 1], [40, 10, 40, 150, 0]]],
-          ['<polygon points="80,15 145,140 15,140" fill="#ffd1e3" stroke="#e63985" stroke-width="4"/>', [[80, 5, 80, 150, 1], [5, 95, 155, 95, 0]]],
-          ['<path d="M80 140 C10 90 20 25 80 55 C140 25 150 90 80 140Z" fill="#ffd1e3" stroke="#e63985" stroke-width="4"/>', [[80, 20, 80, 150, 1], [5, 85, 155, 85, 0]]],
-          ['<polygon points="20,140 20,30 140,140" fill="#ffd1e3" stroke="#e63985" stroke-width="4"/>', [[80, 10, 80, 150, 0], [10, 85, 150, 85, 0]]],
+          [`<rect x="30" y="30" width="100" height="100" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 10, 80, 150, 1], [10, 80, 150, 80, 1], [16, 16, 144, 144, 1]]],
+          [`<rect x="15" y="45" width="130" height="70" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 30, 80, 130, 1], [5, 80, 155, 80, 1], [10, 40, 150, 120, 0], [50, 30, 50, 130, 0]]],
+          [`<circle cx="80" cy="80" r="60" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 10, 80, 150, 1], [10, 80, 150, 80, 1], [30, 30, 130, 130, 1], [40, 10, 40, 150, 0]]],
+          [`<polygon points="80,15 145,140 15,140" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 5, 80, 150, 1], [5, 95, 155, 95, 0]]],
+          [`<path d="M80 140 C10 90 20 25 80 55 C140 25 150 90 80 140Z" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 20, 80, 150, 1], [5, 85, 155, 85, 0]]],
+          [`<polygon points="20,140 20,30 140,140" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 10, 80, 150, 0], [10, 85, 150, 85, 0]]],
+          [`<polygon points="80,10 100,60 150,60 110,95 125,145 80,115 35,145 50,95 10,60 60,60" fill="${fill}" stroke="${col}" stroke-width="4"/>`, [[80, 2, 80, 155, 1], [5, 80, 155, 80, 0]]],
         ];
         const it = pick(ITEMS), ln = pick(it[1]);
         const vis = svg(160, 160, it[0] + `<line x1="${ln[0]}" y1="${ln[1]}" x2="${ln[2]}" y2="${ln[3]}" stroke="#23304a" stroke-width="3" stroke-dasharray="8 6"/>`);
@@ -752,32 +954,45 @@ const THEMES = [
     ]
   },
   {
-    id: 't6', name: 'Veriye Dayalı Araştırma', color: 'var(--t6)', topics: [
-      { id: 'grafik', name: 'Şekil Grafiği', ic: '📊', gen() {
+    id: 't6', name: 'Veriye Dayalı Araştırma', topics: [
+      { id: 'grafik', name: 'Şekil Grafiği', ic: '📊', gen(d) {
         const sets = [
-          { title: 'En sevdiğimiz meyve', items: [['🍎', 'Elma'], ['🍌', 'Muz'], ['🍓', 'Çilek'], ['🍊', 'Portakal']], unit: 'öğrenci' },
-          { title: 'Sınıfımızın evcil hayvanları', items: [['🐱', 'Kedi'], ['🐶', 'Köpek'], ['🐟', 'Balık'], ['🐦', 'Kuş']], unit: 'öğrenci' },
-          { title: 'En sevdiğimiz oyun', items: [['⚽', 'Futbol'], ['🏀', 'Basketbol'], ['🪁', 'Uçurtma'], ['🚲', 'Bisiklet']], unit: 'öğrenci' },
+          { title: 'En sevdiğimiz meyve', items: [['🍎', 'Elma'], ['🍌', 'Muz'], ['🍓', 'Çilek'], ['🍊', 'Portakal']] },
+          { title: 'Sınıfımızın evcil hayvanları', items: [['🐱', 'Kedi'], ['🐶', 'Köpek'], ['🐟', 'Balık'], ['🐦', 'Kuş']] },
+          { title: 'En sevdiğimiz oyun', items: [['⚽', 'Futbol'], ['🏀', 'Basketbol'], ['🪁', 'Uçurtma'], ['🚲', 'Bisiklet']] },
+          { title: 'Okula nasıl geliyoruz?', items: [['🚶', 'Yürüyerek'], ['🚌', 'Otobüs'], ['🚗', 'Araba'], ['🚲', 'Bisiklet']] },
+          { title: 'En sevdiğimiz mevsim', items: [['🌸', 'İlkbahar'], ['☀️', 'Yaz'], ['🍂', 'Sonbahar'], ['❄️', 'Kış']] },
         ];
         const s = pick(sets);
         let counts; do counts = s.items.map(() => rnd(1, 8)); while (new Set(counts).size < 4);
-        const rows = s.items.map((it, i) => `<tr><td style="padding:4px 8px;font-weight:800;white-space:nowrap">${it[1]}</td><td style="padding:4px;font-size:1.4rem;letter-spacing:2px">${it[0].repeat(counts[i])}</td></tr>`).join('');
-        const vis = `<div style="background:#f6fbef;border:2px solid #cfe3bd;border-radius:14px;padding:8px;width:100%"><div style="text-align:center;font-weight:900;margin-bottom:4px">${s.title}</div><table style="border-collapse:collapse">${rows}</table><div style="font-size:.85rem;color:#6b7590;text-align:center;margin-top:4px">Her resim 1 ${s.unit}</div></div>`;
-        const i = rnd(0, 3), j = (i + rnd(1, 3)) % 4, r = rnd(1, 4);
-        const names = s.items.map(x => x[1]);
-        if (r === 1) return { q: `<b>${names[i]}</b> kaç ${s.unit} seçmiş?`, vis, kind: 'number', answer: counts[i], ex: `${names[i]} satırında ${counts[i]} resim var.` };
-        if (r === 2) { const mx = names[counts.indexOf(Math.max(...counts))]; return { q: 'En çok hangisi seçilmiş?', vis, kind: 'choice', small: true, choices: shuffle(names), answer: mx, ex: `En uzun satır: ${mx}.` }; }
-        if (r === 3) { const mn = names[counts.indexOf(Math.min(...counts))]; return { q: 'En az hangisi seçilmiş?', vis, kind: 'choice', small: true, choices: shuffle(names), answer: mn, ex: `En kısa satır: ${mn}.` }; }
-        const big = counts[i] >= counts[j] ? i : j, small = big === i ? j : i;
-        return { q: `<b>${names[big]}</b> ile <b>${names[small]}</b> arasında kaç ${s.unit} fark var?`, vis, kind: 'number', answer: counts[big] - counts[small], ex: `${counts[big]} − ${counts[small]} = ${counts[big] - counts[small]}` };
+        const rows = s.items.map((it, i) => `<tr><td style="padding:4px 8px;font-weight:800;white-space:nowrap">${it[1]}</td><td style="padding:4px;font-size:1.35rem;letter-spacing:2px">${it[0].repeat(counts[i])}</td></tr>`).join('');
+        const vis = `<div style="background:#f6fbef;border:2px solid #cfe3bd;border-radius:14px;padding:8px;width:100%"><div style="text-align:center;font-weight:900;margin-bottom:4px">${s.title}</div><table style="border-collapse:collapse">${rows}</table><div style="font-size:.85rem;color:#6b7590;text-align:center;margin-top:4px">Her resim 1 öğrenci</div></div>`;
+        const i = rnd(0, 3), j = (i + rnd(1, 3)) % 4, names = s.items.map(x => x[1]);
+        if (d === 1) return { q: `<b>${names[i]}</b> seçeneğini kaç öğrenci seçmiş?`, vis, kind: 'number', answer: counts[i], ex: `${names[i]} satırında ${counts[i]} resim var.` };
+        if (d === 2) {
+          if (chance(.5)) { const mx = names[counts.indexOf(Math.max(...counts))]; return { q: 'En çok hangisi seçilmiş?', vis, kind: 'choice', small: true, choices: shuffle(names), answer: mx, ex: `En uzun satır: ${mx}.` }; }
+          const mn = names[counts.indexOf(Math.min(...counts))]; return { q: 'En az hangisi seçilmiş?', vis, kind: 'choice', small: true, choices: shuffle(names), answer: mn, ex: `En kısa satır: ${mn}.` };
+        }
+        const r = rnd(1, 3);
+        if (r === 1) { const big = counts[i] >= counts[j] ? i : j, small = big === i ? j : i; return { q: `<b>${names[big]}</b> ile <b>${names[small]}</b> arasında kaç öğrenci fark var?`, vis, kind: 'number', answer: counts[big] - counts[small], ex: `${counts[big]} − ${counts[small]} = ${counts[big] - counts[small]}` }; }
+        if (r === 2) return { q: `<b>${names[i]}</b> ve <b>${names[j]}</b> seçenekleri toplam kaç öğrenci?`, vis, kind: 'number', answer: counts[i] + counts[j], ex: `${counts[i]} + ${counts[j]} = ${counts[i] + counts[j]}` };
+        const tot = counts.reduce((a, b) => a + b, 0); return { q: 'Ankete toplam kaç öğrenci katılmış?', vis, kind: 'number', answer: tot, ex: `${counts.join(' + ')} = ${tot}` };
       } },
-      { id: 'cetele', name: 'Çetele ve Tablo', ic: '🗒️', gen() {
-        if (chance(.6)) { const n = rnd(3, 19); return { q: 'Çetelede kaç tane işaret var? (Çizili grup 5 sayılır.)', vis: tallySVG(n), kind: 'number', answer: n, ex: `${Math.floor(n / 5)} tane 5'li grup ve ${n % 5} çizgi: ${Math.floor(n / 5) * 5} + ${n % 5} = ${n}` }; }
-        const cats = [['Mavi', rnd(2, 12)], ['Kırmızı', rnd(2, 12)], ['Sarı', rnd(2, 12)]];
-        const vis = `<table style="border-collapse:collapse;background:#fff;font-size:1.1rem">${'<tr><th style="border:2px solid #cfe3bd;padding:6px 10px">Renk</th><th style="border:2px solid #cfe3bd;padding:6px 10px">Çetele</th></tr>'}${cats.map(c => `<tr><td style="border:2px solid #cfe3bd;padding:6px 10px;font-weight:800">${c[0]}</td><td style="border:2px solid #cfe3bd;padding:4px">${tallySVG(c[1]).replace(/width="\d+" height="66"/, m => m.replace(/\d+/g, x => Math.round(x * .55)))}</td></tr>`).join('')}</table>`;
+      { id: 'cetele', name: 'Çetele ve Tablo', ic: '🗒️', gen(d) {
+        if (d === 1 && chance(.45)) { const n = rnd(3, 15), ans = tallySVG(n), alts = shuffle([n - 1, n + 1, n + 5, n - 5].filter(x => x >= 1 && x <= 20)).slice(0, 2);
+          return { q: `<b class="n">${n}</b> sayısını gösteren çetele hangisi?`, kind: 'choice', layout: 'one', choices: shuffle([ans, ...alts.map(tallySVG)]), answer: ans, ex: `${Math.floor(n / 5)} tane 5'li grup ve ${n % 5} çizgi: ${n}` }; }
+        if (d === 1) { const n = rnd(3, 16); return { q: 'Çetelede kaç tane işaret var? (Çizili grup 5 sayılır.)', vis: tallySVG(n), kind: 'number', answer: n, ex: `${Math.floor(n / 5)} tane 5'li grup ve ${n % 5} çizgi: ${n}` }; }
+        let cats; do cats = shuffle([['Mavi', 0], ['Kırmızı', 0], ['Sarı', 0], ['Yeşil', 0]]).slice(0, 3).map(c => [c[0], rnd(2, d === 2 ? 12 : 19)]);
+        while (new Set(cats.map(c => c[1])).size < 3);
+        const vis = `<table style="border-collapse:collapse;background:#fff;font-size:1.05rem"><tr><th style="border:2px solid #cfe3bd;padding:6px 10px">Renk</th><th style="border:2px solid #cfe3bd;padding:6px 10px">Çetele</th></tr>${cats.map(c => `<tr><td style="border:2px solid #cfe3bd;padding:6px 10px;font-weight:800">${c[0]}</td><td style="border:2px solid #cfe3bd;padding:4px">${tallySVG(c[1]).replace(/width="\d+" height="66"/, m => m.replace(/\d+/g, x => Math.round(x * .5)))}</td></tr>`).join('')}</table>`;
         const total = cats.reduce((a, c) => a + c[1], 0);
-        if (chance(.5)) { const c = pick(cats); return { q: `Sevdiğimiz renkler çetelesi. <b>${c[0]}</b> rengi kaç kişi seçmiş?`, vis, kind: 'number', answer: c[1], ex: `${c[0]} satırında ${c[1]} çizgi var.` }; }
-        return { q: 'Sevdiğimiz renkler çetelesi. Toplam kaç kişi seçim yapmış?', vis, kind: 'number', answer: total, ex: `${cats.map(c => c[1]).join(' + ')} = ${total}` };
+        if (d === 2) {
+          if (chance(.4)) { const n = rnd(10, 20); return { q: 'Çetelede kaç tane işaret var? (Çizili grup 5 sayılır.)', vis: tallySVG(n), kind: 'number', answer: n, ex: `${Math.floor(n / 5)} tane 5'li grup = ${Math.floor(n / 5) * 5}, artı ${n % 5}: ${n}` }; }
+          const c = pick(cats); return { q: `Sevdiğimiz renkler çetelesi. <b>${c[0]}</b> rengi kaç kişi seçmiş?`, vis, kind: 'number', answer: c[1], ex: `${c[0]} satırında ${c[1]} çizgi var.` };
+        }
+        if (chance(.5)) return { q: 'Sevdiğimiz renkler çetelesi. Toplam kaç kişi seçim yapmış?', vis, kind: 'number', answer: total, ex: `${cats.map(c => c[1]).join(' + ')} = ${total}` };
+        const s2 = cats.slice().sort((a, b) => b[1] - a[1]);
+        return { q: `En çok seçilen renk, en az seçilen renkten kaç kişi fazla?`, vis, kind: 'number', answer: s2[0][1] - s2[2][1], ex: `${s2[0][0]}: ${s2[0][1]}, ${s2[2][0]}: ${s2[2][1]}. ${s2[0][1]} − ${s2[2][1]} = ${s2[0][1] - s2[2][1]}` };
       } },
     ]
   },
@@ -789,22 +1004,46 @@ function vertical(a, b, op) {
   return svg(W, 150, t(a, 50) + t(b, 102) + `<text x="20" y="102" font-size="44" font-weight="900" fill="#ff6b35">${op}</text><line x1="14" y1="118" x2="${W - 14}" y2="118" stroke="#23304a" stroke-width="4"/><text x="${x}" y="146" text-anchor="end" font-size="26" fill="#cbbf9f" font-weight="900">?</text>`);
 }
 
-function mirrorQ() {
-  const R = 4, C = 3, cs = 26;
-  let left;
+function mirrorQ(R, C) {
+  const cs = R > 4 ? 22 : 26;
+  let left, guard = 0;
   do { left = Array.from({ length: R }, () => Array.from({ length: C }, () => chance(.45) ? 1 : 0)); }
-  while (left.flat().reduce((a, b) => a + b, 0) < 3);
+  while (left.flat().reduce((a, b) => a + b, 0) < Math.max(3, R) && guard++ < 50);
   const mirror = left.map(r => r.slice().reverse());
   const copy = left.map(r => r.slice());
   const flipV = mirror.slice().reverse();
   const key = g => g.map(r => r.join('')).join('|');
-  if (new Set([key(mirror), key(copy), key(flipV)]).size < 3) return mirrorQ();
+  if (new Set([key(mirror), key(copy), key(flipV)]).size < 3) return mirrorQ(R, C);
   const draw = (g, ox, color) => g.map((r, y) => r.map((v, x) => `<rect x="${ox + x * cs}" y="${4 + y * cs}" width="${cs}" height="${cs}" fill="${v ? color : '#fff'}" stroke="#c9c2ae" stroke-width="1.5"/>`).join('')).join('');
   const full = svg(C * cs * 2 + 8, R * cs + 8, draw(left, 4, '#e63985') + draw(left.map(r => r.map(() => 0)), 4 + C * cs, '#fff') + `<line x1="${4 + C * cs}" y1="0" x2="${4 + C * cs}" y2="${R * cs + 8}" stroke="#23304a" stroke-width="3" stroke-dasharray="6 4"/>`);
   const opt = g => svg(C * cs + 8, R * cs + 8, draw(g, 4, '#3a86ff'));
   const answer = opt(mirror);
   return { q: 'Şeklin sağ yarısı nasıl olmalı ki çizgiye göre <b>simetrik</b> olsun?', vis: full, kind: 'choice', layout: 'three', choices: shuffle([answer, opt(copy), opt(flipV)]), answer,
     ex: 'Simetride sağ taraf, sol tarafın aynadaki görüntüsüdür: çizgiye yakın kare yine çizgiye yakın olur.' };
+}
+
+/* ---------- Soru havuzu: her konuda 200 soru (70 kolay, 70 orta, 60 zor) ---------- */
+const POOL_SIZE = { 1: 70, 2: 70, 3: 60 };
+const DIFF = { 1: { name: 'Kolay', c: '#2a9d4b' }, 2: { name: 'Orta', c: '#e09a00' }, 3: { name: 'Zor', c: '#e0503a' } };
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function strHash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const POOLS = {};
+// Havuz her açılışta aynı tohumla üretilir, böylece sorular ve numaraları hep aynı kalır.
+function getPool(id) {
+  if (POOLS[id]) return POOLS[id];
+  const t = TOPICS[id], out = { 1: [], 2: [], 3: [] }, orig = Math.random;
+  try {
+    for (const d of [1, 2, 3]) {
+      Math.random = mulberry(strHash(id + ':' + d));
+      const seen = new Set(); let tries = 0;
+      while (out[d].length < POOL_SIZE[d] && tries++ < POOL_SIZE[d] * 60) {
+        const q = t.gen(d), k = q.q + '|' + (q.vis || '') + '|' + q.answer;
+        if (seen.has(k)) continue;
+        seen.add(k); q.d = d; q.topic = id; q.idx = out[d].length; out[d].push(q);
+      }
+    }
+  } finally { Math.random = orig; }
+  return (POOLS[id] = out);
 }
 
 const TOPICS = {};
@@ -835,6 +1074,8 @@ store.coins = store.coins || 0;
 store.owned = store.owned || {};
 store.eq = Object.assign({ hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }, store.eq || {});
 store.arenaBest = store.arenaBest || 0;
+store.seen = store.seen || {};
+store.pets = store.pets || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { } };
 const tstat = id => (store.topics[id] = store.topics[id] || { best: 0, rounds: 0, right: 0, total: 0 });
 const totalStars = () => Object.values(store.topics).reduce((a, t) => a + (t.best || 0), 0) + Object.values(store.bosses).reduce((a, b) => a + b, 0);
@@ -845,33 +1086,33 @@ const totalStars = () => Object.values(store.topics).reduce((a, t) => a + (t.bes
 const SHOP = {
   hat: { label: 'Şapka', items: [
     { id: '', name: 'Şapkasız', price: 0 },
-    { id: 'kep', name: 'Kırmızı Kep', price: 20 },
-    { id: 'buyucu', name: 'Büyücü Şapkası', price: 45 },
-    { id: 'korsan', name: 'Korsan Şapkası', price: 55 },
-    { id: 'tac', name: 'Altın Taç', price: 90 },
+    { id: 'kep', name: 'Kırmızı Kep', price: 60 },
+    { id: 'buyucu', name: 'Büyücü Şapkası', price: 120 },
+    { id: 'korsan', name: 'Korsan Şapkası', price: 150 },
+    { id: 'tac', name: 'Altın Taç', price: 300 },
   ] },
   cape: { label: 'Pelerin', items: [
     { id: 'kirmizi', name: 'Kırmızı', price: 0, c: '#e0503a' },
-    { id: 'mavi', name: 'Mavi', price: 15, c: '#3a86ff' },
-    { id: 'yesil', name: 'Yeşil', price: 15, c: '#2a9d4b' },
-    { id: 'mor', name: 'Mor', price: 25, c: '#8338ec' },
-    { id: 'altin', name: 'Altın', price: 70, c: '#ffb703' },
-    { id: 'gokkusagi', name: 'Gökkuşağı', price: 110, c: 'url(#rb)' },
+    { id: 'mavi', name: 'Mavi', price: 40, c: '#3a86ff' },
+    { id: 'yesil', name: 'Yeşil', price: 40, c: '#2a9d4b' },
+    { id: 'mor', name: 'Mor', price: 70, c: '#8338ec' },
+    { id: 'altin', name: 'Altın', price: 200, c: '#ffb703' },
+    { id: 'gokkusagi', name: 'Gökkuşağı', price: 320, c: 'url(#rb)' },
   ] },
   pet: { label: 'Dost', items: [
     { id: '', name: 'Yok', price: 0, e: '' },
-    { id: 'kopek', name: 'Köpek', price: 30, e: '🐶' },
-    { id: 'kedi', name: 'Kedi', price: 30, e: '🐱' },
-    { id: 'baykus', name: 'Baykuş', price: 50, e: '🦉' },
-    { id: 'dino', name: 'Dinozor', price: 75, e: '🦖' },
-    { id: 'ejder', name: 'Ejderha', price: 130, e: '🐉' },
+    { id: 'kopek', name: 'Köpek', price: 100, e: '🐶' },
+    { id: 'kedi', name: 'Kedi', price: 100, e: '🐱' },
+    { id: 'baykus', name: 'Baykuş', price: 160, e: '🦉' },
+    { id: 'dino', name: 'Dinozor', price: 250, e: '🦖' },
+    { id: 'ejder', name: 'Ejderha', price: 400, e: '🐉' },
   ] },
   wand: { label: 'Sihir', items: [
     { id: 'yildiz', name: 'Yıldız', price: 0, e: '⭐' },
-    { id: 'simsek', name: 'Şimşek', price: 35, e: '⚡' },
-    { id: 'ates', name: 'Ateş Topu', price: 35, e: '🔥' },
-    { id: 'buz', name: 'Buz Kristali', price: 35, e: '❄️' },
-    { id: 'gokkusagi', name: 'Gökkuşağı', price: 90, e: '🌈' },
+    { id: 'simsek', name: 'Şimşek', price: 90, e: '⚡' },
+    { id: 'ates', name: 'Ateş Topu', price: 90, e: '🔥' },
+    { id: 'buz', name: 'Buz Kristali', price: 90, e: '❄️' },
+    { id: 'gokkusagi', name: 'Gökkuşağı', price: 250, e: '🌈' },
   ] },
 };
 const shopItem = (slot, id) => SHOP[slot].items.find(i => i.id === id) || SHOP[slot].items[0];
@@ -890,7 +1131,7 @@ function hatSVG(id) {
   }
 }
 function heroSVG(eq = store.eq, w = 104, h = 128) {
-  const cape = shopItem('cape', eq.cape), pet = shopItem('pet', eq.pet), wand = shopItem('wand', eq.wand);
+  const cape = shopItem('cape', eq.cape), wand = shopItem('wand', eq.wand);
   return `<svg viewBox="-8 -10 136 160" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".25" stop-color="#ffca3a"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>
     <ellipse cx="60" cy="146" rx="34" ry="5" fill="rgba(0,0,0,.18)"/>
@@ -910,9 +1151,117 @@ function heroSVG(eq = store.eq, w = 104, h = 128) {
     <circle cx="45" cy="54" r="4" fill="#ff9e9e" opacity=".6"/><circle cx="75" cy="54" r="4" fill="#ff9e9e" opacity=".6"/>
     <path d="M52 56 Q60 63 68 56" stroke="#23304a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     ${hatSVG(eq.hat)}
-    ${pet.e ? `<text x="4" y="146" font-size="30">${pet.e}</text>` : ''}
   </svg>`;
 }
+
+
+/* =========================================================
+   Dostlar: tam vücut, hareketli
+   ========================================================= */
+const SK = 'stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"';
+const PETS = {
+  kopek: { fly: false, name: 'Köpek', fav: ['kemik', 'et'], svg: `<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="84" rx="32" ry="4" fill="rgba(0,0,0,.15)"/>
+    <g class="tail" style="transform-origin:24px 46px"><path d="M26 46 Q10 38 13 22" stroke="#a0662f" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+    <rect x="34" y="56" width="8" height="24" rx="4" fill="#8a5526"/><rect x="58" y="56" width="8" height="24" rx="4" fill="#8a5526"/>
+    <ellipse cx="48" cy="52" rx="27" ry="16" fill="#c68642" ${SK}/><ellipse cx="40" cy="46" rx="8" ry="6" fill="#7a4a1d" opacity=".8"/><ellipse cx="54" cy="59" rx="13" ry="6" fill="#f1d3a7"/>
+    <rect x="26" y="58" width="9" height="23" rx="4" fill="#c68642" stroke="#23304a" stroke-width="2"/><rect x="62" y="58" width="9" height="23" rx="4" fill="#c68642" stroke="#23304a" stroke-width="2"/>
+    <path d="M64 46 Q72 52 82 48" stroke="#e0503a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="73" cy="51" r="2.6" fill="#ffd166"/>
+    <circle cx="76" cy="32" r="16" fill="#c68642" ${SK}/>
+    <ellipse cx="88" cy="38" rx="10" ry="7" fill="#f1d3a7" ${SK}/><ellipse cx="96" cy="35" rx="3.5" ry="2.8" fill="#23304a"/>
+    <path d="M86 44 Q90 47 94 43" stroke="#23304a" stroke-width="1.8" fill="none"/><path d="M89 45 q2 6 4.5 0" fill="#ff7a8a"/>
+    <circle cx="80" cy="27" r="3" fill="#23304a"/><circle cx="81" cy="26" r="1" fill="#fff"/>
+    <path d="M64 20 Q54 28 58 46 Q68 42 70 24Z" fill="#7a4a1d" ${SK}/></svg>` },
+  kedi: { fly: false, name: 'Kedi', fav: ['balik'], svg: `<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="84" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
+    <g class="tail" style="transform-origin:27px 50px"><path d="M27 50 Q6 48 10 26 Q12 18 18 20" stroke="#e08a3c" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+    <rect x="35" y="56" width="8" height="24" rx="4" fill="#c8732c"/><rect x="61" y="56" width="8" height="24" rx="4" fill="#c8732c"/>
+    <ellipse cx="50" cy="54" rx="25" ry="15" fill="#f4a259" ${SK}/>
+    <path d="M40 41 Q42 48 40 54 M48 40 Q50 47 48 53 M56 41 Q58 47 56 52" stroke="#c8732c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="28" y="60" width="9" height="21" rx="4" fill="#f4a259" stroke="#23304a" stroke-width="2"/><rect x="65" y="60" width="9" height="21" rx="4" fill="#f4a259" stroke="#23304a" stroke-width="2"/>
+    <path d="M64 30 L66 12 L76 22Z M82 21 L91 12 L91 30Z" fill="#f4a259" ${SK}/><path d="M67 25 L68 16 L72 22Z M86 21 L89 16 L89 25Z" fill="#ffb3c1"/>
+    <circle cx="78" cy="36" r="16" fill="#f4a259" ${SK}/>
+    <ellipse cx="73" cy="34" rx="2.6" ry="3.6" fill="#23304a"/><ellipse cx="84" cy="34" rx="2.6" ry="3.6" fill="#23304a"/>
+    <path d="M77 40 L81 40 L79 42.5Z" fill="#e6687a"/><path d="M79 42.5 Q77 46 74 44 M79 42.5 Q81 46 84 44" stroke="#23304a" stroke-width="1.6" fill="none"/>
+    <path d="M71 42 L59 40 M71 44 L60 46 M87 42 L98 40 M87 44 L97 46" stroke="#23304a" stroke-width="1.2"/></svg>` },
+  baykus: { fly: true, name: 'Baykuş', fav: ['bocek'], svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <g class="wing" style="transform-origin:30px 46px"><path d="M30 44 Q6 50 8 74 Q20 66 32 66Z" fill="#6b4226" ${SK}/></g>
+    <g class="wing r" style="transform-origin:70px 46px"><path d="M70 44 Q94 50 92 74 Q80 66 68 66Z" fill="#6b4226" ${SK}/></g>
+    <path d="M30 36 L31 16 L44 30Z M70 36 L69 16 L56 30Z" fill="#8d5a35" ${SK}/>
+    <ellipse cx="50" cy="56" rx="24" ry="28" fill="#8d5a35" ${SK}/>
+    <ellipse cx="50" cy="67" rx="14" ry="14" fill="#e9c9a1"/><path d="M43 62 l3 3 l3 -3 M51 62 l3 3 l3 -3 M47 70 l3 3 l3 -3" stroke="#b98a5e" stroke-width="1.6" fill="none"/>
+    <circle cx="40" cy="42" r="10" fill="#fff" stroke="#23304a" stroke-width="2"/><circle cx="60" cy="42" r="10" fill="#fff" stroke="#23304a" stroke-width="2"/>
+    <circle cx="42" cy="43" r="4.5" fill="#23304a"/><circle cx="62" cy="43" r="4.5" fill="#23304a"/><circle cx="43.5" cy="41.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="41.5" r="1.4" fill="#fff"/>
+    <path d="M46 50 L54 50 L50 58Z" fill="#ffb703" stroke="#23304a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M42 83 l-3 5 M42 83 l0 6 M42 83 l3 5 M58 83 l-3 5 M58 83 l0 6 M58 83 l3 5" stroke="#ffb703" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+  dino: { fly: false, name: 'Dinozor', fav: ['yaprak', 'et'], svg: `<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="84" rx="32" ry="4" fill="rgba(0,0,0,.15)"/>
+    <g class="tail" style="transform-origin:32px 58px"><path d="M32 50 Q12 52 2 70 Q18 64 34 64Z" fill="#5cb85c" ${SK}/></g>
+    <rect x="52" y="62" width="10" height="19" rx="4" fill="#3f8f3f"/>
+    <path d="M28 46 L33 34 L39 42 L44 30 L50 39 L55 29 L60 38Z" fill="#ffb703" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="46" cy="55" rx="22" ry="17" fill="#6cc24a" ${SK}/><ellipse cx="52" cy="61" rx="11" ry="9" fill="#d9f2b4"/>
+    <rect x="34" y="63" width="11" height="19" rx="4" fill="#6cc24a" stroke="#23304a" stroke-width="2"/>
+    <path d="M58 44 Q60 22 76 18 Q96 16 96 30 Q96 40 84 40 L70 42 Q66 50 62 50Z" fill="#6cc24a" ${SK}/>
+    <path d="M63 54 q8 0 9 6" stroke="#3f8f3f" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="80" cy="26" r="3.8" fill="#fff" stroke="#23304a" stroke-width="1.5"/><circle cx="81" cy="26" r="1.9" fill="#23304a"/><circle cx="92" cy="24" r="1.2" fill="#23304a"/>
+    <path d="M80 35 Q88 38 95 33" stroke="#23304a" stroke-width="1.8" fill="none"/><path d="M84 36 l1.5 3 l1.5 -3 M89 35.5 l1.5 3 l1.5 -3" fill="#fff" stroke="#23304a" stroke-width=".8"/></svg>` },
+  ejder: { fly: true, name: 'Ejderha', fav: ['biber', 'et'], svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <g class="wing v" style="transform-origin:50px 50px"><path d="M50 50 Q38 14 22 10 Q30 26 26 32 Q36 32 38 42 Z" fill="#a4161a" ${SK}/></g>
+    <path d="M34 62 Q16 72 10 58 Q8 50 5 46" stroke="#e0503a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M5 46 L0 37 L11 41Z" fill="#ffb703" ${SK}/>
+    <path d="M40 72 l-2 11 M56 72 l2 11" stroke="#b8321f" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="48" cy="60" rx="20" ry="14" fill="#e0503a" ${SK}/><ellipse cx="52" cy="65" rx="11" ry="7" fill="#ffd166"/>
+    <path d="M60 54 Q63 36 74 31" stroke="#23304a" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M60 54 Q63 36 74 31" stroke="#e0503a" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M70 22 L65 9 L76 19Z M79 19 L80 6 L86 18Z" fill="#ffd166" ${SK}/>
+    <ellipse cx="78" cy="29" rx="13" ry="11" fill="#e0503a" ${SK}/><ellipse cx="89" cy="33" rx="8" ry="6" fill="#e0503a" ${SK}/>
+    <circle cx="80" cy="26" r="3.4" fill="#fff" stroke="#23304a" stroke-width="1.3"/><circle cx="81" cy="26" r="1.7" fill="#23304a"/><circle cx="93" cy="31" r="1.2" fill="#23304a"/>
+    <path d="M84 37 Q89 39 94 36" stroke="#23304a" stroke-width="1.5" fill="none"/>
+    <g class="wing v" style="transform-origin:54px 52px"><path d="M54 52 Q46 18 32 12 Q40 26 36 30 Q46 30 46 40 Q50 40 54 52Z" fill="#ff7b6b" ${SK}/></g></svg>` },
+};
+const FOODS = [
+  { id: 'kemik', name: 'Kemik', e: '🦴', price: 6, fill: 30 },
+  { id: 'balik', name: 'Balık', e: '🐟', price: 6, fill: 30 },
+  { id: 'bocek', name: 'Böcek', e: '🐛', price: 5, fill: 30 },
+  { id: 'yaprak', name: 'Yaprak', e: '🥬', price: 5, fill: 30 },
+  { id: 'biber', name: 'Acı biber', e: '🌶️', price: 8, fill: 40 },
+  { id: 'et', name: 'Et', e: '🍖', price: 10, fill: 45 },
+  { id: 'pasta', name: 'Pasta', e: '🍰', price: 15, fill: 60, all: true },
+];
+function petState(id) {
+  const p = store.pets[id] || (store.pets[id] = { full: 70, t: Date.now() });
+  const days = Math.floor((Date.now() - p.t) / 864e5);
+  if (days > 0) { p.full = Math.max(0, p.full - 20 * days); p.t += days * 864e5; save(); }
+  return { full: p.full, mood: p.full >= 60 ? 'happy' : p.full < 25 ? 'hungry' : 'ok' };
+}
+function petHTML(id, w, h) {
+  const P = PETS[id], st = petState(id), pw = Math.round(w * (P.fly ? .46 : .56));
+  return `<div class="pet ${P.fly ? 'fly' : 'ground'} ${st.mood}" data-pet="${id}" style="width:${pw}px;--r:${Math.round(w * .33)}px;--j:${Math.round(h * .14)}px;--run:${Math.round(w * .95)}px">
+    <div class="pi">${P.svg}</div>${st.mood === 'hungry' ? '<span class="bub">Acıktım 🍖</span>' : ''}</div>`;
+}
+// Atlas + dostu birlikte
+function stage(w, h, o = {}) {
+  const eq = o.eq || store.eq, pet = PETS[eq.pet] ? eq.pet : '';
+  return `<div class="stage" ${o.id ? `id="${o.id}"` : ''} style="width:${pet ? Math.round(w * 1.45) : w}px;height:${h}px">
+    <div class="hero ${o.idle ? 'idle' : ''}" ${o.heroId ? `id="${o.heroId}"` : ''}>${heroSVG(eq, w, h)}</div>${pet ? petHTML(pet, w, h) : ''}</div>`;
+}
+function petBar() {
+  const id = store.eq.pet; if (!PETS[id]) return '';
+  const st = petState(id), c = st.mood === 'happy' ? '#2a9d4b' : st.mood === 'hungry' ? '#e0503a' : '#ffb703';
+  return `<div class="fbar"><span>${PETS[id].name} ${st.mood === 'happy' ? '😊' : st.mood === 'hungry' ? '😢' : '🙂'}</span><div class="tr"><i style="width:${st.full}%;background:${c}"></i></div><span>${st.full}%</span></div>`;
+}
+function petAct(p, a) {
+  if (!p || p.classList.contains('hungry')) return;
+  p.classList.remove('hop', 'run', 'orbit', 'swoop', 'cheer', 'act'); void p.offsetWidth; p.classList.add('act', a);
+  const f = e => { if (e.target !== p) return; if (e.type === 'animationend' && a === 'orbit' && e.elapsedTime < 4) return; p.classList.remove('act', a); p.removeEventListener('animationend', f); };
+  p.addEventListener('animationend', f);
+}
+setInterval(() => {
+  if (document.hidden) return;
+  document.querySelectorAll('.pet:not(.hungry):not(.act)').forEach(p => {
+    if (Math.random() > (p.classList.contains('happy') ? .5 : .25)) return;
+    const fly = p.classList.contains('fly');
+    petAct(p, fly ? (chance(.45) ? 'orbit' : 'swoop') : (chance(.6) ? 'hop' : 'run'));
+  });
+}, 2600);
 
 /* =========================================================
    Canavarlar (her bölüm için sabit, rastgele görünüm)
@@ -1093,47 +1442,119 @@ function wireTop(back) {
   $('#par').onclick = parent;
 }
 
-function map() {
+const islandDat = n => n + (/[aıou][^aeıioöuü]*$/.test(n) ? "'na" : "'ne");
+const unlocked = i => i === 0 || (store.bosses[THEMES[i - 1].id] || 0) > 0;
+function shipSVG() {
+  return `<svg viewBox="0 0 80 70" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><g class="rock">
+    <line x1="40" y1="6" x2="40" y2="50" stroke="#5b3a1e" stroke-width="3"/>
+    <path d="M42 8 L66 44 L42 44Z" fill="#fff" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/><path d="M42 26 L54 26 L58 32 L42 32Z" fill="#e0503a"/>
+    <path d="M38 12 L22 40 L38 40Z" fill="#fff6d6" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M40 6 L52 3 L40 0Z" fill="#ffb703"/>
+    <circle cx="27" cy="44" r="7" fill="#f7c9a0" stroke="#23304a" stroke-width="1.6"/><path d="M20 43 Q21 35 28 36 Q34 36 34 42 Q30 39 27 40 Q23 39 20 43Z" fill="#5b3a1e"/>
+    <circle cx="29.5" cy="44.5" r="1.2" fill="#23304a"/>
+    <path d="M6 48 L74 48 Q70 62 58 64 L20 64 Q10 62 6 48Z" fill="#a0662f" stroke="#23304a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M10 54 L70 54" stroke="#7a4a1d" stroke-width="2"/><circle cx="30" cy="58" r="2" fill="#ffd166"/><circle cx="44" cy="58" r="2" fill="#ffd166"/><circle cx="58" cy="58" r="2" fill="#ffd166"/>
+  </g></svg>`;
+}
+const routeD = i => i % 2 === 0 ? 'M 105 0 C 105 60, 195 36, 195 96' : 'M 195 0 C 195 60, 105 36, 105 96';
+
+function map(opt) {
   B = null;
   if (canSpeak) speechSynthesis.cancel();
+  const sailFrom = opt && Number.isInteger(opt.sail) ? opt.sail : -1;
   const done = THEMES.filter(th => th.topics.every(t => tstat(t.id).best > 0) && store.bosses[th.id] > 0).length;
+  const front = THEMES.reduce((a, _, i) => unlocked(i) ? i : a, 0);
   app.innerHTML = `
-    ${topBar('Matematik Macerası', '2. sınıf · ' + done + '/6 ada kurtarıldı')}
-    <div class="herocard"><div class="hs">${heroSVG(store.eq, 92, 108)}</div>
-      <div><b>Kahraman Atlas</b><p>Doğru cevaplar canavarlara vurur. Altınlarla kendini süsle!</p>
-      <button class="btn gold" id="shop">🛒 Dükkân</button></div></div>
-    <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Tüm konulardan karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>
+    <div class="logo"><span class="l1">Kim Korkar</span><span class="l2">Matematikten?</span><span class="l3">➕ ➖ ✖️ ➗</span></div>
+    ${topBar('Macera Haritası', '2. sınıf · ' + done + '/6 ada kurtarıldı')}
+    <div class="herocard"><div class="hs">${stage(84, 100, { idle: true })}</div>
+      <div><b>Kahraman Atlas</b><p>Doğru cevaplar canavarlara vurur. Altınlarla kendini süsle, dostunu besle!</p>
+      ${petBar()}<button class="btn gold" id="shop">🛒 Dükkân</button></div></div>
+    <button class="arena" id="arena"><span class="big">⚔️</span><span><b>Arena</b><span>Açık adaların konularından karışık. Kaç canavar yenebilirsin? Rekor: ${store.arenaBest}</span></span></button>
+    <div class="sea">
     ${THEMES.map((th, i) => {
       const is = ISLANDS[th.id], boss = monster('boss-' + th.id, th.id, true), bs = store.bosses[th.id] || 0;
       const allDone = th.topics.every(t => tstat(t.id).best > 0) && bs > 0;
-      return `<section class="island" style="background:${is.bg}">
+      const open = unlocked(i), hideOpen = sailFrom >= 0 && i === sailFrom + 1;
+      const route = i < THEMES.length - 1 ? `<div class="route" data-r="${i}">
+          <svg viewBox="0 0 300 96" preserveAspectRatio="none"><path d="${routeD(i)}" fill="none" stroke="${unlocked(i + 1) ? '#fff' : 'rgba(255,255,255,.45)'}" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+          <span class="wave" style="left:${i % 2 ? 12 : 78}%;top:30%">🌊</span><span class="wave" style="left:${i % 2 ? 70 : 18}%;top:62%;animation-delay:-1.4s">〰️</span>
+          ${sailFrom < 0 && i === front && !unlocked(i + 1) ? `<div class="dock" style="${i % 2 ? 'right:6%' : 'left:6%'};top:0">${shipSVG()}</div>` : ''}</div>` : '';
+      return `<section class="island ${i % 2 ? 'r' : ''} ${open && !hideOpen ? '' : 'locked'}" data-i="${i}" style="background:${is.bg}">
         <span class="deco">${is.deco}</span>${allDone ? '<span class="done">✔ Ada kurtarıldı</span>' : ''}
         <h2>${i + 1}. Ada · ${is.name}<small>${th.name}</small></h2>
         <div class="path">
           ${th.topics.map(t => { const s = tstat(t.id).best; return `<button class="node ${s ? 'won' : ''}" data-id="${t.id}"><span class="dot">${t.ic}</span><span class="lbl">${t.name}</span><span class="st">${starRow(s)}</span></button>`; }).join('')}
           <button class="node boss ${bs ? 'won' : ''}" data-boss="${th.id}"><span class="dot">${boss.svg}</span><span class="lbl">👑 ${boss.name}</span><span class="st">${starRow(bs)}</span></button>
-        </div></section>`;
-    }).join('')}`;
+        </div>
+        ${open && !hideOpen ? '' : `<div class="lock"><span>🔒 ${i}. Ada'nın boss'unu yen,<br>gemiyle buraya gel!</span></div>`}
+      </section>${route}`;
+    }).join('')}
+    </div>`;
   wireTop(map);
   $('#shop').onclick = () => { sndTap(); shop('hat'); };
   $('#arena').onclick = () => { sndTap(); startBattle({ mode: 'arena' }); };
-  app.querySelectorAll('.node[data-id]').forEach(b => b.onclick = () => { sndTap(); startBattle({ mode: 'level', topic: b.dataset.id }); });
-  app.querySelectorAll('.node[data-boss]').forEach(b => b.onclick = () => { sndTap(); startBattle({ mode: 'boss', island: b.dataset.boss }); });
+  app.querySelectorAll('.island').forEach(sec => {
+    const i = +sec.dataset.i;
+    sec.querySelectorAll('.node').forEach(b => b.onclick = () => {
+      if (!unlocked(i) || sec.classList.contains('locked')) { sndBad(); ask(`Bu ada henüz kapalı. Önce ${i}. Ada'nın boss'unu yen, sonra gemiyle buraya gel! ⛵`); return; }
+      sndTap();
+      if (b.dataset.id) startBattle({ mode: 'level', topic: b.dataset.id }); else startBattle({ mode: 'boss', island: b.dataset.boss });
+    });
+  });
+  if (sailFrom >= 0) return sailAnim(sailFrom);
   const y = sessionStorage.getItem('mapY'); window.scrollTo(0, y ? +y : 0);
 }
-window.addEventListener('scroll', () => { if ($('.island')) try { sessionStorage.setItem('mapY', window.scrollY); } catch (e) { } });
+window.addEventListener('scroll', () => { if ($('.island') && !$('.ship')) try { sessionStorage.setItem('mapY', window.scrollY); } catch (e) { } });
+
+// Boss yenilince: Atlas gemiye biner, kesikli rota boyunca yeni adaya gider
+async function sailAnim(i) {
+  const route = app.querySelector(`.route[data-r="${i}"]`), dest = app.querySelector(`.island[data-i="${i + 1}"]`);
+  if (!route || !dest) return;
+  const from = app.querySelector(`.island[data-i="${i}"]`);
+  from.scrollIntoView({ block: 'center' });
+  await wait(500);
+  route.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const path = route.querySelector('path'), L = path.getTotalLength();
+  const ship = document.createElement('div'); ship.className = 'ship' + (i % 2 ? ' flip' : ''); ship.innerHTML = shipSVG();
+  route.appendChild(ship);
+  sndWhoosh();
+  const t0 = performance.now(), dur = 3400;
+  await new Promise(res => {
+    const step = now => {
+      if (!ship.isConnected) return res();
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const pt = path.getPointAtLength(e * L), w = route.clientWidth, h = route.clientHeight;
+      const startY = -40, endY = h + 40, y = startY + (pt.y / 96) * (endY - startY);
+      ship.style.left = (pt.x / 300 * w) + 'px'; ship.style.top = y + 'px';
+      if (k < 1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+  if (!dest.isConnected) return;
+  dest.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  await wait(400); if (!dest.isConnected) return;
+  dest.classList.remove('locked'); dest.classList.add('unlock');
+  const lk = dest.querySelector('.lock'); if (lk) lk.remove();
+  sndWin(); confetti();
+  ship.remove();
+  ask(`⛵ Atlas ${islandDat(ISLANDS[THEMES[i + 1].id].name)} ulaştı! Yeni canavarlar seni bekliyor.`);
+}
 
 /* ---------- Savaş ---------- */
+const LEVEL_PLAN = [1, 1, 1, 1, 2, 2, 2, 3, 3, 3];
+const fmt = x => Number.isInteger(x) ? String(x) : (Math.floor(x) || '') + '½';
 function startBattle(opt) {
-  const b = { mode: opt.mode, hearts: 3, combo: 0, coins: 0, asked: 0, firstRight: 0, kills: 0, seen: new Set() };
+  const b = { mode: opt.mode, hearts: 3, combo: 0, coins: 0, asked: 0, firstRight: 0, kills: 0, dmg: 0, used: new Set(), tq: [] };
   if (opt.mode === 'level') {
     const t = TOPICS[opt.topic];
-    Object.assign(b, { topics: [t.id], island: t.theme.id, title: t.name, maxHp: 8, seed: 'lvl-' + t.id, topic: t.id });
+    Object.assign(b, { topics: [t.id], island: t.theme.id, title: t.name, maxHp: 10, need: 6, plan: LEVEL_PLAN.slice(), seed: 'lvl-' + t.id, topic: t.id });
   } else if (opt.mode === 'boss') {
     const th = THEMES.find(x => x.id === opt.island);
-    Object.assign(b, { topics: th.topics.map(t => t.id), island: th.id, title: ISLANDS[th.id].name + ' · Boss', maxHp: 12, seed: 'boss-' + th.id, boss: true });
+    Object.assign(b, { topics: th.topics.map(t => t.id), island: th.id, title: ISLANDS[th.id].name + ' · Boss', maxHp: 12, need: 8, plan: Array(12).fill(3), seed: 'boss-' + th.id, boss: true });
   } else {
-    Object.assign(b, { topics: Object.keys(TOPICS), island: pick(Object.keys(ISLANDS)), title: 'Arena', maxHp: 3, seed: 'arena-' + Math.random() });
+    const open = THEMES.filter((_, i) => unlocked(i));
+    Object.assign(b, { topics: open.flatMap(th => th.topics.map(t => t.id)), island: pick(open).id, title: 'Arena', maxHp: 3, seed: 'arena-' + Math.random() });
   }
   b.hp = b.maxHp;
   b.mon = monster(b.seed, b.island, !!b.boss);
@@ -1144,15 +1565,18 @@ function startBattle(opt) {
 
 function renderBattle(enter) {
   const is = ISLANDS[B.island];
+  const sub = B.mode === 'arena' ? 'Yenilen canavar: <b id="kills">' + B.kills + '</b> · Rekor: ' + store.arenaBest
+    : (B.mode === 'boss' ? 'Zor sorular' : is.name) + ' · Soru <b id="qn"></b>';
   app.innerHTML = `
     <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button>
-      <div class="grow"><h1>${B.title}<small>${B.mode === 'arena' ? 'Yenilen canavar: <b id="kills">' + B.kills + '</b> · Rekor: ' + store.arenaBest : B.mode === 'boss' ? 'Adanın tüm konuları' : ISLANDS[B.island].name}</small></h1></div>
+      <div class="grow"><h1>${B.title}<small>${sub}</small></h1></div>
       <div class="pill coin" id="coins">🪙 ${store.coins}</div></div>
     <div class="scene" style="background:${is.sky}">
       <div class="ground" style="background:${is.ground}"></div>
       <div class="lives" id="lives"></div>
-      <div class="hp"><div class="nm" id="mname">${B.mon.name}</div><div class="tr"><div class="fl" id="hpbar"></div></div></div>
-      <div class="hero idle" id="hero">${heroSVG()}</div>
+      <div class="hp"><div class="nm" id="mname">${B.mon.name}</div><div class="tr"><div class="fl" id="hpbar"></div>${B.plan ? `<div class="mk" style="left:${(B.maxHp - B.need) / B.maxHp * 100}%"></div>` : ''}</div>
+        ${B.plan ? `<div class="goal" id="goal"></div>` : ''}</div>
+      ${stage(104, 128, { id: 'stage', heroId: 'hero', idle: true })}
       <div class="mon ${B.mon.boss ? 'boss' : ''} ${enter ? 'enter' : ''}" id="mon"><div class="idle">${B.mon.svg}</div></div>
       <div class="combo" id="combo"></div>
     </div>
@@ -1167,6 +1591,8 @@ function updateHud() {
   $('#hpbar').style.width = Math.max(0, B.hp / B.maxHp * 100) + '%';
   $('#coins').textContent = '🪙 ' + store.coins;
   if ($('#kills')) $('#kills').textContent = B.kills;
+  if ($('#qn')) $('#qn').textContent = `${Math.max(1, B.asked)}/${B.plan.length}`;
+  if ($('#goal')) $('#goal').textContent = `🎯 ${fmt(B.dmg)} / ${B.need}${B.dmg >= B.need ? ' ✔' : ''}`;
 }
 function addCoins(n) { store.coins += n; B.coins += n; save(); updateHud(); }
 function floatText(txt, cls = '') {
@@ -1174,14 +1600,30 @@ function floatText(txt, cls = '') {
   const d = document.createElement('div'); d.className = 'dmg ' + cls; d.textContent = txt;
   $('.scene').appendChild(d); setTimeout(() => d.remove(), 950);
 }
-function comboText(txt) { const c = $('#combo'); c.textContent = txt; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
+function comboText(txt) { const c = $('#combo'); if (!c) return; c.textContent = txt; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
 
+// Havuzdan, daha önce görülmemiş bir soru çek
+function drawQ(id, d) {
+  const P = getPool(id)[d], s = (store.seen[id] = store.seen[id] || {});
+  let seen = s[d] || [];
+  const all = P.map((_, i) => i);
+  let free = all.filter(i => !seen.includes(i) && !B.used.has(id + d + ':' + i));
+  if (!free.length) { seen = []; free = all.filter(i => !B.used.has(id + d + ':' + i)); }
+  if (!free.length) free = all;
+  const i = pick(free);
+  seen.push(i); s[d] = seen; B.used.add(id + d + ':' + i); save();
+  const q = Object.assign({}, P[i]);
+  if (q.choices) q.choices = shuffle(q.choices.slice());
+  if (q.items) q.items = shuffle(q.items.slice());
+  return q;
+}
 function nextQ() {
-  let q, guard = 0;
-  do { const id = pick(B.topics); q = TOPICS[id].gen(); q.topic = id; } while (B.seen.has(q.q + (q.vis || '') + q.answer) && guard++ < 30);
-  B.seen.add(q.q + (q.vis || '') + q.answer);
+  const d = B.plan ? B.plan[B.asked] : B.kills < 2 ? 1 : B.kills < 5 ? 2 : 3;
+  if (!B.tq.length) B.tq = shuffle(B.topics.slice());
+  const q = drawQ(B.tq.pop(), d);
   B.asked++;
   B.q = q;
+  updateHud();
   showQ(q);
 }
 
@@ -1192,7 +1634,7 @@ function showQ(q) {
   $('#qarea').innerHTML = `
     <div class="qcard" id="card">
       ${canSpeak ? '<button class="iconbtn speak" id="say" aria-label="Sesli oku">🗣️</button>' : ''}
-      <div class="qtitle">${TOPICS[q.topic].ic} ${TOPICS[q.topic].name}</div>
+      <div class="qtitle">${TOPICS[q.topic].ic} ${TOPICS[q.topic].name}<span class="dchip" style="background:${DIFF[q.d].c}">${DIFF[q.d].name}</span></div>
       <div class="qtext">${q.q}</div>
       ${q.vis ? `<div class="vis">${q.vis}</div>` : ''}
       ${q.kind === 'choice' ? `<div class="choices ${layout}">${q.choices.map((c, i) => `<button class="ch ${chCls}" data-i="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
@@ -1255,7 +1697,7 @@ function wireOrder(q) {
   render();
 }
 
-// Doğru: canavara vuruş. İlk yanlış: canavar güler, bir hak daha. İkinci yanlış: canavar vurur, kalp gider.
+// İlk denemede doğru: tam vuruş. İkinci denemede doğru: yarım vuruş. İki yanlış: canavar vurur, kalp gider.
 async function judge(q, ok, reveal, retry) {
   const fb = $('#fb'), hero = $('#hero'), mon = $('#mon'), tok = B;
   const gone = () => B !== tok || !$('.scene');
@@ -1266,23 +1708,20 @@ async function judge(q, ok, reveal, retry) {
     const first = q.tries === 1;
     const st = tstat(q.topic); st.total++; if (first) st.right++; save();
     sndOk();
+    petAct($('#stage .pet'), 'cheer');
     if (first) {
-      B.firstRight++; B.combo++;
+      B.firstRight++; B.combo++; B.dmg += 1;
       fb.innerHTML = `<div class="feedback ok">${pick(['Harika! 💥', 'Süper vuruş! ⭐', 'Aferin Atlas! 👏', 'Bravo! 🌟', 'Doğru! 💪'])}</div>`;
-      await attack(); if (gone()) return;
-      const bonus = B.combo >= 3 ? 1 : 0;
-      addCoins(3 + bonus); sndCoin();
-      if (B.combo >= 3) comboText(`KOMBO x${B.combo}!`);
+      await attack(1); if (gone()) return;
+      const bonus = B.combo % 3 === 0 ? 1 : 0;
+      addCoins(1 + bonus); sndCoin();
+      if (bonus) { comboText(`KOMBO x${B.combo}!`); floatText('+2 🪙', 'heal'); }
     } else {
-      B.combo = 0;
-      fb.innerHTML = `<div class="feedback ok">Buldun! 👍 Canavar kalkanıyla korundu 🛡️</div>`;
-      addCoins(1);
-      mon.classList.add('laugh'); await wait(700); if (gone()) return; mon.classList.remove('laugh');
+      B.combo = 0; B.dmg += .5;
+      fb.innerHTML = `<div class="feedback ok">Buldun! 👍 Yarım vuruş oldu.</div>`;
+      await attack(.5); if (gone()) return;
     }
-    if (B.hp <= 0) return monsterDown();
-    await wait(first ? 650 : 500); if (gone()) return;
-    nextQ();
-    return;
+    return afterAnswer(first ? 650 : 500);
   }
   B.combo = 0;
   if (q.tries === 1) {
@@ -1300,10 +1739,39 @@ async function judge(q, ok, reveal, retry) {
   mon.classList.add('attack'); await wait(220); if (gone()) return; sndBad(); hero.classList.add('hurt'); mon.classList.remove('attack');
   B.hearts--; updateHud();
   await wait(450); if (gone()) return; hero.classList.remove('hurt');
+  const last = B.hearts <= 0 || (B.plan && B.asked >= B.plan.length);
   fb.innerHTML = `<div class="feedback bad"><b>Doğru cevap:</b> ${Array.isArray(q.answer) ? q.answer.join(', ') : /<svg/.test(q.answer) ? 'yeşil olan' : esc(q.answer)}<br>💡 ${q.ex}</div>
-    <button class="next" id="next">${B.hearts > 0 ? 'Devam ➜' : 'Sonucu gör'}</button>`;
-  $('#next').onclick = () => B.hearts > 0 ? nextQ() : finish(false);
+    <button class="next" id="next">${last ? 'Sonucu gör' : 'Devam ➜'}</button>`;
+  $('#next').onclick = () => { if (q.moved) return; q.moved = true; B.hearts > 0 ? afterAnswer(0) : finish(false); };
   $('#next').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Soru bitince: sıradaki soru ya da bölüm sonu (son vuruş veya canavarın kaçışı)
+async function afterAnswer(delay) {
+  const tok = B, gone = () => B !== tok || !$('.scene');
+  if (!B.plan) {
+    if (B.hp <= 0) return monsterDown();
+    await wait(delay); if (gone()) return;
+    return nextQ();
+  }
+  if (B.asked < B.plan.length) { await wait(delay); if (gone()) return; return nextQ(); }
+  await wait(450); if (gone()) return;
+  if (B.dmg >= B.need) {
+    if (B.hp > 0) { comboText('SON VURUŞ!'); await attack(B.hp, true); if (gone()) return; }
+    return monsterDown();
+  }
+  return monsterFlee();
+}
+async function monsterFlee() {
+  const mon = $('#mon'), tok = B, gone = () => B !== tok || !$('.scene');
+  mon.classList.remove('enter', 'hit', 'laugh'); void mon.offsetWidth;
+  mon.classList.add('laugh'); sndBad();
+  await wait(700); if (gone()) return;
+  mon.classList.remove('laugh'); mon.classList.add('flee'); sndWhoosh();
+  const sr = $('.scene').getBoundingClientRect(), mr = mon.getBoundingClientRect();
+  dust(mr.left - sr.left + mr.width * .4, sr.height - 18, 6, 20, 40, 10, 600);
+  await wait(1100); if (gone()) return;
+  finish(false, true);
 }
 
 // Sihre göre efekt renkleri
@@ -1365,13 +1833,13 @@ function impact(x, y, big) {
   setTimeout(() => scene.classList.remove('quake', 'big'), 450);
 }
 
-async function attack() {
+async function attack(dmg = 1, final = false) {
   const hero = $('#hero'), mon = $('#mon'), scene = $('.scene'), tok = B;
   const gone = () => B !== tok || !$('.scene');
   const sr = scene.getBoundingClientRect(), hr = hero.getBoundingClientRect(), mr = mon.getBoundingClientRect();
   const sx = hr.left - sr.left + hr.width * .88, sy = hr.top - sr.top + hr.height * .3;
   const tx = mr.left - sr.left + mr.width * .5, ty = mr.top - sr.top + mr.height * .48;
-  const big = B.combo >= 3, shots = big ? 3 : 1;
+  const big = final || (dmg >= 1 && B.combo >= 3), shots = big ? 3 : 1;
   // 1) Güç toplama: asa parlar, Atlas geri çekilir
   hero.classList.add('charge'); sndCharge();
   const glow = fx('glow', sx, sy, `background:radial-gradient(circle,${fxColors()[1]} 0%,${fxColors()[0]}88 45%,transparent 70%)`);
@@ -1379,7 +1847,7 @@ async function attack() {
   await wait(300); if (gone()) return;
   // 2) Fırlatma
   hero.classList.remove('charge'); hero.classList.add('attack'); sndWhoosh();
-  if (big) comboText('SÜPER SALDIRI!');
+  if (big && !final) comboText('SÜPER SALDIRI!');
   const flights = Array.from({ length: shots }, (_, i) => fly(sx, sy + (i - 1) * (big ? 10 : 0), tx, ty, big, i * 120));
   await flights[0]; if (gone()) return;
   hero.classList.remove('attack');
@@ -1390,7 +1858,7 @@ async function attack() {
     sndHit();
     mon.classList.remove('hit'); void mon.offsetWidth; mon.classList.add('hit');
   }
-  B.hp--; updateHud(); floatText(big ? '-1 💥' : '-1');
+  B.hp = Math.max(0, B.hp - dmg); updateHud(); floatText(final ? '💥' : dmg < 1 ? '-½' : big ? '-1 💥' : '-1');
   hero.classList.add('hop');
   await wait(560); if (gone()) return;
   mon.classList.remove('hit'); hero.classList.remove('hop');
@@ -1439,11 +1907,11 @@ async function monsterDown() {
   await wait(450); if (gone()) return;
   sndWin();
   if (B.mode === 'arena') {
-    B.kills++; addCoins(5); floatText('+5 🪙', 'heal');
+    B.kills++; addCoins(2); floatText('+2 🪙', 'heal');
     await wait(900); if (gone()) return;
-    B.island = pick(Object.keys(ISLANDS));
+    B.island = pick(THEMES.filter((_, i) => unlocked(i))).id;
     B.mon = monster('arena-' + Math.random(), B.island, B.kills % 5 === 4);
-    B.maxHp = B.hp = 3 + Math.floor(B.kills / 4);
+    B.maxHp = B.hp = 3 + Math.floor(B.kills / 4); B.tq = [];
     renderBattle(true);
     nextQ();
     return;
@@ -1452,19 +1920,27 @@ async function monsterDown() {
   finish(true);
 }
 
-function finish(win) {
-  const stars = win ? B.hearts : 0;
-  let record = false, extra = 0;
+function finish(win, fled) {
+  const arena = B.mode === 'arena';
+  const stars = !win || arena ? 0 : B.boss ? (B.dmg >= 11 ? 3 : B.dmg >= 9.5 ? 2 : 1) : (B.dmg >= 9 ? 3 : B.dmg >= 7.5 ? 2 : 1);
+  let record = false, extra = 0, petBonus = 0, firstBoss = false;
   if (B.mode === 'level') {
     const t = tstat(B.topic); t.rounds++;
     if (stars > t.best) { t.best = stars; record = true; }
   } else if (B.mode === 'boss') {
+    firstBoss = win && !store.bosses[B.island];
     if (stars > (store.bosses[B.island] || 0)) { store.bosses[B.island] = stars; record = true; }
   } else {
     store.arenaRounds = (store.arenaRounds || 0) + 1;
     if (B.kills > store.arenaBest) { store.arenaBest = B.kills; record = true; }
   }
-  if (win) { extra = (B.boss ? 30 : 10) + stars * 5; store.coins += extra; B.coins += extra; }
+  const pid = PETS[store.eq.pet] ? store.eq.pet : '';
+  if (win) {
+    extra = B.boss ? 8 + 2 * stars : 3 + stars;
+    if (pid && petState(pid).mood === 'happy') petBonus = 1;
+    store.coins += extra + petBonus; B.coins += extra + petBonus;
+  }
+  if (pid) { petState(pid); store.pets[pid].full = Math.max(0, store.pets[pid].full - 10); }
   store.lastPlayed = new Date().toISOString();
   save();
   let next = null;
@@ -1472,65 +1948,102 @@ function finish(win) {
     const th = TOPICS[B.topic].theme, i = th.topics.findIndex(t => t.id === B.topic);
     next = i + 1 < th.topics.length ? { mode: 'level', topic: th.topics[i + 1].id } : { mode: 'boss', island: th.id };
   }
-  const arena = B.mode === 'arena';
+  const thIdx = THEMES.findIndex(t => t.id === B.island);
+  const sail = B.mode === 'boss' && win && thIdx < THEMES.length - 1;
+  const msg = arena ? `Rekorun: ${store.arenaBest}`
+    : win ? `${fmt(B.dmg)} vuruş yaptın (en az ${B.need} lazımdı).`
+    : fled ? `${fmt(B.dmg)} vuruş yaptın ama yenmek için en az ${B.need} vuruş lazım. Bir daha dene, bu sefer yakalarsın! 💪`
+    : `Üzülme! Her deneme seni güçlendirir. Bir daha dene! 💪`;
   app.innerHTML = `
     <div class="result">
-      <div class="art">${win ? heroSVG(store.eq, 150, 170) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}</div>
-      <h2>${arena ? `${B.kills} canavar yendin! ⚔️` : win ? (B.boss ? 'Boss yenildi! 🏆' : 'Canavar yenildi! 🎉') : 'Bu sefer canavar kazandı'}</h2>
+      <div class="art">${win ? stage(130, 150) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}</div>
+      <h2>${arena ? `${B.kills} canavar yendin! ⚔️` : win ? (B.boss ? 'Boss yenildi! 🏆' : 'Canavar yenildi! 🎉') : fled ? 'Canavar kaçtı! 💨' : 'Bu sefer canavar kazandı'}</h2>
       ${arena ? '' : `<div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < stars ? '' : 'off'}">⭐</span>`).join('')}</div>`}
-      <p>${arena ? `Rekorun: ${store.arenaBest}` : win ? `Kalan kalp sayısı kadar yıldız kazandın.` : `Üzülme! Her deneme seni güçlendirir. Bir daha dene! 💪`}${record ? '<br><b>Yeni rekor!</b>' : ''}</p>
-      <div class="loot">🪙 +${B.coins} altın</div>
+      <p>${msg}${record ? '<br><b>Yeni rekor!</b>' : ''}</p>
+      <div class="loot">🪙 +${B.coins} altın${petBonus ? ' (dostun mutlu: +1)' : ''}</div>
       <div class="row">
+        ${sail ? `<button class="next" id="sail">⛵ Gemiye bin, ${islandDat(ISLANDS[THEMES[thIdx + 1].id].name)} yelken aç!</button>` : ''}
         ${win && next ? `<button class="next" id="nx">${next.mode === 'boss' ? 'Boss savaşına git 👑' : 'Sonraki bölüm ➜'}</button>` : ''}
-        <button class="${win && next ? 'btn wide' : 'next'}" id="again">Tekrar oyna 🔁</button>
+        <button class="${(win && next) || sail ? 'btn wide' : 'next'}" id="again">Tekrar oyna 🔁</button>
         <button class="btn wide" id="home">Haritaya dön 🗺️</button>
       </div>
     </div>`;
   const opt = B.mode === 'level' ? { mode: 'level', topic: B.topic } : B.mode === 'boss' ? { mode: 'boss', island: B.island } : { mode: 'arena' };
   if ($('#nx')) $('#nx').onclick = () => startBattle(next);
+  if ($('#sail')) $('#sail').onclick = () => map({ sail: thIdx });
   $('#again').onclick = () => startBattle(opt);
-  $('#home').onclick = map;
+  $('#home').onclick = () => map(firstBoss && sail ? { sail: thIdx } : undefined);
   window.scrollTo(0, 0);
   if (win || (arena && B.kills >= 3)) confetti(); else sndLose();
 }
 
 /* ---------- Dükkân ---------- */
 function shop(tab) {
-  const slot = SHOP[tab];
+  const food = tab === 'food', slot = SHOP[tab], pid = PETS[store.eq.pet] ? store.eq.pet : '';
   app.innerHTML = `
-    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle</small></h1></div><div class="pill coin">🪙 ${store.coins}</div></div>
-    <div class="shophero">${heroSVG(store.eq, 150, 180)}</div>
-    <div class="tabs">${Object.entries(SHOP).map(([k, s]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${s.label}</button>`).join('')}</div>
-    <div class="items">${slot.items.map(it => {
+    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle, dostunu besle</small></h1></div><div class="pill coin">🪙 ${store.coins}</div></div>
+    <div class="shophero" id="sh">${stage(124, 150, { idle: true })}</div>
+    ${food && pid ? petBar() : ''}
+    <div class="tabs">${Object.entries(SHOP).map(([k, s]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${s.label}</button>`).join('')}<button data-t="food" class="${food ? 'on' : ''}">Mama</button></div>
+    <div class="items">${food ? FOODS.map(f => {
+      const fav = pid && (f.all || PETS[pid].fav.includes(f.id));
+      return `<button class="item ${store.coins < f.price ? 'no' : ''}" data-id="${f.id}"><span class="pv">${f.e}</span><b>${f.name}</b>
+        <span class="fav">${!pid ? '' : fav ? '❤️ En sevdiği' : 'Yarım doyurur'}</span><span class="pr">🪙 ${f.price}</span></button>`;
+    }).join('') : slot.items.map(it => {
       const own = owns(tab, it.id), eq = store.eq[tab] === it.id;
       const pv = tab === 'hat' ? `<svg viewBox="26 -10 68 50">${hatSVG(it.id) || '<text x="60" y="28" text-anchor="middle" font-size="22">🚫</text>'}</svg>`
         : tab === 'cape' ? `<svg viewBox="0 0 60 60"><defs><linearGradient id="rb2" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".5" stop-color="#8ac926"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs><path d="M20 6 L6 54 Q30 60 54 54 L40 6 Z" fill="${it.c === 'url(#rb)' ? 'url(#rb2)' : it.c}" stroke="#23304a" stroke-width="2.5"/></svg>`
+        : tab === 'pet' && PETS[it.id] ? PETS[it.id].svg
         : (it.e || '🚫');
       return `<button class="item ${eq ? 'eq' : ''} ${!own && store.coins < it.price ? 'no' : ''}" data-id="${it.id}"><span class="pv">${pv}</span><b>${it.name}</b><span class="pr">${eq ? '✔ Takılı' : own ? 'Tak' : '🪙 ' + it.price}</span></button>`;
     }).join('')}</div>`;
   $('#back').onclick = map;
   app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { sndTap(); shop(b.dataset.t); });
   app.querySelectorAll('.item').forEach(b => b.onclick = () => {
+    if (food) return feed(FOODS.find(f => f.id === b.dataset.id));
     const it = shopItem(tab, b.dataset.id);
     if (owns(tab, it.id)) { store.eq[tab] = it.id; save(); sndTap(); shop(tab); return; }
     if (store.coins < it.price) { sndBad(); ask(`${it.name} için ${it.price - store.coins} altın daha lazım. Canavarları yenerek altın topla!`); return; }
     ask(`${it.name} ${it.price} altın. Alalım mı?`, () => { store.coins -= it.price; store.owned[tab + ':' + it.id] = true; store.eq[tab] = it.id; save(); sndCoin(); shop(tab); });
   });
 }
+function feed(f) {
+  const pid = PETS[store.eq.pet] ? store.eq.pet : '';
+  if (!pid) { sndBad(); ask('Önce bir dost edin! Dükkânın “Dost” bölümünden bir dost alabilirsin. 🐶'); return; }
+  const st = petState(pid);
+  if (st.full >= 100) { ask(`${PETS[pid].name} çok tok! Biraz oynayınca yine acıkır. 😊`); return; }
+  if (store.coins < f.price) { sndBad(); ask(`${f.name} için ${f.price - store.coins} altın daha lazım.`); return; }
+  const fav = f.all || PETS[pid].fav.includes(f.id), gain = fav ? f.fill : Math.round(f.fill / 2);
+  store.coins -= f.price; store.pets[pid].full = Math.min(100, st.full + gain); save(); sndCoin();
+  const pet = $('#sh .pet');
+  if (pet) {
+    const r = pet.getBoundingClientRect(), d = document.createElement('div');
+    d.className = 'food-drop'; d.textContent = f.e; d.style.left = (r.left + r.width / 2 - 18) + 'px'; d.style.top = (r.top + r.height * .3) + 'px';
+    document.body.appendChild(d);
+    anim(d, [{ transform: 'translateY(-110px) rotate(-30deg)', opacity: 0 }, { transform: 'translateY(-20px) rotate(10deg)', opacity: 1, offset: .6 }, { transform: 'translateY(0) scale(.2)', opacity: 0 }], 800, 'ease-in');
+    setTimeout(() => { d.remove(); petAct($('#sh .pet'), 'cheer'); sndOk();
+      for (let k = 0; k < (fav ? 6 : 3); k++) { const h = document.createElement('div'); h.className = 'heart-up'; h.textContent = fav ? '❤️' : '💛';
+        h.style.left = (r.left + r.width / 2 + rnd(-30, 20)) + 'px'; h.style.top = (r.top + r.height * .3) + 'px'; document.body.appendChild(h);
+        anim(h, [{ transform: 'translateY(0) scale(.4)', opacity: 1 }, { transform: `translateY(-${rnd(50, 90)}px) scale(1.1)`, opacity: 0 }], 900 + k * 120); setTimeout(() => h.remove(), 1200 + k * 120); }
+    }, 780);
+  }
+  setTimeout(() => { if ($('#sh')) shop('food'); }, 1900);
+}
 
 /* ---------- Veli bölümü ---------- */
 function parent() {
   const rows = THEMES.map(th => th.topics.map(t => {
     const s = tstat(t.id), pct = s.total ? Math.round(s.right / s.total * 100) : null;
-    return `<tr><td>${t.ic} ${t.name}</td><td class="r">${s.total}</td><td class="r" style="color:${pct === null ? '#999' : pct >= 80 ? 'var(--ok)' : pct >= 60 ? '#b07d00' : 'var(--bad)'}">${pct === null ? '–' : pct + '%'}</td><td class="r">${'★'.repeat(s.best) || '–'}</td></tr>`;
+    return `<tr><td>${t.ic} ${t.name}</td><td class="r">${s.total}</td><td class="r" style="color:${pct === null ? '#999' : pct >= 80 ? 'var(--ok)' : pct >= 60 ? '#b07d00' : 'var(--bad)'}">${pct === null ? '–' : pct + '%'}</td><td class="r">${[1, 2, 3].reduce((a, d) => a + ((store.seen[t.id] || {})[d] || []).length, 0)}/${[1, 2, 3].reduce((a, d) => a + getPool(t.id)[d].length, 0)}</td><td class="r">${'★'.repeat(s.best) || '–'}</td></tr>`;
   }).join('')).join('');
   const weak = Object.entries(store.topics).filter(([, s]) => s.total >= 5 && s.right / s.total < .7).map(([id]) => TOPICS[id] && TOPICS[id].name).filter(Boolean);
   app.innerHTML = `
     <div class="parent">
       <div class="bar"><button class="iconbtn" id="back">🗺️</button><div class="grow"><h1>Veli Bölümü<small>Atlas'ın ilerlemesi</small></h1></div></div>
-      <p>Her bölümde bir canavar var. İlk denemedeki doğru cevap canavara vurur (8 vuruşta yenilir; boss 12). Yanlışta bir hak daha verilir; ikinci yanlışta doğru cevap ve kısa açıklama gösterilir, Atlas bir kalp kaybeder. Canavar yenildiğinde kalan kalp sayısı kadar yıldız kazanılır. Altınlar yalnızca oyun içi süs eşyaları içindir.</p>
+      <p>Her bölümde 10 soru gelir: ilk 4 kolay, sonraki 3 orta, son 3 zor. Her konunun 200 soruluk sabit havuzu vardır (70 kolay, 70 orta, 60 zor); görülen sorular hatırlanır, havuz bitmeden aynı soru gelmez. İlk denemedeki doğru tam vuruş, ikinci denemedeki doğru yarım vuruştur. 10 sorunun sonunda en az 6 vuruş varsa canavar yenilir, yoksa kaçar. Boss savaşı adanın konularından 12 zor sorudur, en az 8 vuruş gerekir. Bir ada, önceki adanın boss'u yenilmeden açılmaz. İki kez yanlışta doğru cevap ve açıklama gösterilir, bir kalp gider; 3 kalp biterse bölüm kaybedilir.</p>
+      <p>Altın: ilk denemede doğru +1, art arda her 3 doğruda +1 bonus, bölüm kazanınca +3 ve yıldız sayısı kadar, boss'ta +8 ve yıldızın iki katı. Altınlar yalnızca oyun içi süs eşyaları ve dost maması içindir. Dostun tokluğu her savaşta ve her gün azalır; mutlu dost kazanılan bölümde +1 altın getirir.</p>
       ${weak.length ? `<p><b>Tekrar önerilen konular:</b> ${weak.join(', ')}</p>` : ''}
-      <table><tr><th>Konu</th><th class="r">Soru</th><th class="r">İlk denemede doğru</th><th class="r">En iyi</th></tr>${rows}</table>
+      <table><tr><th>Konu</th><th class="r">Soru</th><th class="r">İlk denemede doğru</th><th class="r">Görülen</th><th class="r">En iyi</th></tr>${rows}</table>
       <p>Boss yıldızları: ${THEMES.map(th => ISLANDS[th.id].name + ' ' + ('★'.repeat(store.bosses[th.id] || 0) || '–')).join(' · ')}<br>
       Arena rekoru: ${store.arenaBest} canavar · Toplam altın: ${store.coins}${store.lastPlayed ? '<br>Son çalışma: ' + new Date(store.lastPlayed).toLocaleString('tr-TR') : ''}</p>
       <h3>Müfredat</h3>
@@ -1538,7 +2051,7 @@ function parent() {
       <button class="btn wide" id="reset" style="margin-top:8px;color:var(--bad)">İlerlemeyi sıfırla</button>
     </div>`;
   $('#back').onclick = map;
-  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = { hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }; store.arenaBest = 0; save(); parent(); });
+  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = { hat: '', cape: 'kirmizi', pet: '', wand: 'yildiz' }; store.arenaBest = 0; store.seen = {}; store.pets = {}; save(); parent(); });
   window.scrollTo(0, 0);
 }
 

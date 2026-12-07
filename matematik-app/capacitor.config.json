@@ -1,6 +1,6 @@
 {
   "appId": "com.akbuluterhan.atlasmatematik",
-  "appName": "Atlas Matematik",
+  "appName": "Kim Korkar Matematikten",
   "webDir": "www",
   "android": { "backgroundColor": "#fff8e7" },
   "ios": { "backgroundColor": "#fff8e7", "contentInset": "never" }

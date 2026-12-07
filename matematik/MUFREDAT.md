@@ -35,12 +35,17 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 
 ## Oyun nasıl oynanır?
 
-- Her tema bir **ada**, her konu adada bir **bölüm**. Her bölümde bir canavar var; her adanın sonunda bir **boss** bekliyor (adanın tüm konularından karışık sorular).
-- İlk denemede doğru cevap Atlas'ın sihriyle canavara **vurur**. Normal canavar 8, boss 12 vuruşta yenilir. Sorular her seferinde yeniden üretilir.
-- Yanlışta canavar güler ve bir hak daha verilir. İkinci yanlışta canavar vurur, Atlas **bir kalp** kaybeder; doğru cevap ve kısa açıklama gösterilir. 3 kalp bitince bölüm kaybedilir.
-- Canavar yenilince kalan kalp sayısı kadar **yıldız** (1–3) kazanılır.
-- Doğru cevaplar **altın** kazandırır (üst üste 3 doğruda kombo bonusu). Altınlarla **dükkândan** Atlas'a şapka, pelerin, evcil dost ve sihir efekti alınır.
-- **Arena**: tüm konulardan karışık sorularla art arda canavarlar; amaç rekor kırmak.
-- **Veli bölümü** (👪): her konunun ilk denemede doğru yüzdesi, en iyi yıldızı ve tekrar önerilen konular.
+- Her tema bir **ada**, her konu adada bir **bölüm**. Adalar bir deniz haritasında, aralarında kesikli gemi rotası var. Bir ada, önceki adanın **boss**'u yenilmeden açılmaz; boss yenilince Atlas gemiye binip yeni adaya yelken açar.
+- Her konunun **200 soruluk** sabit havuzu var: 70 kolay, 70 orta, 60 zor. Görülen sorular hatırlanır, havuz bitmeden aynı soru tekrar gelmez.
+- Her bölüm **10 soru**: ilk 4 kolay, sonraki 3 orta, son 3 (8., 9., 10.) zor. Ekranda zorluk etiketi görünür.
+- İlk denemede doğru cevap canavara **tam vuruş**, ikinci denemede doğru cevap **yarım vuruş** yapar. 10 sorunun sonunda en az **6 vuruş** varsa Atlas son vuruşu yapar ve canavar yenilir; yoksa canavar **kaçar**.
+- **Boss** savaşı adanın konularından yalnızca **zor** 12 sorudur; en az 8 vuruş gerekir.
+- İki kez yanlışta canavar vurur, Atlas **bir kalp** kaybeder; doğru cevap ve kısa açıklama gösterilir. 3 kalp bitince bölüm kaybedilir.
+- **Yıldız**: bölümde 9+ vuruş 3 yıldız, 7½+ vuruş 2 yıldız, diğer kazanışlar 1 yıldız (boss: 11+ / 9½+).
+- **Altın** az az gelir: ilk denemede doğru +1, art arda her 3 doğruda +1 bonus, kazanılan bölüm +3 ve yıldız sayısı kadar, boss +8 ve yıldızın iki katı. Arenada her canavar +2.
+- **Dükkân**: şapka (60–300), pelerin (40–320), dost (100–400), sihir (90–250) ve **Mama**. Dostlar (köpek, kedi, dinozor, baykuş, ejderha) tam vücutla Atlas'ın yanında durur, hoplar, koşar; kuşlar ve ejderha başının yanında uçar, arada Atlas'ın etrafında döner.
+- **Dost besleme**: her dostun bir tokluk çubuğu var; her savaşta ve her gün azalır. En sevdiği yemek tam, diğerleri yarım doyurur, pastayı herkes sever. Mutlu dost daha çok zıplar ve kazanılan bölümde +1 altın getirir; aç dost oturur ve “Acıktım” der.
+- **Arena**: açık adaların konularından, canavar yendikçe zorlaşan sorularla art arda canavarlar; amaç rekor kırmak.
+- **Veli bölümü** (👪): her konunun ilk denemede doğru yüzdesi, havuzdan görülen soru sayısı, en iyi yıldızı ve tekrar önerilen konular.
 - 🗣️ düğmesi soruyu sesli okur (telefonun Türkçe sesi varsa).
 - İlerleme yalnızca cihazda saklanır; internet gerekmez, veri gönderilmez.
