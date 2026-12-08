@@ -9,6 +9,7 @@ rep("const KEY = 'atlasMatematik.v1';","const KEY = 'atlasMatematik.kontrol';")
 rep("if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });","")
 rep("const unlocked = i => i === 0 || (store.bosses[THEMES[i - 1].id] || 0) > 0;","const unlocked = i => true;")
 rep("const bossOpen = th => th.topics.every(t => tstat(t.id).best > 0);","const bossOpen = th => true;")
+rep("let LIMITS = true;","let LIMITS = false;")
 import re
 s=re.sub(r'<title>[^<]*</title>','<title>Kontrol</title>',s,count=1)
 panel = r'''
@@ -34,7 +35,8 @@ panel = r'''
   <div class="row"><button id="dBoss">👑 Bu adanın boss'una gir</button><button id="dWin">⚡ Savaşı hemen kazan</button></div>
   <div class="row"><button id="dPass">✅ Bu adanın bölümlerini geçmiş say</button><button id="dIsl">🏝️ Ada iç haritası</button></div>
   <div class="row"><button id="dAll">🔓 Tüm adaları aç</button><button id="dGold">🪙 +500 altın</button><button id="dReset">🗑️ Sıfırla</button></div>
-  <div class="row" style="opacity:.7">Bu sürümde tüm adalar ve boss'lar açık. Savaşta sağ alttaki ⚡ Kazan ile anında kazanırsın. Kayıt gerçek oyundan ayrıdır.</div>
+  <div class="row"><button id="dTime">⏱ Oyun süresini bitir (mola ekranı)</button><button id="dShopT">🛒 Dükkân süresini 10 sn'ye indir</button></div>
+  <div class="row" style="opacity:.7">Bu sürümde tüm adalar ve boss'lar açık; süre sınırları kapalı (⏱ düğmeleri sınırları açıp dener). Savaşta sağ alttaki ⚡ Kazan ile anında kazanırsın. Kayıt gerçek oyundan ayrıdır.</div>
 </div>
 <script>
 (() => {
@@ -54,6 +56,8 @@ panel = r'''
   $d('dPass').onclick = () => { close(); openUpTo(I()); passTopics(I()); save(); islandMap(I()); };
   $d('dIsl').onclick = () => { close(); openUpTo(I()); save(); islandMap(I()); };
   $d('dAll').onclick = () => { close(); openUpTo(THEMES.length); save(); map(); };
+  $d('dTime').onclick = () => { close(); LIMITS = true; const S = sess(); S.play = playLimit(); save(); map(); };
+  $d('dShopT').onclick = () => { close(); LIMITS = true; const S = sess(); S.wins = Math.max(S.wins, SHOP_WINS); S.shop = SHOP_MIN * 6e4 - 10e3; save(); shop('hat'); };
   $d('dGold').onclick = () => { store.coins += 500; save(); close(); map(); };
   $d('dReset').onclick = () => { if (confirm('Kontrol sürümünün kaydı silinsin mi?')) { localStorage.removeItem(KEY); location.reload(); } };
 })();

@@ -55,3 +55,18 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - "🎒 Sandık" düğmesi alınan bütün eşyaları ızgarada gösterir (Hepsi / Kıyafet / Aksesuar / Dost filtreleri).
 - Bir eşyaya dokununca Atlas hemen giyer; bir yuvaya dokununca sandık o yuvanın eşyalarına süzülür (✖ ile çıkarılabilir).
 - Nadirlik renkleri fiyata göre: Sıradan (<45), Büyülü (45+), Nadir (100+), Eşsiz (200+).
+
+## Süre kuralları
+- Bir oturumda oyun süresi **20 dakika**. Süre dolunca (o anki savaş bitince) "Mola zamanı" ekranı gelir ve **1 saat** mola başlar.
+- Ebeveyn onayıyla (yetişkinin çözeceği bir çarpma sorusu) oturum başına bir kez **+10 dakika** (toplam 30 dk) eklenebilir. Veli bölümü de aynı onayla açılır.
+- **Dükkân** her oturumda **2 canavar** yenildikten sonra açılır ve en fazla **3 dakika** kullanılabilir; dükkân (karakter ekranı dahil) süresi oyun süresine sayılmaz. Süre dolunca haritaya dönülür.
+- Uygulama kapalıyken ya da arka plandayken süre işlemez. Son etkinlikten 1 saat geçince yeni oturum başlar.
+- Kontrol sürümünde süre sınırları kapalıdır; panelden denenebilir.
+
+## Altın ekonomisi (güncel)
+- İlk denemede doğru +2, art arda her 3 doğruda +1 bonus; bölüm kazanınca +5 ve yıldızın iki katı; boss'ta +15 ve yıldızın beş katı; arenada her canavar +3.
+
+## Gizemli ödül ve rozetler
+- Boss yenilince sonuç ekranında yere parlayan bir **Gizemli Ödül** kutusu düşer; ona dokunmadan devam düğmeleri çıkmaz.
+- Kutuya dokununca o adaya özel **Başarı Rozeti** kazanılır ("Sayı Ormanı Fatihi" gibi); tekrar yenilince ×2, ×3 diye artar.
+- Rozetler dükkânda Atlas'a dokunup açılan karakter ekranındaki 🏅 düğmesinden görülür.

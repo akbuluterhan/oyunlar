@@ -378,6 +378,34 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .cell .e { position: absolute; top: 1px; right: 3px; font-size: .65rem; color: #ffd84a; font-family: inherit; }
 .cell.empty { opacity: .7; }
 .stash-hint { margin: 6px 2px 0; font-size: .75rem; color: #8a7b55; font-style: italic; }
+.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; background: #23304a; color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 92vw; text-align: center; transition: opacity .5s; }
+.toast.out { opacity: 0; }
+.lock { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 30%, #3b4a7a, #141a2e 70%); color: #fff; text-align: center; }
+.lock-in { max-width: 360px; }
+.lock .moon { font-size: 4.5rem; animation: pbob 3s ease-in-out infinite; }
+.lock h2 { font-size: 1.9rem; margin: 6px 0; }
+.lock p { font-weight: 700; opacity: .9; line-height: 1.45; }
+.lock-t { margin: 16px 0; font-weight: 700; opacity: .9; }
+.lock-t b { font-size: 2.4rem; letter-spacing: .05em; }
+.lock .btn { background: rgba(255,255,255,.14); color: #fff; border: 2px solid rgba(255,255,255,.35); }
+.btn.shut { filter: grayscale(.7); opacity: .8; }
+.stime.low, #stime.low { color: #e0503a; animation: pbob .6s ease-in-out infinite; }
+.result .art { position: relative; }
+.mystery { position: absolute; left: calc(50% + 74px); bottom: -6px; z-index: 3; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; cursor: pointer; animation: pbob 1.4s ease-in-out infinite; }
+.mystery .glow { position: absolute; top: 4px; left: 50%; width: 90px; height: 90px; margin-left: -45px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,102,.9), rgba(255,214,102,0) 70%); animation: glowP 1.2s ease-in-out infinite alternate; }
+.mystery .box { position: relative; }
+.mystery .lbl { position: relative; margin-top: 2px; background: #6a3df0; color: #fff; font-weight: 900; font-size: .8rem; padding: 3px 9px; border-radius: 99px; border: 2px solid #ffd166; white-space: nowrap; }
+@keyframes glowP { from { transform: scale(.8); opacity: .6; } to { transform: scale(1.15); opacity: 1; } }
+.mys-hint { color: #6a3df0 !important; font-weight: 900 !important; }
+.badge-pop { text-align: center; }
+.badge-pop svg { animation: badgeIn .7s cubic-bezier(.2,1.6,.4,1); }
+@keyframes badgeIn { from { transform: scale(.1) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+.bp-t { font-size: 1.3rem; font-weight: 900; color: #a67c00; margin: 4px 0; }
+.badges { text-align: center; }
+.bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.bcell { display: flex; flex-direction: column; align-items: center; }
+.bcell small { font-size: .7rem; font-weight: 800; line-height: 1.2; }
+.bdg-btn { padding: 12px 14px !important; }
 .shophero { position: relative; cursor: pointer; display: flex; justify-content: center; background: linear-gradient(#bde0fe, #e8f4ff); border-radius: 22px; padding: 8px; margin-bottom: 10px; }
 .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
 .tabs button { padding: 10px 2px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); font-weight: 900; font-size: .8rem; }
@@ -1735,7 +1763,7 @@ function topBar(title, sub) {
 }
 function wireTop(back) {
   $('#snd').onclick = () => { store.sound = !store.sound; save(); back(); };
-  $('#par').onclick = parent;
+  $('#par').onclick = () => gate(parent);
 }
 
 const islandDat = n => n + (/[aıou][^aeıioöuü]*$/.test(n) ? "'na" : "'ne");
@@ -2134,8 +2162,8 @@ function map(opt) {
       <button class="iconbtn" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
       <button class="iconbtn" id="par" aria-label="Veli">👪</button></div>
     <div class="mini"><div class="hs">${miniHero()}</div>
-      <div class="stats"><span>🪙 ${store.coins}</span><span>⭐ ${totalStars()}</span></div>
-      <button class="btn gold" id="shop">🛒 Dükkân</button><button class="btn arena-sm" id="arena">⚔️ Arena</button></div>
+      <div class="stats"><span>🪙 ${store.coins}</span><span>⭐ ${totalStars()}</span>${LIMITS ? `<span id="ptime">⏳ ${playLeftTxt()}</span>` : ''}</div>
+      <button class="btn gold ${shopBlock() ? 'shut' : ''}" id="shop">${shopBlock() ? `🔒 Dükkân${shopBlock() === 'wins' ? ` ${sess().wins}/${SHOP_WINS}` : ''}` : '🛒 Dükkân'}</button><button class="btn arena-sm" id="arena">⚔️ Arena</button></div>
     <div class="board world" id="board" style="padding-top:${W.H / MW * 100}%">
       <svg viewBox="0 0 ${MW} ${W.H}" xmlns="http://www.w3.org/2000/svg">${SEA_DEFS}${seaRect(W.H)}
         ${W.routes.map((d, i) => `<path id="rt${i}" d="${d}" fill="none" stroke="#fff" stroke-opacity="${open(i + 1) ? .95 : .5}" stroke-width="4" stroke-dasharray="11 10" stroke-linecap="round"/>`).join('')}
@@ -2152,7 +2180,11 @@ function map(opt) {
     </div>`;
   fitBoard();
   wireTop(map);
-  $('#shop').onclick = () => { sndTap(); shop('hat'); };
+  $('#shop').onclick = () => {
+    const why = shopBlock();
+    if (why === 'wins') { sndBad(); ask(`🔒 Dükkânın açılması için bu oyunda önce <b>${SHOP_WINS} canavar</b> yenmelisin! (${sess().wins}/${SHOP_WINS}) ⚔️`); return; }
+    if (why === 'time') { sndBad(); ask('⏳ Bu oyundaki dükkân süren doldu (3 dakika). Moladan sonraki oyunda yeniden açılır.'); return; }
+    sndTap(); shop('hat'); };
   $('#arena').onclick = () => { sndTap(); startBattle({ mode: 'arena' }); };
   app.querySelectorAll('.wisl').forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
@@ -2499,8 +2531,8 @@ async function judge(q, ok, reveal, retry) {
       fb.innerHTML = `<div class="feedback ok">${pick(['Harika! 💥', 'Süper vuruş! ⭐', 'Aferin Atlas! 👏', 'Bravo! 🌟', 'Doğru! 💪'])}</div>`;
       await attack(1); if (gone()) return;
       const bonus = B.combo % 3 === 0 ? 1 : 0;
-      addCoins(1 + bonus); sndCoin();
-      if (bonus) { comboText(`KOMBO x${B.combo}!`); floatText('+2 🪙', 'heal'); }
+      addCoins(2 + bonus); sndCoin();
+      if (bonus) { comboText(`KOMBO x${B.combo}!`); floatText('+3 🪙', 'heal'); }
     } else {
       B.combo = 0; B.dmg += .5;
       fb.innerHTML = `<div class="feedback ok">Buldun! 👍 Yarım vuruş oldu.</div>`;
@@ -2692,7 +2724,7 @@ async function monsterDown() {
   await wait(450); if (gone()) return;
   sndWin();
   if (B.mode === 'arena') {
-    B.kills++; addCoins(2); floatText('+2 🪙', 'heal');
+    B.kills++; addCoins(3); floatText('+3 🪙', 'heal');
     await wait(900); if (gone()) return;
     B.island = pick(THEMES.filter((_, i) => unlocked(i))).id;
     B.mon = monster('arena-' + Math.random(), B.island, B.kills % 5 === 4);
@@ -2721,11 +2753,13 @@ function finish(win, fled) {
   }
   const pid = PETS[store.eq.pet] ? store.eq.pet : '';
   if (win) {
-    extra = B.boss ? 8 + 2 * stars : 3 + stars;
+    extra = B.boss ? 15 + 5 * stars : 5 + 2 * stars;
     if (pid && petState(pid).mood === 'happy') petBonus = 1;
     store.coins += extra + petBonus; B.coins += extra + petBonus;
   }
   if (pid) { petState(pid); store.pets[pid].full = Math.max(0, store.pets[pid].full - 10); }
+  sess().wins += arena ? B.kills : win ? 1 : 0;
+  const mystery = B.mode === 'boss' && win;
   store.lastPlayed = new Date().toISOString();
   save();
   let next = null;
@@ -2742,12 +2776,13 @@ function finish(win, fled) {
     : `Üzülme! Her deneme seni güçlendirir. Bir daha dene! 💪`;
   app.innerHTML = `
     <div class="result">
-      <div class="art">${win ? stage(130, 150) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}</div>
+      <div class="art">${win ? stage(130, 150) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}${mystery ? `<button class="mystery" id="mys"><span class="glow"></span><span class="box">${mysteryBox()}</span><span class="lbl">Gizemli Ödül</span></button>` : ''}</div>
       <h2>${arena ? `${B.kills} canavar yendin! ⚔️` : win ? (B.boss ? 'Boss yenildi! 🏆' : 'Canavar yenildi! 🎉') : fled ? 'Canavar kaçtı! 💨' : 'Bu sefer canavar kazandı'}</h2>
       ${arena ? '' : `<div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < stars ? '' : 'off'}">⭐</span>`).join('')}</div>`}
       <p>${msg}${record ? '<br><b>Yeni rekor!</b>' : ''}</p>
       <div class="loot">🪙 +${B.coins} altın${petBonus ? ' (dostun mutlu: +1)' : ''}</div>
-      <div class="row">
+      ${mystery ? '<p class="mys-hint" id="mysh">✨ Yerde bir şey parlıyor! Dokun ve al.</p>' : ''}
+      <div class="row" id="resrow" ${mystery ? 'style="display:none"' : ''}>
         ${sail ? `<button class="next" id="sail">⛵ Gemiye bin, ${islandDat(ISLANDS[THEMES[thIdx + 1].id].name)} yelken aç!</button>` : ''}
         ${win && next ? `<button class="next" id="nx">${next.mode === 'boss' ? 'Boss savaşına git 👑' : 'Sonraki bölüm ➜'}</button>` : ''}
         <button class="${(win && next) || sail ? 'btn wide' : 'next'}" id="again">Tekrar oyna 🔁</button>
@@ -2758,6 +2793,7 @@ function finish(win, fled) {
   if ($('#nx')) $('#nx').onclick = () => startBattle(next);
   if ($('#sail')) $('#sail').onclick = () => { sndTap(); cinematic(thIdx).then(() => voyage(thIdx)).then(() => map({ sail: thIdx, arrived: true })); };
   $('#again').onclick = () => startBattle(opt);
+  if ($('#mys')) $('#mys').onclick = () => pickMystery(B.island);
   $('#home').onclick = () => arena ? map() : firstBoss && sail ? map({ sail: thIdx }) : islandMap(thIdx);
   window.scrollTo(0, 0);
   if (win || (arena && B.kills >= 3)) confetti(); else sndLose();
@@ -2768,7 +2804,7 @@ const CLOTH_VB = { tshirt: '30 54 60 66', sweat: '30 52 60 66', pants: '36 106 4
 function shop(tab) {
   const food = tab === 'food', slot = SHOP[tab], pid = PETS[store.eq.pet] ? store.eq.pet : '';
   app.innerHTML = `
-    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle, dostunu besle</small></h1></div><div class="pill coin">🪙 ${store.coins}</div></div>
+    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle, dostunu besle</small></h1></div>${LIMITS ? `<div class="pill stime" id="stime">⏳ ${shopLeftTxt()}</div>` : ''}<div class="pill coin">🪙 ${store.coins}</div></div>
     <div class="shophero" id="sh">${stage(124, 150, { idle: true })}<span class="sh-hint">👆 Dokun: karakter ve sandık</span></div>
     ${food && pid ? petBar() : ''}
     ${tab === 'pet' && pid ? `<button class="shop-rename" id="rename">✏️ ${escT(petName(pid))} · İsmini değiştir</button>` : ''}
@@ -2847,13 +2883,13 @@ function inventory(back = 'hat', opt = {}) {
     const cells = Math.max(20, Math.ceil(items.length / 5) * 5);
     const pid = PETS[store.eq.pet] ? store.eq.pet : '';
     app.innerHTML = `<div class="inv ${stashOpen ? 'open' : ''}">
-      <div class="inv-top"><button class="inv-x" id="ib">✕</button><h2>Atlas</h2><span class="inv-lv">⭐ ${totalStars()} · 🪙 ${store.coins}</span></div>
+      <div class="inv-top"><button class="inv-x" id="ib">✕</button><h2>Atlas</h2><span class="inv-lv">${LIMITS ? `<span id="stime">⏳ ${shopLeftTxt()}</span> · ` : ''}⭐ ${totalStars()} · 🪙 ${store.coins}</span></div>
       <div class="doll">
         <div class="hero-big" id="hb"><div class="hb-st"></div>${pid ? `<div class="pname">${escT(petName(pid))}</div>` : ''}</div>
         <div class="col">${['hat', 'top', 'pants', 'shoes'].map(slotHTML).join('')}</div>
         <div class="col">${['wand', 'cape', 'board'].map(slotHTML).join('')}</div>
       </div>
-      <div class="doll-bot">${slotHTML('pet')}<button class="stash-btn" id="sb">🎒 ${stashOpen ? 'Sandığı kapat' : 'Sandık'}</button></div>
+      <div class="doll-bot">${slotHTML('pet')}<button class="stash-btn" id="sb">🎒 ${stashOpen ? 'Sandığı kapat' : 'Sandık'}</button><button class="stash-btn bdg-btn" id="bdg" aria-label="Rozetler">🏅</button></div>
       <div class="stash">
         <div class="stash-tabs">${Object.entries(INV_FILTERS).map(([k, v]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${v}</button>`).join('')}${filter.startsWith('slot:') ? `<button class="on">${INV_SLOTS[filter.slice(5)].label}</button>` : ''}</div>
         <div class="stash-msg">${msg}</div>
@@ -2865,6 +2901,7 @@ function inventory(back = 'hat', opt = {}) {
       </div>
     </div>`;
     $('#ib').onclick = () => { sndTap(); shop(back); };
+    $('#bdg').onclick = () => { sndTap(); showBadges(); };
     $('#sb').onclick = () => { sndTap(); stashOpen = !stashOpen; msg = ''; render(); };
     { const hb = $('#hb'), A = hb.clientWidth - 6, cols = app.querySelector('.doll .col').offsetHeight;
       const H = Math.max(hb.clientHeight, cols) - (pid ? (stashOpen ? 64 : 104) : 24);
@@ -2920,10 +2957,11 @@ function parent() {
     <div class="parent">
       <div class="bar"><button class="iconbtn" id="back">🗺️</button><div class="grow"><h1>Veli Bölümü<small>Atlas'ın ilerlemesi</small></h1></div></div>
       <p>Her bölümde 10 soru gelir: ilk 4 kolay, sonraki 3 orta, son 3 zor. Her konunun 200 soruluk sabit havuzu vardır (70 kolay, 70 orta, 60 zor); görülen sorular hatırlanır, havuz bitmeden aynı soru gelmez. İlk denemedeki doğru tam vuruş, ikinci denemedeki doğru yarım vuruştur. 10 sorunun sonunda en az 6 vuruş varsa canavar yenilir, yoksa kaçar. Boss savaşı adanın konularından 12 zor sorudur, en az 8 vuruş gerekir. Bir ada, önceki adanın boss'u yenilmeden açılmaz. İki kez yanlışta doğru cevap ve açıklama gösterilir, bir kalp gider; 3 kalp biterse bölüm kaybedilir.</p>
-      <p>Altın: ilk denemede doğru +1, art arda her 3 doğruda +1 bonus, bölüm kazanınca +3 ve yıldız sayısı kadar, boss'ta +8 ve yıldızın iki katı. Altınlar yalnızca oyun içi süs eşyaları ve dost maması içindir. Dostun tokluğu her savaşta ve her gün azalır; mutlu dost kazanılan bölümde +1 altın getirir.</p>
+      <p>Altın: ilk denemede doğru +2, art arda her 3 doğruda +1 bonus, bölüm kazanınca +5 ve yıldızın iki katı, boss'ta +15 ve yıldızın beş katı, arenada her canavar +3. Boss yenilince yere gizemli bir ödül düşer; dokununca adaya özel başarı rozeti kazanılır.</p><p><b>Süre kuralları:</b> Bir oturumda oyun süresi 20 dakikadır; süre dolunca 1 saatlik mola başlar. Ebeveyn onayıyla (çarpma sorusu) bir kez +10 dakika eklenebilir. Dükkân her oturumda 2 canavar yenildikten sonra açılır ve en fazla 3 dakika kullanılabilir; dükkân süresi oyun süresine sayılmaz. Uygulama kapalıyken süre işlemez. Altınlar yalnızca oyun içi süs eşyaları ve dost maması içindir. Dostun tokluğu her savaşta ve her gün azalır; mutlu dost kazanılan bölümde +1 altın getirir.</p>
       ${weak.length ? `<p><b>Tekrar önerilen konular:</b> ${weak.join(', ')}</p>` : ''}
       <table><tr><th>Konu</th><th class="r">Soru</th><th class="r">İlk denemede doğru</th><th class="r">Görülen</th><th class="r">En iyi</th></tr>${rows}</table>
       <p>Boss yıldızları: ${THEMES.map(th => ISLANDS[th.id].name + ' ' + ('★'.repeat(store.bosses[th.id] || 0) || '–')).join(' · ')}<br>
+      Bu oturum: oyun ${Math.floor(sess().play / 6e4)} dk · dükkân ${Math.floor(sess().shop / 6e4)} dk · ${sess().wins} canavar${sess().ext ? ' · +10 dk onaylı' : ''}<br>
       Arena rekoru: ${store.arenaBest} canavar · Toplam altın: ${store.coins}${store.lastPlayed ? '<br>Son çalışma: ' + new Date(store.lastPlayed).toLocaleString('tr-TR') : ''}</p>
       <h3>Müfredat</h3>
       <p>Konular, MEB Türkiye Yüzyılı Maarif Modeli 2. sınıf matematik programının altı temasına göre düzenlendi. Her ada bir tema. İlerleme yalnızca bu cihazda saklanır, internete gönderilmez.</p>
@@ -2964,6 +3002,109 @@ function confetti() {
     box.appendChild(e);
   }
   document.body.appendChild(box); setTimeout(() => box.remove(), 4500);
+}
+
+/* ---------- Süre kuralları ---------- */
+let LIMITS = true;
+const PLAY_MIN = 20, EXT_MIN = 10, SHOP_MIN = 3, BREAK_MIN = 60, SHOP_WINS = 2;
+// Oturum: son etkinlikten 60 dk geçince yenisi başlar. Uygulama kapalıyken süre işlemez.
+function sess() {
+  const now = Date.now();
+  if (!store.sess || now - store.sess.last > BREAK_MIN * 6e4) { store.sess = { start: now, last: now, play: 0, shop: 0, wins: 0, ext: false, locked: false }; save(); }
+  return store.sess;
+}
+const playLimit = () => (PLAY_MIN + (sess().ext ? EXT_MIN : 0)) * 6e4;
+const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const playLeftTxt = () => Math.max(0, Math.ceil((playLimit() - sess().play) / 6e4)) + ' dk';
+const shopLeftTxt = () => mmss(SHOP_MIN * 6e4 - sess().shop);
+const shopBlock = () => !LIMITS ? '' : sess().wins < SHOP_WINS ? 'wins' : sess().shop >= SHOP_MIN * 6e4 ? 'time' : '';
+const busyScene = () => !!($('.scene') || $('.cine') || $('#mys'));
+function toast(html) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; document.body.appendChild(t);
+  setTimeout(() => t.classList.add('out'), 3800); setTimeout(() => t.remove(), 4400);
+}
+// Ebeveyn kapısı: 2. sınıfın çözemeyeceği bir çarpma
+function gate(onOk) {
+  const a = rnd(13, 19), b = rnd(6, 9), m = document.createElement('div'); m.className = 'modal'; m.style.zIndex = 90;
+  m.innerHTML = `<div><b>👪 Ebeveyn onayı</b><br>Lütfen bir yetişkin çözsün:<div style="font-size:1.6rem;font-weight:900;margin:8px 0">${a} × ${b} = ?</div><input class="nm-in" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row"><button class="btn" data-a="0">Vazgeç</button><button class="btn go" data-a="1">Onayla</button></div></div>`;
+  document.body.appendChild(m);
+  const inp = m.querySelector('input'); setTimeout(() => inp.focus(), 50);
+  const go = () => { if (+inp.value === a * b) { m.remove(); onOk(); } else { sndBad(); inp.value = ''; inp.placeholder = 'Yanlış, tekrar dene'; } };
+  m.querySelector('[data-a="0"]').onclick = () => m.remove();
+  m.querySelector('[data-a="1"]').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+function lockScreen() {
+  stopSpeak(); document.querySelectorAll('.modal').forEach(m => m.remove());
+  if (!$('.board.world')) map();
+  const ov = document.createElement('div'); ov.className = 'lock';
+  ov.innerHTML = `<div class="lock-in"><div class="moon">🌙</div><h2>Mola zamanı!</h2>
+    <p>Bugün harika çalıştın Atlas! Şimdi gözlerini dinlendirme zamanı. ${PETS[store.eq.pet] ? escT(petName(store.eq.pet)) + ' de biraz uyuyacak. 😴' : ''}</p>
+    <div class="lock-t">Tekrar oynamak için<br><b id="lockt">--:--</b></div>
+    ${sess().ext ? '' : '<button class="btn" id="lockx">👪 Ebeveyn onayıyla +10 dakika</button>'}</div>`;
+  document.body.appendChild(ov);
+  const x = ov.querySelector('#lockx');
+  if (x) x.onclick = () => gate(() => { const S = sess(); S.ext = true; S.locked = false; S.last = Date.now(); warned = false; save(); ov.remove(); map(); toast('👪 Onaylandı: +10 dakika! 🎉'); });
+  updLock();
+}
+function updLock() {
+  const el = $('#lockt'); if (el) el.textContent = mmss(store.sess.last + BREAK_MIN * 6e4 - Date.now());
+}
+let lastTick = Date.now(), warned = false, tickN = 0;
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(now - lastTick, 3000); lastTick = now;
+  if (!LIMITS || document.visibilityState !== 'visible' || !store.sess && !app.innerHTML.trim()) return;
+  if (store.sess && store.sess.locked && now - store.sess.last > BREAK_MIN * 6e4) { const l = $('.lock'); if (l) l.remove(); sess(); warned = false; map(); return; }
+  const S = sess();
+  if (S.locked) { if (!$('.lock')) lockScreen(); else updLock(); return; }
+  S.last = now;
+  const inShop = !!($('.shophero') || $('.inv'));
+  if (inShop) {
+    S.shop += dt;
+    const st = $('#stime'); if (st) { st.textContent = '⏳ ' + shopLeftTxt(); st.classList.toggle('low', SHOP_MIN * 6e4 - S.shop < 30e3); }
+    if (S.shop >= SHOP_MIN * 6e4) { document.querySelectorAll('.modal,.food-drop,.heart-up').forEach(m => m.remove()); save(); map(); ask('⏳ Dükkân süresi doldu! Aldıkların üzerinde kaldı. Haydi, maceraya devam! ⚔️'); }
+  } else S.play += dt;
+  const left = playLimit() - S.play, pt = $('#ptime'); if (pt) pt.textContent = '⏳ ' + playLeftTxt();
+  if (!warned && left < 2 * 6e4 && left > 0) { warned = true; toast('⏳ 2 dakikan kaldı! Bu savaşı bitirince mola zamanı.'); }
+  if (left <= 0 && !busyScene() && !inShop) { S.locked = true; save(); lockScreen(); return; }
+  if (++tickN % 5 === 0) save();
+}, 1000);
+
+/* ---------- Gizemli ödül ve rozetler ---------- */
+function mysteryBox() {
+  return `<svg viewBox="0 0 60 60" width="64" height="64"><ellipse cx="30" cy="54" rx="22" ry="4" fill="rgba(0,0,0,.2)"/>
+    <rect x="9" y="24" width="42" height="28" rx="4" fill="#6a3df0" stroke="#23304a" stroke-width="2.5"/><rect x="6" y="16" width="48" height="11" rx="3" fill="#8b5cf6" stroke="#23304a" stroke-width="2.5"/>
+    <rect x="26" y="16" width="8" height="36" fill="#ffd166" stroke="#23304a" stroke-width="2"/><path d="M30 16 Q18 2 14 10 Q12 16 30 16 Q48 16 46 10 Q42 2 30 16Z" fill="#ffd166" stroke="#23304a" stroke-width="2"/>
+    <text x="30" y="46" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" stroke="#23304a" stroke-width=".8" font-family="Arial Black,Arial">?</text></svg>`;
+}
+const BADGE_C = { t1: ['#2e7d32', '#81c784'], t2: ['#d9822b', '#ffd89b'], t3: ['#b5179e', '#ffb3a7'], t4: ['#3a86ff', '#bde0fe'], t5: ['#2a9d8f', '#a8dadc'], t6: ['#8338ec', '#d0bfff'] };
+function badgeSVG(id, size = 90, locked = false) {
+  const c = BADGE_C[id] || ['#3a86ff', '#bde0fe'], deco = ISLANDS[id] ? ISLANDS[id].deco : '⭐';
+  return `<svg viewBox="0 0 100 110" width="${size}" height="${size * 1.1}" style="${locked ? 'filter:grayscale(1);opacity:.35' : ''}">
+    <path d="M30 4 L46 44 L34 50 L18 10 Z" fill="${c[0]}" stroke="#23304a" stroke-width="2"/><path d="M70 4 L54 44 L66 50 L82 10 Z" fill="${c[0]}" stroke="#23304a" stroke-width="2"/>
+    <path d="M30 4 L36 4 L50 40" stroke="${c[1]}" stroke-width="3" fill="none"/><path d="M70 4 L64 4 L50 40" stroke="${c[1]}" stroke-width="3" fill="none"/>
+    <circle cx="50" cy="70" r="34" fill="#ffd166" stroke="#a67c00" stroke-width="3"/><circle cx="50" cy="70" r="27" fill="${c[0]}" stroke="#fff3c4" stroke-width="2.5"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k * Math.PI / 4; return `<circle cx="${50 + 30.5 * Math.cos(a)}" cy="${70 + 30.5 * Math.sin(a)}" r="1.6" fill="#a67c00"/>`; }).join('')}
+    <text x="50" y="80" text-anchor="middle" font-size="28">${locked ? '🔒' : deco}</text></svg>`;
+}
+function pickMystery(id) {
+  const b = $('#mys'); if (!b || b.dataset.done) return; b.dataset.done = 1;
+  sndCoin(); b.classList.add('pick');
+  anim(b.querySelector('.box'), [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-60px) scale(1.4) rotate(-8deg)', offset: .5 }, { transform: 'translateY(-90px) scale(.2)', opacity: 0 }], 800, 'ease-in');
+  store.badges = store.badges || {};
+  const n = store.badges[id] = (store.badges[id] || 0) + 1; save();
+  setTimeout(() => {
+    b.remove(); const h = $('#mysh'); if (h) h.remove(); const r = $('#resrow'); if (r) r.style.display = '';
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="badge-pop">${badgeSVG(id, 130)}<div class="bp-t">🏅 Başarı Rozeti!</div><b>${ISLANDS[id].name} Fatihi${n > 1 ? ` ×${n}` : ''}</b><p>${n > 1 ? 'Bu rozeti bir kez daha kazandın!' : 'Rozetlerini dükkânda Atlas\'a dokunup 🏅 düğmesinden görebilirsin.'}</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Süper!</button></div></div>`;
+    document.body.appendChild(m); m.querySelector('button').onclick = () => m.remove();
+    sndOk(); confetti();
+  }, 760);
+}
+function showBadges() {
+  const bd = store.badges || {};
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="badges"><b>🏅 Başarı Rozetleri</b><div class="bgrid">${THEMES.map(th => `<div class="bcell">${badgeSVG(th.id, 70, !bd[th.id])}<small>${bd[th.id] ? `${ISLANDS[th.id].name} Fatihi${bd[th.id] > 1 ? ` ×${bd[th.id]}` : ''}` : '???'}</small></div>`).join('')}</div><p>Her adanın boss'unu yenince yere gizemli bir ödül düşer.</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Kapat</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('button').onclick = () => m.remove();
 }
 
 window.__MAT = { THEMES, TOPICS, store, startBattle, map, get B() { return B; } };
