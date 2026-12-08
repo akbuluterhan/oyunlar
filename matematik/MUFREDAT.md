@@ -49,3 +49,9 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - **Veli bölümü** (👪): her konunun ilk denemede doğru yüzdesi, havuzdan görülen soru sayısı, en iyi yıldızı ve tekrar önerilen konular.
 - 🗣️ düğmesi soruyu sesli okur (telefonun Türkçe sesi varsa).
 - İlerleme yalnızca cihazda saklanır; internet gerekmez, veri gönderilmez.
+
+## Karakter ekranı ve Sandık (Diablo 2 tarzı)
+- Dükkanda Atlas'a dokununca tam ekran karakter ekranı açılır: büyük karakter, iki yanda kuşanma yuvaları (Şapka, Ceket, Eldiven, Pelerin / Sihir, Üst, Pantolon, Ayakkabı) ve altta Dost.
+- "🎒 Sandık" düğmesi alınan bütün eşyaları ızgarada gösterir (Hepsi / Kıyafet / Aksesuar / Dost filtreleri).
+- Bir eşyaya dokununca Atlas hemen giyer; bir yuvaya dokununca sandık o yuvanın eşyalarına süzülür (✖ ile çıkarılabilir).
+- Nadirlik renkleri fiyata göre: Sıradan (<45), Büyülü (45+), Nadir (100+), Eşsiz (200+).
