@@ -349,6 +349,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 .modal { position: fixed; inset: 0; background: rgba(35,48,74,.5); display: grid; place-items: center; padding: 20px; z-index: 10; }
 .modal > div { background: var(--card); border-radius: 22px; padding: 20px; max-width: 360px; width: 100%; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 1.4; }
+.modal .nm-in { display: block; width: 100%; margin-top: 14px; padding: 12px 14px; font: inherit; font-size: 1.2rem; text-align: center; border: 3px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink, #23304a); }
+.modal .nm-in:focus { outline: none; border-color: var(--blue); }
+.shop-rename { display: block; margin: -4px auto 10px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-weight: 900; font-size: .9rem; color: inherit; width: auto; }
 .modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
@@ -1149,6 +1152,7 @@ store.eq = Object.assign({}, EQ0, store.eq || {});
 store.arenaBest = store.arenaBest || 0;
 store.seen = store.seen || {};
 store.pets = store.pets || {};
+store.petNames = store.petNames || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { } };
 const tstat = id => (store.topics[id] = store.topics[id] || { best: 0, rounds: 0, right: 0, total: 0 });
 const totalStars = () => Object.values(store.topics).reduce((a, t) => a + (t.best || 0), 0) + Object.values(store.bosses).reduce((a, b) => a + b, 0);
@@ -1311,7 +1315,7 @@ function armsSVG(top, jacket, gloves, wand) {
     : long ? `<circle cx="98" cy="66" r="4.6" fill="${skin}"/><circle cx="36" cy="100" r="4.6" fill="${skin}"/>` : '';
   return s;
 }
-function heroSVG(eq = store.eq, w = 104, h = 128, avatar = false, vb = '-8 -10 136 160') {
+function heroSVG(eq = store.eq, w = 104, h = 128, avatar = AVATAR.ok, vb = '-8 -10 136 160') {
   const cape = shopItem('cape', eq.cape), wand = shopItem('wand', eq.wand);
   return `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".25" stop-color="#ffca3a"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>
@@ -1320,7 +1324,7 @@ function heroSVG(eq = store.eq, w = 104, h = 128, avatar = false, vb = '-8 -10 1
     ${pantsSVG(eqItem('pants', eq))}${shoesSVG(eqItem('shoes', eq))}
     ${topSVG(eqItem('top', eq))}${jacketSVG(eqItem('jacket', eq))}
     ${armsSVG(eqItem('top', eq), eqItem('jacket', eq), eqItem('gloves', eq), wand)}
-    ${avatar ? `<image href="${AVATAR.head}" x="23.5" y="-10" width="71.8" height="87.5"/>` : `<circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
+    ${avatar ? `<image href="${AVATAR.head}" x="29" y="0.4" width="61.1" height="74.4"/><g transform="translate(60 4) scale(1.05) translate(-60 -16)">${hatSVG(eq.hat)}</g>` : `<circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
     <circle cx="60" cy="44" r="25" fill="#f0c49c" stroke="#23304a" stroke-width="2.5"/>
     <path d="M33 50 Q27 24 43 13 Q60 3 79 12 Q94 22 87 50 Q85 41 82 37 Q80 43 77 45 Q76 35 70 31 Q66 38 60 37 Q55 31 49 36 Q46 40 41 38 Q39 43 36 42 Q35 46 33 50Z" fill="#2a1a12" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
     <path d="M46 19 Q58 13 72 18" stroke="#4a3022" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -1426,7 +1430,7 @@ function stage(w, h, o = {}) {
 function petBar() {
   const id = store.eq.pet; if (!PETS[id]) return '';
   const st = petState(id), c = st.mood === 'happy' ? '#2a9d4b' : st.mood === 'hungry' ? '#e0503a' : '#ffb703';
-  return `<div class="fbar"><span>${PETS[id].name} ${st.mood === 'happy' ? '😊' : st.mood === 'hungry' ? '😢' : '🙂'}</span><div class="tr"><i style="width:${st.full}%;background:${c}"></i></div><span>${st.full}%</span></div>`;
+  return `<div class="fbar"><span>${escT(petName(id))} ${st.mood === 'happy' ? '😊' : st.mood === 'hungry' ? '😢' : '🙂'}</span><div class="tr"><i style="width:${st.full}%;background:${c}"></i></div><span>${st.full}%</span></div>`;
 }
 function petAct(p, a) {
   if (!p || p.classList.contains('hungry')) return;
@@ -1623,7 +1627,7 @@ let B = null; // aktif savaş
 // Atlas'ın kişisel avatarı (yalnızca özel web sürümünde bulunur; yoksa çizilmiş yüz kullanılır)
 const AVATAR = { head: 'atlas-head.png', bust: 'atlas-bust.png', ok: false };
 const miniHero = () => AVATAR.ok ? `<img class="mav" src="${AVATAR.bust}" alt="Atlas">` : stage(44, 54, { idle: true });
-(() => { const im = new Image(); im.onload = () => { AVATAR.ok = true; const b = new Image(); b.onload = () => document.querySelectorAll('.mini .hs').forEach(h => h.innerHTML = miniHero()); b.src = AVATAR.bust; }; im.src = AVATAR.head; })();
+AVATAR.ready = new Promise(res => { const im = new Image(); im.onload = () => { AVATAR.ok = true; res(); const b = new Image(); b.onload = () => document.querySelectorAll('.mini .hs').forEach(h => h.innerHTML = miniHero()); b.src = AVATAR.bust; }; im.onerror = () => res(); im.src = AVATAR.head; setTimeout(res, 1500); });
 
 function starRow(n) { return Array.from({ length: 3 }, (_, i) => `<span class="${i < n ? 'on' : ''}">★</span>`).join(''); }
 function topBar(title, sub) {
@@ -1744,8 +1748,8 @@ function cinematic(i) {
         <g id="shipL">
           <g transform="translate(${SX} ${SY})">${galleonG({ noFront: true })}</g>
           <g id="plank"><path d="M66 518 L130 461" stroke="${GINK}" stroke-width="8" stroke-linecap="round"/><path d="M66 518 L130 461" stroke="#a0662f" stroke-width="5" stroke-linecap="round"/></g>
-          <g id="atl"><g transform="translate(-18 -42)">${heroSVG(store.eq, 36, 44, AVATAR.ok)}</g>
-            <g id="bino" opacity="0"><circle cx="-6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><circle cx="6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><g transform="translate(0 ${AVATAR.ok ? -1.2 : 0})"><rect x="-3" y="-28.6" width="6" height="3" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="-4.3" cy="-27.4" r=".7" fill="#fff"/><circle cx="2.9" cy="-27.4" r=".7" fill="#fff"/></g></g>
+          <g id="atl"><g transform="translate(-18 -42)">${heroSVG(store.eq, 36, 44)}</g>
+            <g id="bino" opacity="0"><circle cx="-6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><circle cx="6.5" cy="-23" r="2" fill="#e6b48a" stroke="#23304a" stroke-width=".8"/><g transform="translate(0 ${AVATAR.ok ? -.4 : 0})"><rect x="-3" y="-28.6" width="6" height="3" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="3.6" cy="-26.6" r="3.6" fill="#23304a"/><circle cx="-3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="3.6" cy="-26.6" r="2" fill="#6b9ac4"/><circle cx="-4.3" cy="-27.4" r=".7" fill="#fff"/><circle cx="2.9" cy="-27.4" r=".7" fill="#fff"/></g></g>
           </g>
           <g transform="translate(${SX} ${SY})">${nestFrontG()}</g>
         </g>
@@ -2673,6 +2677,7 @@ function shop(tab) {
     <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle, dostunu besle</small></h1></div><div class="pill coin">🪙 ${store.coins}</div></div>
     <div class="shophero" id="sh">${stage(124, 150, { idle: true })}</div>
     ${food && pid ? petBar() : ''}
+    ${tab === 'pet' && pid ? `<button class="shop-rename" id="rename">✏️ ${escT(petName(pid))} · İsmini değiştir</button>` : ''}
     <div class="tabs">${Object.entries(SHOP).map(([k, s]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${s.label}</button>`).join('')}<button data-t="food" class="${food ? 'on' : ''}">Mama</button></div>
     <div class="items">${food ? FOODS.map(f => {
       const fav = pid && (f.all || PETS[pid].fav.includes(f.id));
@@ -2682,26 +2687,28 @@ function shop(tab) {
       const sk = slotOf(tab), own = owns(tab, it.id), eq = store.eq[sk] === it.id;
       const pv = tab === 'hat' ? `<svg viewBox="26 -10 68 50">${hatSVG(it.id) || '<text x="60" y="28" text-anchor="middle" font-size="22">🚫</text>'}</svg>`
         : tab === 'cape' ? `<svg viewBox="0 0 60 60"><defs><linearGradient id="rb2" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".5" stop-color="#8ac926"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs><path d="M20 6 L6 54 Q30 60 54 54 L40 6 Z" fill="${it.c === 'url(#rb)' ? 'url(#rb2)' : it.c}" stroke="#23304a" stroke-width="2.5"/></svg>`
-        : CLOTH_VB[tab] ? heroSVG(Object.assign({}, store.eq, { [slotOf(tab)]: it.id }), 60, 60, false, CLOTH_VB[tab])
+        : CLOTH_VB[tab] ? heroSVG(Object.assign({}, store.eq, { [slotOf(tab)]: it.id }), 60, 60, AVATAR.ok, CLOTH_VB[tab])
         : tab === 'pet' && PETS[it.id] ? PETS[it.id].svg
         : (it.e || '🚫');
-      return `<button class="item ${eq ? 'eq' : ''} ${!own && store.coins < it.price ? 'no' : ''}" data-id="${it.id}"><span class="pv">${pv}</span><b>${it.name}</b><span class="pr">${eq ? '✔ Takılı' : own ? 'Tak' : '🪙 ' + it.price}</span></button>`;
+      return `<button class="item ${eq ? 'eq' : ''} ${!own && store.coins < it.price ? 'no' : ''}" data-id="${it.id}"><span class="pv">${pv}</span><b>${tab === 'pet' && own && store.petNames[it.id] ? `${escT(store.petNames[it.id])} <small>(${it.name})</small>` : it.name}</b><span class="pr">${eq ? '✔ Takılı' : own ? 'Tak' : '🪙 ' + it.price}</span></button>`;
     }).join('')}</div>`;
   $('#back').onclick = map;
+  if ($('#rename')) $('#rename').onclick = () => { sndTap(); askName(`${shopItem('pet', pid).e} Dostunun yeni adı ne olsun?`, petName(pid), n => { store.petNames[pid] = n; save(); shop(tab); }); };
   app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { sndTap(); shop(b.dataset.t); });
   app.querySelectorAll('.item').forEach(b => b.onclick = () => {
     if (food) return feed(FOODS.find(f => f.id === b.dataset.id));
     const it = shopItem(tab, b.dataset.id);
     if (owns(tab, it.id)) { store.eq[slotOf(tab)] = it.id; save(); sndTap(); shop(tab); return; }
     if (store.coins < it.price) { sndBad(); ask(`${it.name} için ${it.price - store.coins} altın daha lazım. Canavarları yenerek altın topla!`); return; }
-    ask(`${it.name} ${it.price} altın. Alalım mı?`, () => { store.coins -= it.price; store.owned[tab + ':' + it.id] = true; store.eq[slotOf(tab)] = it.id; save(); sndCoin(); shop(tab); });
+    ask(`${it.name} ${it.price} altın. Alalım mı?`, () => { store.coins -= it.price; store.owned[tab + ':' + it.id] = true; store.eq[slotOf(tab)] = it.id; save(); sndCoin(); shop(tab);
+      if (tab === 'pet' && PETS[it.id]) setTimeout(() => askName(`${it.e} Yeni dostun geldi! Ona bir isim ver:`, it.name, n => { store.petNames[it.id] = n; save(); shop(tab); }), 350); });
   });
 }
 function feed(f) {
   const pid = PETS[store.eq.pet] ? store.eq.pet : '';
   if (!pid) { sndBad(); ask('Önce bir dost edin! Dükkânın “Dost” bölümünden bir dost alabilirsin. 🐶'); return; }
   const st = petState(pid);
-  if (st.full >= 100) { ask(`${PETS[pid].name} çok tok! Biraz oynayınca yine acıkır. 😊`); return; }
+  if (st.full >= 100) { ask(`${escT(petName(pid))} çok tok! Biraz oynayınca yine acıkır. 😊`); return; }
   if (store.coins < f.price) { sndBad(); ask(`${f.name} için ${f.price - store.coins} altın daha lazım.`); return; }
   const fav = f.all || PETS[pid].fav.includes(f.id), gain = fav ? f.fill : Math.round(f.fill / 2);
   store.coins -= f.price; store.pets[pid].full = Math.min(100, st.full + gain); save(); sndCoin();
@@ -2741,11 +2748,22 @@ function parent() {
       <button class="btn wide" id="reset" style="margin-top:8px;color:var(--bad)">İlerlemeyi sıfırla</button>
     </div>`;
   $('#back').onclick = map;
-  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = Object.assign({}, EQ0); store.arenaBest = 0; store.seen = {}; store.pets = {}; save(); parent(); });
+  $('#reset').onclick = () => ask('Tüm yıldızlar, altınlar ve eşyalar silinsin mi?', () => { store.topics = {}; store.bosses = {}; store.coins = 0; store.owned = {}; store.eq = Object.assign({}, EQ0); store.arenaBest = 0; store.seen = {}; store.pets = {}; store.petNames = {}; save(); parent(); });
   window.scrollTo(0, 0);
 }
 
 /* ---------- Ortak ---------- */
+const escT = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const petName = id => store.petNames[id] || PETS[id].name;
+// Dosta isim verme penceresi
+function askName(msg, def, onDone) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div>${msg}<input class="nm-in" maxlength="14" value="${escT(def)}" autocomplete="off" spellcheck="false"><div class="row" style="grid-template-columns:1fr"><button class="btn go" data-a="1">Tamam</button></div></div>`;
+  document.body.appendChild(m);
+  const inp = m.querySelector('input'); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+  const done = () => { const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 14); m.remove(); onDone(v || def); };
+  m.querySelector('button').onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); };
+}
 function ask(msg, onYes) {
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = onYes
@@ -2768,7 +2786,7 @@ function confetti() {
 
 window.__MAT = { THEMES, TOPICS, store, startBattle, map, get B() { return B; } };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
-map();
+AVATAR.ready.then(() => { if (!app.innerHTML.trim()) map(); });
 </script>
 </body>
 </html>
