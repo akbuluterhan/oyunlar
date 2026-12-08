@@ -436,6 +436,58 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+/* ---------- Yatay ekran ---------- */
+body.land #app { max-width: 1200px; padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 14px); }
+body.land #app.scr-battle { display: grid; grid-template-columns: 1.45fr 1fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; height: 100vh; height: 100dvh; }
+body.land .scr-battle .bar { grid-column: 1 / -1; margin-bottom: 6px; }
+body.land .scr-battle .scene { height: auto; margin: 0; min-height: 0; }
+.scr-battle .scene .stage, .scr-battle .scene .mon { zoom: var(--sk, 1); }
+.scr-battle .scene .ground { height: calc(40px * var(--sk, 1)); }
+body:not(.land) .scr-battle .scene { height: clamp(176px, calc(100vh - 520px), 320px); height: clamp(176px, calc(100dvh - 520px), 320px); }
+body.land .scr-battle .scene .hp { width: 40%; }
+body.land .scr-battle .scene .lives { font-size: 1.6rem; }
+body.land .scr-battle #qarea { min-height: 0; overflow-y: auto; }
+body.land .scr-battle .qcard { min-height: 100%; }
+body.land .scr-battle .pad button { height: 44px; }
+body.land .scr-battle .answer { height: 50px; margin: 6px auto 2px; }
+body.land #app.scr-map, body.land #app.scr-isle { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; }
+body.land .scr-map .bar, body.land .scr-isle .bar { grid-column: 1; position: sticky; top: 6px; }
+body.land .scr-map .mini { grid-column: 1; grid-row: 2; position: sticky; top: 70px; flex-wrap: wrap; justify-content: center; padding: 10px; }
+body.land .scr-map .mini .hs { height: 90px; } body.land .scr-map .mini .mav { width: 88px; height: 88px; }
+body.land .scr-map .mini .stats { font-size: 1.05rem; }
+body.land .scr-map .mini .btn { flex: 1 1 120px; padding: 12px; font-size: 1rem; }
+body.land .scr-map .board, body.land .scr-isle .board { grid-column: 2; grid-row: 1 / span 3; justify-self: center; }
+body.land .scr-isle .board { width: min(100%, 620px); margin: 0 auto 14px; }
+body.land #app.scr-shop { display: grid; grid-template-columns: minmax(260px, 38%) 1fr; grid-auto-rows: min-content; column-gap: 16px; }
+body.land .scr-shop > * { grid-column: 2; }
+body.land .scr-shop > .bar { grid-column: 1 / -1; }
+body.land .scr-shop > .shophero { grid-column: 1; grid-row: 2 / span 20; align-self: start; position: sticky; top: 8px; height: calc(100dvh - 90px); align-items: center; }
+body.land .scr-shop .tabs { grid-template-columns: repeat(5, 1fr); }
+body.land .result { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: center; max-width: 900px; margin: 0 auto; min-height: calc(100dvh - 30px); }
+body.land .result > * { grid-column: 2; }
+body.land .result > .art { grid-column: 1; grid-row: 1 / span 8; min-height: 260px; }
+body.land .result .row { grid-template-columns: 1fr 1fr; }
+body.land .result .row .next { grid-column: 1 / -1; }
+body.land .scr-parent .parent { max-width: 900px; margin: 0 auto; }
+body.land .inv { padding-left: calc(env(safe-area-inset-left) + 12px); padding-right: calc(env(safe-area-inset-right) + 12px); }
+body.land .inv.open { display: grid; grid-template-columns: 1fr 1.1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 12px; }
+body.land .inv.open .inv-top { grid-column: 1 / -1; }
+body.land .inv.open .doll { grid-column: 1; grid-row: 2; }
+body.land .inv.open .doll-bot { grid-column: 1; grid-row: 3; }
+body.land .inv.open .stash { grid-column: 2; grid-row: 2 / span 2; }
+body.land .doll { grid-template-columns: 1fr 58px 58px; gap: 6px; padding: 6px 8px; }
+body.land .doll .col { gap: 4px; }
+body.land .islot { width: 58px; height: 56px; padding: 3px 3px 12px; }
+body.land .islot small { font-size: .55rem; bottom: 1px; }
+body.land .doll-bot { padding: 5px 0; }
+body.land .stash-btn { padding: 8px 14px; font-size: .95rem; }
+body.land .inv .stash { max-height: none; flex: 1; min-height: 0; }
+body.land .hero-big { display: grid; grid-template-columns: auto auto; grid-template-rows: 1fr auto; justify-content: center; align-items: end; column-gap: 8px; }
+body.land .hero-big .hb-st { grid-column: 2; grid-row: 1; }
+body.land .hero-big .hb-pet { grid-column: 1; grid-row: 1; margin: 0 0 6px; }
+body.land .hero-big .pname { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+body.land .scr-battle .pad { grid-template-columns: repeat(6, 1fr); }
+body.land .inv.open .grid { grid-template-columns: repeat(6, 1fr); }
 @media (prefers-reduced-motion: reduce) { .idle, .mon.enter, .pet, .pet .pi { animation: none !important; } }
 </style>
 </head>
@@ -2157,7 +2209,7 @@ function map(opt) {
   const sailFrom = opt && Number.isInteger(opt.sail) ? opt.sail : -1;
   const W = worldLayout(), hideI = sailFrom >= 0 ? sailFrom + 1 : -1, open = i => unlocked(i) && i !== hideI;
   const done = THEMES.filter(islandDone).length, tokI = sailFrom >= 0 ? sailFrom : frontIsland(), ti = W.islands[tokI];
-  app.innerHTML = `
+  scr('map'); app.innerHTML = `
     <div class="bar"><div class="grow"><h1><span class="brand">🏝️ Matematik Adası</span><small>2. sınıf · ${done}/6 ada kurtarıldı</small></h1></div>
       <button class="iconbtn" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
       <button class="iconbtn" id="par" aria-label="Veli">👪</button></div>
@@ -2195,11 +2247,21 @@ function map(opt) {
   window.scrollTo(0, 0);
 }
 // Dünya haritası ekrana sığsın: kalan yüksekliğe göre boyutlandır
+// Yatay ekran: ekran adına göre iki sütunlu düzen
+const isLand = () => document.body.classList.contains('land');
+function scr(n) { app.className = 'scr-' + n; window.scrollTo(0, 0); setTimeout(landFit, 0); }
+function landSet() { document.body.classList.toggle('land', innerWidth > innerHeight && innerWidth >= 640); }
+function landFit() {
+  const sc = $('.scene');
+  if (sc) app.style.setProperty('--sk', Math.max(1, Math.min(2.3, sc.clientHeight / 176, sc.clientWidth / (PETS[store.eq.pet] ? (isLand() ? 340 : 295) : (isLand() ? 290 : 250)))).toFixed(3));
+}
+landSet();
+window.addEventListener('resize', () => { const was = isLand(); landSet(); landFit(); if (was !== isLand() && $('.board.world')) map(); });
 function fitBoard() {
   const b = $('#board.world'); if (!b) return;
   const W = worldLayout(), full = app.clientWidth - 24;
   const avail = window.innerHeight - (b.getBoundingClientRect().top + window.scrollY) - 34;
-  const w = Math.max(250, Math.min(full, avail * MW / W.H));
+  const w = isLand() ? Math.min(b.parentElement === app ? app.clientWidth - 330 : full, 560) : Math.max(250, Math.min(full, avail * MW / W.H));
   b.style.width = w + 'px'; b.style.height = w * W.H / MW + 'px'; b.style.paddingTop = '0';
   b.style.setProperty('--ws', Math.min(1, Math.max(.72, w / 370)).toFixed(3));
 }
@@ -2242,7 +2304,7 @@ function islandMap(i) {
   const th = THEMES[i], L = islandLayout(i), look = ISL_LOOK[th.id], bopen = bossOpen(th);
   const cur = L.nodes.find(n => n.kind === 'topic' ? !tstat(n.id).best : !store.bosses[n.id]) || L.nodes[L.nodes.length - 1];
   const trail = 'M ' + L.pts.map(p => p.join(' ')).join(' L ');
-  app.innerHTML = `
+  scr('isle'); app.innerHTML = `
     <div class="bar"><button class="iconbtn" id="back" aria-label="Dünya haritası">🗺️</button>
       <div class="grow"><h1>${i + 1}. Ada · ${ISLANDS[th.id].name}<small>${th.name} · ⭐ ${islandStars(th)}/${th.topics.length * 3 + 3}</small></h1></div>
       <div class="pill coin">🪙 ${store.coins}</div></div>
@@ -2384,7 +2446,7 @@ function renderBattle(enter) {
   const is = ISLANDS[B.island];
   const sub = B.mode === 'arena' ? 'Yenilen canavar: <b id="kills">' + B.kills + '</b> · Rekor: ' + store.arenaBest
     : (B.mode === 'boss' ? 'Zor sorular' : is.name) + ' · Soru <b id="qn"></b>';
-  app.innerHTML = `
+  scr('battle'); app.innerHTML = `
     <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button>
       <div class="grow"><h1>${B.title}<small>${sub}</small></h1></div>
       <div class="pill coin" id="coins">🪙 ${store.coins}</div></div>
@@ -2774,9 +2836,9 @@ function finish(win, fled) {
     : win ? `${fmt(B.dmg)} vuruş yaptın (en az ${B.need} lazımdı).`
     : fled ? `${fmt(B.dmg)} vuruş yaptın ama yenmek için en az ${B.need} vuruş lazım. Bir daha dene, bu sefer yakalarsın! 💪`
     : `Üzülme! Her deneme seni güçlendirir. Bir daha dene! 💪`;
-  app.innerHTML = `
+  scr('result'); app.innerHTML = `
     <div class="result">
-      <div class="art">${win ? stage(130, 150) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}${mystery ? `<button class="mystery" id="mys"><span class="glow"></span><span class="box">${mysteryBox()}</span><span class="lbl">Gizemli Ödül</span></button>` : ''}</div>
+      <div class="art">${win ? (isLand() ? stage(190, 220) : stage(130, 150)) : `<div style="transform:scale(1.25);margin-top:24px">${B.mon.svg}</div>`}${mystery ? `<button class="mystery" id="mys"><span class="glow"></span><span class="box">${mysteryBox()}</span><span class="lbl">Gizemli Ödül</span></button>` : ''}</div>
       <h2>${arena ? `${B.kills} canavar yendin! ⚔️` : win ? (B.boss ? 'Boss yenildi! 🏆' : 'Canavar yenildi! 🎉') : fled ? 'Canavar kaçtı! 💨' : 'Bu sefer canavar kazandı'}</h2>
       ${arena ? '' : `<div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < stars ? '' : 'off'}">⭐</span>`).join('')}</div>`}
       <p>${msg}${record ? '<br><b>Yeni rekor!</b>' : ''}</p>
@@ -2803,9 +2865,9 @@ function finish(win, fled) {
 const CLOTH_VB = { tshirt: '30 54 60 66', sweat: '30 52 60 66', pants: '36 106 48 40', shoes: '36 122 48 28', board: '2 128 96 34' };
 function shop(tab) {
   const food = tab === 'food', slot = SHOP[tab], pid = PETS[store.eq.pet] ? store.eq.pet : '';
-  app.innerHTML = `
+  scr('shop'); app.innerHTML = `
     <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button><div class="grow"><h1>Dükkân<small>Altınlarınla Atlas'ı süsle, dostunu besle</small></h1></div>${LIMITS ? `<div class="pill stime" id="stime">⏳ ${shopLeftTxt()}</div>` : ''}<div class="pill coin">🪙 ${store.coins}</div></div>
-    <div class="shophero" id="sh">${stage(124, 150, { idle: true })}<span class="sh-hint">👆 Dokun: karakter ve sandık</span></div>
+    <div class="shophero" id="sh">${isLand() ? stage(200, 242, { idle: true }) : stage(124, 150, { idle: true })}<span class="sh-hint">👆 Dokun: karakter ve sandık</span></div>
     ${food && pid ? petBar() : ''}
     ${tab === 'pet' && pid ? `<button class="shop-rename" id="rename">✏️ ${escT(petName(pid))} · İsmini değiştir</button>` : ''}
     <div class="tabs">${Object.entries(SHOP).map(([k, s]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${s.label}</button>`).join('')}<button data-t="food" class="${food ? 'on' : ''}">Mama</button></div>
@@ -2882,7 +2944,7 @@ function inventory(back = 'hat', opt = {}) {
     }));
     const cells = Math.max(20, Math.ceil(items.length / 5) * 5);
     const pid = PETS[store.eq.pet] ? store.eq.pet : '';
-    app.innerHTML = `<div class="inv ${stashOpen ? 'open' : ''}">
+    scr('inv'); app.innerHTML = `<div class="inv ${stashOpen ? 'open' : ''}">
       <div class="inv-top"><button class="inv-x" id="ib">✕</button><h2>Atlas</h2><span class="inv-lv">${LIMITS ? `<span id="stime">⏳ ${shopLeftTxt()}</span> · ` : ''}⭐ ${totalStars()} · 🪙 ${store.coins}</span></div>
       <div class="doll">
         <div class="hero-big" id="hb"><div class="hb-st"></div>${pid ? `<div class="pname">${escT(petName(pid))}</div>` : ''}</div>
@@ -2903,10 +2965,11 @@ function inventory(back = 'hat', opt = {}) {
     $('#ib').onclick = () => { sndTap(); shop(back); };
     $('#bdg').onclick = () => { sndTap(); showBadges(); };
     $('#sb').onclick = () => { sndTap(); stashOpen = !stashOpen; msg = ''; render(); };
-    { const hb = $('#hb'), A = hb.clientWidth - 6, cols = app.querySelector('.doll .col').offsetHeight;
-      const H = Math.max(hb.clientHeight, cols) - (pid ? (stashOpen ? 64 : 104) : 24);
+    { const hb = $('#hb'), L = isLand(), cols = app.querySelector('.doll .col').offsetHeight;
+      const pw = L ? 150 : stashOpen ? 110 : 170, ph = Math.round(pw * .5);
+      const A = hb.clientWidth - 6 - (L && pid ? pw * .6 + 8 : 0);
+      const H = Math.max(hb.clientHeight, cols) - (pid && !L ? (stashOpen ? 64 : 104) : 24);
       const w = Math.max(110, Math.min(A, H / 1.23, 330)), h = Math.round(w * 1.23);
-      const pw = stashOpen ? 110 : 170, ph = Math.round(pw * .5);
       hb.querySelector('.hb-st').innerHTML = stage(Math.round(w), h, { idle: true, noPet: true });
       if (pid) hb.querySelector('.hb-st').insertAdjacentHTML('afterend', `<div class="hb-pet"><div class="stage" style="width:${Math.round(pw * .6)}px;height:${ph}px">${petHTML(pid, pw, ph)}</div></div>`); }
     app.querySelectorAll('.islot').forEach(b => b.onclick = () => { sndTap(); stashOpen = true; filter = 'slot:' + b.dataset.sk; msg = `<span style="color:#c7b377">${INV_SLOTS[b.dataset.sk].label}</span> için bir eşya seç`; render(); });
@@ -2953,7 +3016,7 @@ function parent() {
     return `<tr><td>${t.ic} ${t.name}</td><td class="r">${s.total}</td><td class="r" style="color:${pct === null ? '#999' : pct >= 80 ? 'var(--ok)' : pct >= 60 ? '#b07d00' : 'var(--bad)'}">${pct === null ? '–' : pct + '%'}</td><td class="r">${[1, 2, 3].reduce((a, d) => a + ((store.seen[t.id] || {})[d] || []).length, 0)}/${[1, 2, 3].reduce((a, d) => a + getPool(t.id)[d].length, 0)}</td><td class="r">${'★'.repeat(s.best) || '–'}</td></tr>`;
   }).join('')).join('');
   const weak = Object.entries(store.topics).filter(([, s]) => s.total >= 5 && s.right / s.total < .7).map(([id]) => TOPICS[id] && TOPICS[id].name).filter(Boolean);
-  app.innerHTML = `
+  scr('parent'); app.innerHTML = `
     <div class="parent">
       <div class="bar"><button class="iconbtn" id="back">🗺️</button><div class="grow"><h1>Veli Bölümü<small>Atlas'ın ilerlemesi</small></h1></div></div>
       <p>Her bölümde 10 soru gelir: ilk 4 kolay, sonraki 3 orta, son 3 zor. Her konunun 200 soruluk sabit havuzu vardır (70 kolay, 70 orta, 60 zor); görülen sorular hatırlanır, havuz bitmeden aynı soru gelmez. İlk denemedeki doğru tam vuruş, ikinci denemedeki doğru yarım vuruştur. 10 sorunun sonunda en az 6 vuruş varsa canavar yenilir, yoksa kaçar. Boss savaşı adanın konularından 12 zor sorudur, en az 8 vuruş gerekir. Bir ada, önceki adanın boss'u yenilmeden açılmaz. İki kez yanlışta doğru cevap ve açıklama gösterilir, bir kalp gider; 3 kalp biterse bölüm kaybedilir.</p>

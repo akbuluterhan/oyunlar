@@ -70,3 +70,8 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - Boss yenilince sonuç ekranında yere parlayan bir **Gizemli Ödül** kutusu düşer; ona dokunmadan devam düğmeleri çıkmaz.
 - Kutuya dokununca o adaya özel **Başarı Rozeti** kazanılır ("Sayı Ormanı Fatihi" gibi); tekrar yenilince ×2, ×3 diye artar.
 - Rozetler dükkânda Atlas'a dokunup açılan karakter ekranındaki 🏅 düğmesinden görülür.
+
+## Ekran yönü
+- Oyun hem dikey hem yatay oynanır (telefon döndürülünce düzen değişir; Android'de telefonun otomatik döndürme ayarına uyar).
+- Yatayda: savaşta sahne solda büyük, soru sağda; haritada bilgi paneli solda, harita sağda; dükkânda Atlas solda büyük, eşyalar sağda; sonuç ekranında Atlas solda, sonuçlar sağda; karakter ekranında sandık sağ yarıda açılır.
+- Dikeyde savaş sahnesi ekran boyuna göre büyür.
