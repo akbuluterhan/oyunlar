@@ -2786,7 +2786,18 @@ function confetti() {
 
 window.__MAT = { THEMES, TOPICS, store, startBattle, map, get B() { return B; } };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
-AVATAR.ready.then(() => { if (!app.innerHTML.trim()) map(); });
+AVATAR.ready.then(() => { if (!app.innerHTML.trim()) map(); setTimeout(namePrompt, 900); });
+// Yeni özellik hatırlatması: ismi olmayan dostlar için bir kez isim sor
+function namePrompt() {
+  const ids = Object.keys(PETS).filter(id => store.owned['pet:' + id] && !(id in store.petNames));
+  if (!ids.length || document.querySelector('.modal, .cine')) return;
+  const next = (k) => {
+    if (k >= ids.length) { if ($('#board.world')) map(); return; }
+    const id = ids[k], e = shopItem('pet', id).e;
+    askName(`🎉 Yeni özellik: Artık dostuna isim verebilirsin!<br>${e} ${PETS[id].name} için bir isim yaz:`, PETS[id].name, n => { store.petNames[id] = n; save(); sndCoin(); next(k + 1); });
+  };
+  next(0);
+}
 </script>
 </body>
 </html>
