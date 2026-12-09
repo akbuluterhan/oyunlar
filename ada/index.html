@@ -61,9 +61,9 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 
 /* ---------- start ---------- */
 #start { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5vw; padding-left: max(5vw, env(safe-area-inset-left)); padding-right: max(5vw, env(safe-area-inset-right)); }
-.hello { display: grid; justify-items: center; gap: 2vh; }
-.hello .avatar { width: min(46vh, 34vw); height: min(46vh, 34vw); animation: bob 2.4s ease-in-out infinite; }
-.hello h1 { margin: 0; font-size: min(13vh, 9vw); line-height: 1; color: var(--pink); text-shadow: 0 4px 0 #fff; letter-spacing: .02em; }
+.hello { display: grid; justify-items: center; gap: 1.5vh; }
+.hello .avatar { width: min(42vh, 30vw); height: min(42vh, 30vw); animation: bob 2.4s ease-in-out infinite; }
+.hello h1 { margin: 0; font-size: min(10vh, 7vw); line-height: 1; color: var(--pink); text-shadow: 0 4px 0 #fff; letter-spacing: .02em; }
 .modes { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 4vh 4vw; }
 .mode { border: 0; background: var(--card); border-radius: 28px; width: min(34vh, 22vw); height: min(34vh, 22vw); display: grid; place-items: center; padding: 8%; box-shadow: 0 7px 0 rgba(59,42,74,.15); transition: transform .12s; }
 .mode:active { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(59,42,74,.15); }
@@ -105,14 +105,18 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .opt.right { animation: yay .7s ease-out; box-shadow: 0 0 0 8px var(--good), 0 8px 0 rgba(59,42,74,.15); }
 .opt.fade { opacity: .25; }
 
-/* ---------- unicorn friend ---------- */
+/* ---------- animal friends (one new friend per finished round) ---------- */
 .friend { border: 0; padding: 0; border-radius: 50%; background: #efe3ff; box-shadow: 0 0 0 4px #fff, 0 5px 12px rgba(59,42,74,.2); display: block; flex: none; }
 .friend svg { width: 100%; height: 100%; display: block; }
 .hello { position: relative; }
-.hello .friend { position: absolute; width: min(22vh, 16vw); height: min(22vh, 16vw); right: -6%; top: 44%; animation: bob 2s .4s ease-in-out infinite; }
-.top .friend { width: min(15vh, 60px); height: min(15vh, 60px); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); }
+.friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh; max-width: min(84vh, 40vw); }
+.friends .friend { width: min(11.5vh, 8vw); height: min(11.5vh, 8vw); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); animation: bob 2.2s ease-in-out infinite; }
+.friends .friend:nth-child(2n) { animation-delay: .5s; }
+.friends .friend:nth-child(3n) { animation-delay: 1s; }
+.friends .friend.hop { animation: hop .6s ease-out; }
+.mini-friends { display: flex; gap: 6px; }
+.top .friend { width: min(13vh, 52px); height: min(13vh, 52px); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); }
 .top .friend.hop { animation: hop .6s .1s ease-out; }
-.hello .friend.hop { animation: hop .6s ease-out; }
 .party-in { position: relative; }
 .party-in .friend { position: absolute; width: min(24vh, 15vw); height: min(24vh, 15vw); left: max(-3vw, -20px); bottom: -2vh; animation: popIn .5s .35s cubic-bezier(.3,1.6,.5,1) both, jump .6s .9s ease-in-out infinite alternate; }
 .gift { display: flex; align-items: center; gap: 4vw; }
@@ -177,8 +181,8 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 <section class="screen" id="start">
   <div class="hello">
     <div class="avatar" data-avatar></div>
-    <button class="friend" data-friend id="startFriend" aria-label="Sparkle the unicorn" hidden></button>
     <h1>Ada</h1>
+    <div class="friends" id="friendRow"></div>
   </div>
   <div class="modes">
     <button class="mode" data-mode="colors" aria-label="Colors">
@@ -206,7 +210,7 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
       <svg viewBox="0 0 24 24" fill="none" stroke="#3b2a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
     </button>
     <div class="stars" id="stars"></div>
-    <div class="friend" data-friend id="miniFriend" hidden></div>
+    <div class="mini-friends" id="miniFriends"></div>
     <div class="avatar" data-avatar id="miniAvatar"></div>
   </div>
   <div class="play">
@@ -227,12 +231,12 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
   <div>
     <div class="party-in" id="partyIn">
       <div class="avatar" data-avatar></div>
-      <div class="friend" data-friend hidden></div>
+      <div class="friend" id="peekFriend" hidden></div>
       <div class="bubble"><b id="praiseBig">Yay!</b><span id="praiseSmall">Great job!</span></div>
     </div>
     <div class="gift" id="gift" hidden>
-      <div class="friend" data-friend-always></div>
-      <div class="bubble"><b>A new friend!</b><span>Sparkle the unicorn</span></div>
+      <div class="friend" id="giftFriend"></div>
+      <div class="bubble"><b>A new friend!</b><span id="giftName"></span></div>
     </div>
     <div class="party-btns" id="partyBtns" hidden>
       <button class="round again" id="againBtn" aria-label="Play again">
@@ -269,7 +273,7 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
       <button class="pill" data-len="10">10 questions</button>
     </div>
     <div class="row">
-      <span class="label">Friend</span>
+      <span class="label">Friends</span>
       <span id="friendInfo" style="color:var(--muted);font-size:14px"></span>
       <button class="pill" id="friendReset">Reset</button>
     </div>
@@ -339,9 +343,113 @@ function renderAvatars() {
 }
 renderAvatars();
 
-// ---------- unicorn friend (won by finishing the first round) ----------
-const FRIEND = "Sparkle";
-const UNICORN = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+// ---------- animal friends: a new one after every finished round ----------
+// Each animal: viewBox 0 0 200 200, drawn to sit inside a circle.
+const eyes = (x1, x2, y, r = 9) => `<ellipse cx="${x1}" cy="${y}" rx="${r * .85}" ry="${r}" fill="#2b2140"/><ellipse cx="${x2}" cy="${y}" rx="${r * .85}" ry="${r}" fill="#2b2140"/><circle cx="${x1 + 2.5}" cy="${y - 3.5}" r="${r * .33}" fill="#fff"/><circle cx="${x2 + 2.5}" cy="${y - 3.5}" r="${r * .33}" fill="#fff"/>`;
+const cheeks = (x1, x2, y) => `<circle cx="${x1}" cy="${y}" r="9" fill="#ff9fb8" opacity=".55"/><circle cx="${x2}" cy="${y}" r="9" fill="#ff9fb8" opacity=".55"/>`;
+const ANIMALS = {
+dog: `<svg viewBox="0 0 200 200">
+  <ellipse cx="44" cy="104" rx="20" ry="44" fill="#8b5a2b" transform="rotate(18 44 104)"/>
+  <ellipse cx="156" cy="104" rx="20" ry="44" fill="#8b5a2b" transform="rotate(-18 156 104)"/>
+  <ellipse cx="100" cy="106" rx="58" ry="56" fill="#e0a868"/>
+  <ellipse cx="78" cy="92" rx="16" ry="14" fill="#fff3e3"/>
+  <ellipse cx="100" cy="136" rx="34" ry="26" fill="#fff3e3"/>
+  ${eyes(80, 120, 96)}
+  <ellipse cx="100" cy="124" rx="12" ry="9" fill="#2b2140"/>
+  <path d="M100 132 v8 M88 142 q12 10 24 0" stroke="#2b2140" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M94 146 q6 14 12 0 z" fill="#ff7aa0"/>
+  ${cheeks(66, 134, 124)}
+</svg>`,
+cat: `<svg viewBox="0 0 200 200">
+  <path d="M46 92 L 52 30 L 96 64 Z M154 92 L 148 30 L 104 64 Z" fill="#f5a65b" stroke="#f5a65b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M58 76 L 60 46 L 84 64 Z M142 76 L 140 46 L 116 64 Z" fill="#ffc2d1"/>
+  <ellipse cx="100" cy="114" rx="64" ry="54" fill="#f5a65b"/>
+  <path d="M100 62 l-6 16 h12 z M78 66 l-2 12 M122 66 l2 12" stroke="#d9823a" stroke-width="5" stroke-linecap="round" fill="#d9823a"/>
+  <ellipse cx="100" cy="138" rx="30" ry="22" fill="#fff1e0"/>
+  ${eyes(78, 122, 108, 10)}
+  <path d="M93 128 h14 l-7 8 z" fill="#ff7aa0" stroke="#ff7aa0" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M100 136 q-6 10 -14 4 M100 136 q6 10 14 4" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M64 132 l-34 -6 M64 140 l-32 6 M136 132 l34 -6 M136 140 l32 6" stroke="#8a6a55" stroke-width="2.5" stroke-linecap="round"/>
+  ${cheeks(64, 136, 122)}
+</svg>`,
+dolphin: `<svg viewBox="0 0 200 200">
+  <path d="M10 170 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V200 H10 Z" fill="#9fd8ff"/>
+  <path d="M150 92 C 164 76, 170 60, 188 54 C 182 68, 184 80, 194 88 C 180 92, 168 98, 160 108 Z" fill="#3f9be0"/>
+  <path d="M106 66 C 112 42, 130 34, 146 34 C 134 48, 132 60, 134 74 Z" fill="#3f9be0"/>
+  <ellipse cx="104" cy="108" rx="66" ry="42" fill="#5bb8f0" transform="rotate(-14 104 108)"/>
+  <ellipse cx="94" cy="126" rx="50" ry="20" fill="#d4f0ff" transform="rotate(-14 94 126)"/>
+  <ellipse cx="38" cy="132" rx="24" ry="12" fill="#5bb8f0" transform="rotate(-14 38 132)"/>
+  <ellipse cx="36" cy="137" rx="18" ry="6" fill="#d4f0ff" transform="rotate(-14 36 137)"/>
+  <path d="M98 134 C 92 156, 104 168, 118 164 C 112 156, 110 146, 112 134 Z" fill="#3f9be0"/>
+  ${eyes(70, 70, 104, 8)}
+  <path d="M30 136 q20 8 36 -6" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="74" cy="122" r="7" fill="#ff9fb8" opacity=".5"/>
+  <circle cx="22" cy="80" r="5" fill="#bfe6ff"/><circle cx="34" cy="62" r="7" fill="#bfe6ff"/><circle cx="20" cy="44" r="4" fill="#bfe6ff"/>
+</svg>`,
+bunny: `<svg viewBox="0 0 200 200">
+  <ellipse cx="72" cy="52" rx="18" ry="48" fill="#fff" stroke="#eadff0" stroke-width="3" transform="rotate(-10 72 52)"/>
+  <ellipse cx="128" cy="52" rx="18" ry="48" fill="#fff" stroke="#eadff0" stroke-width="3" transform="rotate(10 128 52)"/>
+  <ellipse cx="72" cy="56" rx="8" ry="34" fill="#ffc2d6" transform="rotate(-10 72 56)"/>
+  <ellipse cx="128" cy="56" rx="8" ry="34" fill="#ffc2d6" transform="rotate(10 128 56)"/>
+  <ellipse cx="100" cy="128" rx="60" ry="54" fill="#fff" stroke="#eadff0" stroke-width="3"/>
+  ${eyes(78, 122, 120, 9)}
+  <ellipse cx="100" cy="142" rx="9" ry="6" fill="#ff7aa0"/>
+  <path d="M100 148 q-8 10 -16 4 M100 148 q8 10 16 4" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="93" y="152" width="14" height="12" rx="3" fill="#fff" stroke="#d8cde0" stroke-width="2"/>
+  ${cheeks(66, 134, 142)}
+</svg>`,
+panda: `<svg viewBox="0 0 200 200">
+  <circle cx="50" cy="58" r="24" fill="#2b2b33"/><circle cx="150" cy="58" r="24" fill="#2b2b33"/>
+  <ellipse cx="100" cy="112" rx="66" ry="60" fill="#fff" stroke="#e5e5ea" stroke-width="3"/>
+  <ellipse cx="74" cy="106" rx="18" ry="22" fill="#2b2b33" transform="rotate(20 74 106)"/>
+  <ellipse cx="126" cy="106" rx="18" ry="22" fill="#2b2b33" transform="rotate(-20 126 106)"/>
+  <circle cx="76" cy="104" r="7" fill="#fff"/><circle cx="124" cy="104" r="7" fill="#fff"/>
+  <circle cx="77" cy="105" r="4" fill="#2b2b33"/><circle cx="125" cy="105" r="4" fill="#2b2b33"/>
+  <ellipse cx="100" cy="132" rx="11" ry="8" fill="#2b2b33"/>
+  <path d="M100 140 q-8 10 -16 4 M100 140 q8 10 16 4" stroke="#2b2b33" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${cheeks(62, 138, 136)}
+</svg>`,
+lion: `<svg viewBox="0 0 200 200">
+  ${Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return `<circle cx="${(100 + Math.cos(a) * 66).toFixed(1)}" cy="${(106 + Math.sin(a) * 62).toFixed(1)}" r="26" fill="${i % 2 ? '#d9782a' : '#e98d35'}"/>`; }).join("")}
+  <circle cx="62" cy="62" r="14" fill="#f5c04a"/><circle cx="138" cy="62" r="14" fill="#f5c04a"/>
+  <circle cx="62" cy="62" r="7" fill="#e8a33a"/><circle cx="138" cy="62" r="7" fill="#e8a33a"/>
+  <ellipse cx="100" cy="108" rx="54" ry="52" fill="#f5c04a"/>
+  <ellipse cx="100" cy="134" rx="30" ry="20" fill="#fde7b0"/>
+  ${eyes(80, 120, 100, 9)}
+  <path d="M90 122 h20 l-10 10 z" fill="#8a4a2a" stroke="#8a4a2a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 132 q-8 10 -16 4 M100 132 q8 10 16 4" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${cheeks(66, 134, 124)}
+</svg>`,
+elephant: `<svg viewBox="0 0 200 200">
+  <ellipse cx="40" cy="100" rx="36" ry="46" fill="#9aa7c7"/><ellipse cx="160" cy="100" rx="36" ry="46" fill="#9aa7c7"/>
+  <ellipse cx="44" cy="102" rx="22" ry="32" fill="#f2b6c8"/><ellipse cx="156" cy="102" rx="22" ry="32" fill="#f2b6c8"/>
+  <ellipse cx="100" cy="100" rx="54" ry="54" fill="#b3bfdc"/>
+  <path d="M86 124 C 84 150, 88 172, 106 178 C 120 182, 128 172, 122 164 C 116 170, 108 166, 108 154 L 112 124 Z" fill="#b3bfdc"/>
+  ${eyes(80, 120, 96, 8)}
+  <path d="M72 140 q-4 10 4 18 M128 140 q4 10 -4 18" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  ${cheeks(68, 132, 118)}
+</svg>`,
+penguin: `<svg viewBox="0 0 200 200">
+  <ellipse cx="100" cy="112" rx="64" ry="72" fill="#2b2f45"/>
+  <path d="M100 70 C 80 48, 44 62, 50 100 C 52 130, 70 170, 100 176 C 130 170, 148 130, 150 100 C 156 62, 120 48, 100 70 Z" fill="#fff"/>
+  ${eyes(80, 120, 96, 8)}
+  <path d="M88 112 h24 l-12 14 z" fill="#ffa62b" stroke="#ffa62b" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="80" cy="186" rx="16" ry="7" fill="#ffa62b"/><ellipse cx="120" cy="186" rx="16" ry="7" fill="#ffa62b"/>
+  ${cheeks(66, 134, 116)}
+</svg>`,
+owl: `<svg viewBox="0 0 200 200">
+  <path d="M46 60 L 52 22 L 78 50 Z M154 60 L 148 22 L 122 50 Z" fill="#8a5a3a"/>
+  <ellipse cx="100" cy="110" rx="66" ry="72" fill="#a8704a"/>
+  <ellipse cx="100" cy="136" rx="40" ry="44" fill="#e9c9a0"/>
+  <path d="M84 126 q6 6 12 0 M104 126 q6 6 12 0 M74 146 q6 6 12 0 M94 146 q6 6 12 0 M114 146 q6 6 12 0" stroke="#c49a6c" stroke-width="3" fill="none"/>
+  <circle cx="72" cy="88" r="26" fill="#fff4d6"/><circle cx="128" cy="88" r="26" fill="#fff4d6"/>
+  <circle cx="72" cy="88" r="15" fill="#ffc93c"/><circle cx="128" cy="88" r="15" fill="#ffc93c"/>
+  <circle cx="72" cy="88" r="9" fill="#2b2140"/><circle cx="128" cy="88" r="9" fill="#2b2140"/>
+  <circle cx="75" cy="84" r="3.2" fill="#fff"/><circle cx="131" cy="84" r="3.2" fill="#fff"/>
+  <path d="M92 104 h16 l-8 14 z" fill="#ffa62b" stroke="#ffa62b" stroke-width="4" stroke-linejoin="round"/>
+</svg>`
+};
+ANIMALS.unicorn = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
   <path d="M150 122 C 178 110, 190 132, 178 150 C 172 160, 186 170, 176 180 C 168 166, 156 170, 150 158 Z" fill="#c79bf2"/>
   <path d="M152 126 C 170 120, 178 136, 170 148 C 166 154, 174 162, 168 168 C 162 158, 154 158, 152 150 Z" fill="#ff9ccf"/>
   <rect x="78" y="150" width="16" height="34" rx="8" fill="#fff" stroke="#e7dcf3" stroke-width="3"/>
@@ -371,11 +479,45 @@ const UNICORN = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
   <path d="M30 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd54a"/>
   <path d="M168 60 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#ff9ccf"/>
 </svg>`;
-let hasFriend = store.get("ada.friend", false);
+const FRIENDS = [
+  { id: "unicorn", kind: "a unicorn", name: "Sparkle", sound: "Neigh! Hee hee!", bg: "#efe3ff", pitch: 1.6 },
+  { id: "dog", kind: "a dog", name: "Buddy", sound: "Woof woof!", bg: "#ffe9d1", pitch: 1.2 },
+  { id: "cat", kind: "a cat", name: "Kitty", sound: "Meow!", bg: "#ffe3ec", pitch: 1.7 },
+  { id: "dolphin", kind: "a dolphin", name: "Splash", sound: "Eee eee!", bg: "#dff3ff", pitch: 1.8 },
+  { id: "bunny", kind: "a bunny", name: "Hoppy", sound: "Hop hop!", bg: "#e8f7e1", pitch: 1.7 },
+  { id: "panda", kind: "a panda", name: "Bamboo", sound: "I love bamboo!", bg: "#e6f4e6", pitch: 1.0 },
+  { id: "lion", kind: "a lion", name: "Leo", sound: "Roar!", bg: "#fff1cc", pitch: 0.8 },
+  { id: "elephant", kind: "an elephant", name: "Ellie", sound: "Toot toot!", bg: "#e6ebf7", pitch: 0.9 },
+  { id: "penguin", kind: "a penguin", name: "Pip", sound: "Squawk!", bg: "#dff3ff", pitch: 1.5 },
+  { id: "owl", kind: "an owl", name: "Hoot", sound: "Hoo hoo!", bg: "#f3e6d6", pitch: 1.1 }
+];
+// how many friends Ada has; the earlier version stored a single unicorn flag
+let friendCount = Math.min(FRIENDS.length, store.get("ada.friends", store.get("ada.friend", false) ? 1 : 0));
+const myFriends = () => FRIENDS.slice(0, friendCount);
+const animalName = f => `${f.name} the ${f.kind.replace(/^an? /, "")}`;
+function friendEl(f, tag = "div") {
+  const el = document.createElement(tag);
+  el.className = "friend";
+  el.style.background = f.bg;
+  el.innerHTML = ANIMALS[f.id];
+  el.setAttribute("aria-label", animalName(f));
+  return el;
+}
 function renderFriend() {
-  document.querySelectorAll("[data-friend]").forEach(el => { el.innerHTML = UNICORN; el.hidden = !hasFriend; });
-  document.querySelectorAll("[data-friend-always]").forEach(el => { el.innerHTML = UNICORN; });
-  const info = $("friendInfo"); if (info) info.textContent = hasFriend ? `${FRIEND} the unicorn is Ada's friend.` : "Not won yet (finish one round).";
+  const row = $("friendRow"); row.innerHTML = "";
+  myFriends().forEach(f => { const b = friendEl(f, "button"); b.addEventListener("click", () => greet(f, b)); row.appendChild(b); });
+  const mini = $("miniFriends"); mini.innerHTML = "";
+  myFriends().slice(-3).forEach(f => mini.appendChild(friendEl(f)));
+  const info = $("friendInfo");
+  if (info) info.textContent = friendCount ? `${friendCount} of ${FRIENDS.length}: ${myFriends().map(f => f.name).join(", ")}` : "None yet (finish a round).";
+}
+function greet(f, el) {
+  audio(); sfx.magic();
+  const r = el.getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + r.height / 2, 40);
+  el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
+  const lines = [`Hi ${NAME}! I am ${f.name}!`, `${f.sound} Let's play!`, `I love you, ${NAME}!`, f.sound, "You are my best friend!"];
+  say([{ text: lines[rand(lines.length)], lang: "en", pitch: f.pitch }]);
 }
 renderFriend();
 
@@ -616,7 +758,7 @@ function choose(btn, opt) {
     confetti(r.left + r.width / 2, r.top + r.height / 2, 70);
     lightStar(score); score++;
     $("miniAvatar").classList.remove("hop"); void $("miniAvatar").offsetWidth; $("miniAvatar").classList.add("hop");
-    if (hasFriend) { const f = $("miniFriend"); f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }
+    [...$("miniFriends").children].forEach(f => { f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); });
     // say the word again so she hears it once more, then the avatar cheers
     say([{ text: cap(String(K.word(q.target))) + "!", lang: "en", pause: 50 }], () => celebrate(score >= cfg.roundLen));
   } else {
@@ -636,6 +778,11 @@ function celebrate(final) {
   $("praiseSmall").textContent = small;
   $("partyBtns").hidden = true;
   $("partyIn").hidden = false; $("gift").hidden = true;
+  const peek = $("peekFriend");
+  if (friendCount) {
+    const f = myFriends()[rand(friendCount)];
+    peek.innerHTML = ANIMALS[f.id]; peek.style.background = f.bg; peek.hidden = false;
+  } else peek.hidden = true;
   $("party").classList.toggle("final", final);
   const party = $("party");
   // restart the pop-in animations
@@ -646,7 +793,7 @@ function celebrate(final) {
   const shownAt = Date.now();
   say(parts, () => {
     if (final) {
-      if (!hasFriend) setTimeout(revealFriend, 300);
+      if (friendCount < FRIENDS.length) setTimeout(revealFriend, 300);
       else $("partyBtns").hidden = false; // wait for a button
       return;
     }
@@ -655,19 +802,22 @@ function celebrate(final) {
   });
 }
 
-// First finished round: Sparkle the unicorn arrives and stays as Ada's friend.
+// Every finished round brings the next animal friend, who then stays.
 function revealFriend() {
-  hasFriend = true; store.set("ada.friend", true);
+  const f = FRIENDS[friendCount];
+  friendCount++; store.set("ada.friends", friendCount);
   renderFriend();
   $("partyIn").hidden = true;
+  const gf = $("giftFriend"); gf.innerHTML = ANIMALS[f.id]; gf.style.background = f.bg;
+  $("giftName").textContent = animalName(f);
   const g = $("gift"); g.hidden = true; void g.offsetWidth; g.hidden = false;
   sfx.magic();
   confetti(innerWidth / 3, innerHeight / 2, 120);
   setTimeout(() => confetti(innerWidth * 2 / 3, innerHeight / 3, 120), 600);
   say([
     { text: "Wow! A surprise!", lang: "en", pause: 250 },
-    { text: `You won a unicorn friend!`, lang: "en", pause: 400 },
-    { text: `Hi ${NAME}! I am ${FRIEND}. Let's play together!`, lang: "en", pitch: 1.6 }
+    { text: `You won ${f.kind}!`, lang: "en", pause: 400 },
+    { text: `${f.sound} Hi ${NAME}! I am ${f.name}. Let's be friends!`, lang: "en", pitch: f.pitch }
   ], () => { $("partyBtns").hidden = false; });
 }
 
@@ -700,15 +850,7 @@ document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () =
 }));
 $("speakBtn").addEventListener("click", () => { if (q && !busy) ask(); });
 $("homeBtn").addEventListener("click", goHome);
-$("startFriend").addEventListener("click", e => {
-  audio(); sfx.magic();
-  const r = e.currentTarget.getBoundingClientRect();
-  confetti(r.left + r.width / 2, r.top + r.height / 2, 50);
-  e.currentTarget.classList.remove("hop"); void e.currentTarget.offsetWidth; e.currentTarget.classList.add("hop");
-  const lines = [`Hi ${NAME}!`, "Let's play!", `I love you, ${NAME}!`, "Neigh! Hee hee!", "You are my best friend!"];
-  say([{ text: lines[rand(lines.length)], lang: "en", pitch: 1.6 }]);
-});
-$("friendReset").addEventListener("click", () => { hasFriend = false; store.set("ada.friend", false); renderFriend(); });
+$("friendReset").addEventListener("click", () => { friendCount = 0; store.set("ada.friends", 0); store.set("ada.friend", false); renderFriend(); });
 $("homeBtn2").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => startGame(mode));
 
