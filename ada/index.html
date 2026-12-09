@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fff4dc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ada Learns</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+/* Layout: landscape only. Start screen (avatar + 4 mode buttons) and game screen
+   (speaker on the left, 3 big choices on the right, stars on top, small avatar top-right).
+   A 4-year-old can't read, so everything the child needs is an icon or a sound. */
+:root {
+  --bg: #fff4dc;
+  --bg2: #ffe3b3;
+  --card: #ffffff;
+  --ink: #3b2a4a;
+  --muted: #8a7a96;
+  --sun: #ffc93c;
+  --sun-dark: #e0a100;
+  --good: #3dbb6b;
+  --pink: #ff6f91;
+  --sky: #5aa9ff;
+  --font: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(120% 120% at 20% 0%, var(--bg) 40%, var(--bg2) 100%);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+[hidden] { display: none !important; }
+button { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
+
+.screen {
+  position: fixed; inset: 0;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+/* ---------- avatar ---------- */
+.avatar { border-radius: 50%; overflow: hidden; background: #ffd9e6; box-shadow: 0 0 0 5px #fff, 0 6px 16px rgba(59,42,74,.25); flex: none; }
+.avatar svg, .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* ---------- start ---------- */
+#start { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5vw; padding-left: max(5vw, env(safe-area-inset-left)); padding-right: max(5vw, env(safe-area-inset-right)); }
+.hello { display: grid; justify-items: center; gap: 2vh; }
+.hello .avatar { width: min(46vh, 34vw); height: min(46vh, 34vw); animation: bob 2.4s ease-in-out infinite; }
+.hello h1 { margin: 0; font-size: min(13vh, 9vw); line-height: 1; color: var(--pink); text-shadow: 0 4px 0 #fff; letter-spacing: .02em; }
+.modes { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 4vh 4vw; }
+.mode { border: 0; background: var(--card); border-radius: 28px; width: min(34vh, 22vw); height: min(34vh, 22vw); display: grid; place-items: center; padding: 8%; box-shadow: 0 7px 0 rgba(59,42,74,.15); transition: transform .12s; }
+.mode:active { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(59,42,74,.15); }
+.mode svg { width: 100%; height: 100%; }
+.gear { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.6); display: grid; place-items: center; opacity: .7; }
+.gear svg { width: 26px; height: 26px; }
+
+/* ---------- game ---------- */
+#game { display: grid; grid-template-rows: auto 1fr; }
+.top { display: flex; align-items: center; gap: 12px; height: min(16vh, 64px); }
+.home { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.7); display: grid; place-items: center; flex: none; }
+.home svg { width: 24px; height: 24px; }
+.stars { flex: 1; display: flex; justify-content: center; gap: min(1.4vw, 10px); }
+.stars svg { width: min(9vh, 5vw); height: min(9vh, 5vw); transition: transform .3s; }
+.stars svg.on { animation: starIn .5s ease-out; }
+.stars svg path { fill: #ffffff; stroke: #e6d3b0; stroke-width: 3; stroke-linejoin: round; }
+.stars svg.on path { fill: var(--sun); stroke: var(--sun-dark); }
+.top .avatar { width: min(15vh, 60px); height: min(15vh, 60px); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); }
+.top .avatar.hop { animation: hop .6s ease-out; }
+
+.play { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4vw; min-height: 0; }
+.speak { width: min(42vh, 24vw); height: min(42vh, 24vw); border-radius: 50%; border: 0; background: var(--sun); box-shadow: 0 8px 0 var(--sun-dark), 0 0 0 0 rgba(255,201,60,.6); display: grid; place-items: center; position: relative; animation: invite 1.8s ease-in-out infinite; }
+.speak:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--sun-dark); }
+.speak svg { width: 62%; height: 62%; }
+.speak .w { opacity: .35; transition: opacity .2s; }
+.speak.talking { animation: none; }
+.speak.talking .w1 { animation: wave 0.9s infinite; }
+.speak.talking .w2 { animation: wave 0.9s .2s infinite; }
+.speak.talking .w3 { animation: wave 0.9s .4s infinite; }
+
+.choices { display: flex; justify-content: center; align-items: center; gap: 3vw; }
+.opt { --s: min(56vh, 21vw); width: var(--s); height: var(--s); border: 0; border-radius: 28px; background: var(--card); box-shadow: 0 8px 0 rgba(59,42,74,.15); padding: 7%; display: block; transition: opacity .3s, transform .15s; }
+.opt:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(59,42,74,.15); }
+.opt svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.opt.enter { animation: popIn .45s cubic-bezier(.3,1.6,.5,1) both; }
+.opt.enter:nth-child(2) { animation-delay: .08s; }
+.opt.enter:nth-child(3) { animation-delay: .16s; }
+.opt.wrong { animation: shake .45s; opacity: .3; pointer-events: none; }
+.opt.right { animation: yay .7s ease-out; box-shadow: 0 0 0 8px var(--good), 0 8px 0 rgba(59,42,74,.15); }
+.opt.fade { opacity: .25; }
+
+/* ---------- celebration ---------- */
+#party { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(255,244,220,.75); backdrop-filter: blur(3px); z-index: 5; }
+.party-in { display: flex; align-items: center; gap: 4vw; }
+.party-in .avatar { width: min(62vh, 40vw); height: min(62vh, 40vw); animation: popIn .5s cubic-bezier(.3,1.6,.5,1) both, jump .7s .5s ease-in-out infinite alternate; box-shadow: 0 0 0 8px #fff, 0 12px 30px rgba(59,42,74,.3); }
+.bubble { position: relative; background: #fff; border-radius: 32px; padding: 3vh 4vw; box-shadow: 0 8px 0 rgba(59,42,74,.12); animation: popIn .45s .2s cubic-bezier(.3,1.6,.5,1) both; text-align: center; }
+#party.final .party-in .avatar { width: min(52vh, 34vw); height: min(52vh, 34vw); }
+#party.final .bubble b { font-size: min(11vh, 6.5vw); }
+#party.final .party-btns { margin-top: 4vh; }
+.bubble { max-width: 46vw; }
+.bubble::before { content: ""; position: absolute; left: -22px; top: 50%; margin-top: -18px; border: 18px solid transparent; border-right: 24px solid #fff; border-left: 0; }
+.bubble b { display: block; font-size: min(15vh, 9vw); line-height: 1.05; color: var(--pink); }
+.bubble span { display: block; font-size: min(7vh, 4.2vw); color: var(--muted); margin-top: 1vh; }
+.party-btns { display: flex; gap: 3vw; justify-content: center; margin-top: 3vh; }
+.round { width: min(20vh, 12vw); height: min(20vh, 12vw); border-radius: 50%; border: 0; display: grid; place-items: center; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
+.round:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.round svg { width: 55%; height: 55%; }
+.round.again { background: var(--good); }
+.round.homeb { background: var(--sky); }
+
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+/* ---------- parent settings ---------- */
+#settings { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(59,42,74,.45); }
+.sheet { background: #fff; border-radius: 22px; padding: 18px 22px; width: min(92vw, 560px); max-height: 92vh; overflow: auto; display: grid; gap: 12px; font-size: 16px; }
+.sheet h2 { margin: 0; font-size: 22px; }
+.sheet p { margin: 0; color: var(--muted); font-size: 14px; }
+.sheet .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sheet .avatar { width: 72px; height: 72px; box-shadow: 0 0 0 3px #f0e4f5; }
+.pill { border: 2px solid #e5d9ec; background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 16px; }
+.pill.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pill.main { background: var(--good); color: #fff; border-color: var(--good); }
+.label { font-weight: 700; min-width: 7.5em; }
+
+/* ---------- rotate hint ---------- */
+#rotate { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; text-align: center; background: var(--bg); padding: 24px; }
+#rotate svg { width: 46vw; max-width: 220px; animation: turn 2.4s ease-in-out infinite; }
+#rotate p { font-size: 22px; margin: 16px 0 0; }
+@media (orientation: portrait) { #rotate { display: grid; } }
+
+@keyframes bob { 50% { transform: translateY(-8px) rotate(-2deg); } }
+@keyframes invite { 0%,100% { box-shadow: 0 8px 0 var(--sun-dark), 0 0 0 0 rgba(255,201,60,.55); } 50% { box-shadow: 0 8px 0 var(--sun-dark), 0 0 0 18px rgba(255,201,60,0); } }
+@keyframes wave { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes popIn { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-14px) rotate(-4deg); } 40% { transform: translateX(12px) rotate(3deg); } 60% { transform: translateX(-8px); } 80% { transform: translateX(6px); } }
+@keyframes yay { 0% { transform: scale(1); } 35% { transform: scale(1.15) rotate(-4deg); } 65% { transform: scale(.96) rotate(3deg); } 100% { transform: scale(1.05); } }
+@keyframes jump { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-4vh) rotate(3deg); } }
+@keyframes hop { 30% { transform: translateY(-10px) scale(1.15); } 60% { transform: translateY(0) scale(.95); } }
+@keyframes starIn { 0% { transform: scale(.3) rotate(-90deg); } 70% { transform: scale(1.4) rotate(10deg); } 100% { transform: scale(1); } }
+@keyframes turn { 0%,25% { transform: rotate(0); } 50%,75% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section class="screen" id="start">
+  <div class="hello">
+    <div class="avatar" data-avatar></div>
+    <h1>Ada</h1>
+  </div>
+  <div class="modes">
+    <button class="mode" data-mode="colors" aria-label="Colors">
+      <svg viewBox="0 0 100 100"><circle cx="32" cy="36" r="22" fill="#e53935"/><circle cx="68" cy="36" r="22" fill="#fdd835"/><circle cx="50" cy="68" r="22" fill="#1e88e5"/></svg>
+    </button>
+    <button class="mode" data-mode="shapes" aria-label="Shapes">
+      <svg viewBox="0 0 100 100"><polygon points="28,8 50,46 6,46" fill="#43a047" stroke="#43a047" stroke-width="5" stroke-linejoin="round"/><circle cx="72" cy="28" r="19" fill="#fb8c00"/><rect x="31" y="56" width="38" height="38" rx="4" fill="#8e24aa"/></svg>
+    </button>
+    <button class="mode" data-mode="numbers" aria-label="Numbers">
+      <svg viewBox="0 0 100 100"><text x="50" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="46"><tspan fill="#e53935">1</tspan><tspan fill="#1e88e5">2</tspan><tspan fill="#43a047">3</tspan></text></svg>
+    </button>
+    <button class="mode" data-mode="all" aria-label="Everything">
+      <svg viewBox="0 0 100 100"><circle cx="30" cy="30" r="18" fill="#f06292"/><polygon points="70,12 88,46 52,46" fill="#1e88e5" stroke="#1e88e5" stroke-width="5" stroke-linejoin="round"/><text x="30" y="88" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="36" fill="#43a047">5</text><path d="M70 56 l6 12 13 2 -9.5 9 2.5 13 -12-6.5 -12 6.5 2.5-13 -9.5-9 13-2z" fill="#ffc93c" stroke="#e0a100" stroke-width="3" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <button class="gear" id="gearBtn" aria-label="Ayarlar (ebeveyn)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#3b2a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game" hidden>
+  <div class="top">
+    <button class="home" id="homeBtn" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#3b2a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    </button>
+    <div class="stars" id="stars"></div>
+    <div class="avatar" data-avatar id="miniAvatar"></div>
+  </div>
+  <div class="play">
+    <button class="speak" id="speakBtn" aria-label="Listen">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#3b2a4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 38h14l20-16v56L28 62H14z" fill="#3b2a4a"/>
+        <path class="w w1" d="M60 40a14 14 0 0 1 0 20"/>
+        <path class="w w2" d="M69 31a26 26 0 0 1 0 38"/>
+        <path class="w w3" d="M78 22a38 38 0 0 1 0 56"/>
+      </svg>
+    </button>
+    <div class="choices" id="choices"></div>
+  </div>
+</section>
+
+<!-- CELEBRATION -->
+<div id="party" hidden>
+  <div>
+    <div class="party-in">
+      <div class="avatar" data-avatar></div>
+      <div class="bubble"><b id="praiseTr">Yuppi!</b><span id="praiseEn">Great job!</span></div>
+    </div>
+    <div class="party-btns" id="partyBtns" hidden>
+      <button class="round again" id="againBtn" aria-label="Play again">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <button class="round homeb" id="homeBtn2" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<!-- PARENT SETTINGS (Turkish, for the grown-up) -->
+<div id="settings" hidden>
+  <div class="sheet" lang="tr">
+    <h2>Ayarlar</h2>
+    <div class="row">
+      <span class="label">Avatar</span>
+      <div class="avatar" data-avatar></div>
+      <button class="pill" id="photoBtn">Fotoğraf seç</button>
+      <button class="pill" id="photoReset">Çizgi Ada</button>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+    </div>
+    <p>Fotoğraf sadece bu telefonda saklanır, bir yere gönderilmez. Yüzü ortalanmış bir fotoğraf en iyisi.</p>
+    <div class="row">
+      <span class="label">Sayılar</span>
+      <button class="pill" data-max="5">1 – 5</button>
+      <button class="pill" data-max="10">1 – 10</button>
+    </div>
+    <div class="row">
+      <span class="label">Tur uzunluğu</span>
+      <button class="pill" data-len="5">5 soru</button>
+      <button class="pill" data-len="10">10 soru</button>
+    </div>
+    <div class="row">
+      <span class="label">Ses testi</span>
+      <button class="pill" id="testVoice">Dinle</button>
+      <span id="voiceInfo" style="color:var(--muted);font-size:14px"></span>
+    </div>
+    <p>Ses gelmiyorsa: telefonun sesini aç, Ayarlar → Erişilebilirlik → Metin okuma (Google) motorunun yüklü olduğundan emin ol. Türkçe ses yoksa övgüler İngilizce söylenir.</p>
+    <div class="row" style="justify-content:flex-end"><button class="pill main" id="closeSettings">Tamam</button></div>
+  </div>
+</div>
+
+<!-- ROTATE HINT -->
+<div id="rotate" lang="tr">
+  <div>
+    <svg viewBox="0 0 100 100" fill="none" stroke="#3b2a4a" stroke-width="5" stroke-linejoin="round"><rect x="30" y="10" width="40" height="80" rx="8" fill="#fff"/><circle cx="50" cy="80" r="3" fill="#3b2a4a"/></svg>
+    <p>Telefonu yan çevir</p>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const NAME = "Ada";
+
+// ---------- storage ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const cfg = { maxNum: store.get("ada.maxNum", 10), roundLen: store.get("ada.roundLen", 10) };
+
+// ---------- avatar ----------
+const DRAWN_AVATAR = `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#ffd9e6"/>
+  <circle cx="32" cy="118" r="24" fill="#6b3f26"/>
+  <circle cx="168" cy="118" r="24" fill="#6b3f26"/>
+  <path d="M22 98 l-12 -10 4 20z M178 98 l12 -10 -4 20z" fill="#ff6f91"/>
+  <path d="M44 120 C 30 44, 170 44, 156 120 L 156 150 L 44 150 Z" fill="#6b3f26"/>
+  <path d="M60 200 C 60 170, 140 170, 140 200 Z" fill="#ff6f91"/>
+  <rect x="88" y="150" width="24" height="26" fill="#f6c9a5"/>
+  <ellipse cx="100" cy="116" rx="52" ry="54" fill="#f6c9a5"/>
+  <path d="M46 108 C 44 56, 156 56, 154 108 C 140 88, 122 78, 104 86 C 92 76, 64 84, 46 108 Z" fill="#6b3f26"/>
+  <ellipse cx="80" cy="116" rx="7" ry="9" fill="#2b1d16"/>
+  <ellipse cx="120" cy="116" rx="7" ry="9" fill="#2b1d16"/>
+  <circle cx="82.5" cy="112.5" r="2.6" fill="#fff"/>
+  <circle cx="122.5" cy="112.5" r="2.6" fill="#fff"/>
+  <circle cx="68" cy="136" r="10" fill="#ff8fa6" opacity=".55"/>
+  <circle cx="132" cy="136" r="10" fill="#ff8fa6" opacity=".55"/>
+  <path d="M82 138 Q100 160 118 138 Q100 146 82 138 Z" fill="#c2405a" stroke="#c2405a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M120 60 l18 -14 4 22z M120 60 l-4 -22 22 8z" fill="#ff6f91"/>
+  <circle cx="122" cy="58" r="6" fill="#ff3d6e"/>
+</svg>`;
+function renderAvatars() {
+  const photo = store.get("ada.photo", null);
+  document.querySelectorAll("[data-avatar]").forEach(el => {
+    el.innerHTML = photo ? `<img alt="${NAME}" src="${photo}">` : DRAWN_AVATAR;
+  });
+}
+renderAvatars();
+
+// ---------- sounds ----------
+let ac = null;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function tone(freq, t0, dur, type = "sine", vol = 0.18) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, a.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(vol, a.currentTime + t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+  o.connect(g).connect(a.destination);
+  o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.05);
+}
+const sfx = {
+  right() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, "triangle")); },
+  wrong() { tone(330, 0, 0.18, "sine", 0.14); tone(262, 0.16, 0.28, "sine", 0.14); },
+  fanfare() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.3, "triangle")); }
+};
+
+// ---------- speech ----------
+const synth = window.speechSynthesis || null;
+let voices = [];
+function loadVoices() { if (synth) voices = synth.getVoices() || []; updateVoiceInfo(); }
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+const norm = l => (l || "").replace("_", "-").toLowerCase();
+function pickVoice(prefix) {
+  const vs = voices.filter(v => norm(v.lang).startsWith(prefix));
+  if (!vs.length) return null;
+  const score = v => {
+    let s = 0; const l = norm(v.lang), n = v.name || "";
+    if (prefix === "en" && l === "en-us") s += 4;
+    if (prefix === "en" && l === "en-gb") s += 3;
+    if (/google/i.test(n)) s += 2;
+    if (/female|samantha|zira|aria|jenny|karen|serena|seda|yelda/i.test(n)) s += 2;
+    if (v.localService) s += 1;
+    return s;
+  };
+  return vs.slice().sort((a, b) => score(b) - score(a))[0];
+}
+function hasTurkish() { return voices.length ? !!pickVoice("tr") : true; } // empty list on some Androids: trust lang tag
+function updateVoiceInfo() {
+  const el = $("voiceInfo"); if (!el) return;
+  if (!synth) { el.textContent = "Bu tarayıcı konuşamıyor."; return; }
+  const en = pickVoice("en"), tr = pickVoice("tr");
+  el.textContent = voices.length ? `İngilizce: ${en ? "var" : "yok"} · Türkçe: ${tr ? "var" : "yok"}` : "";
+}
+
+let speakToken = 0;
+// parts: [{ text, lang: "en"|"tr", pause }]
+function say(parts, done) {
+  const token = ++speakToken;
+  const btn = $("speakBtn");
+  btn.classList.add("talking");
+  const finish = () => { if (token !== speakToken) return; btn.classList.remove("talking"); done && done(); };
+  if (!synth) { setTimeout(finish, 900); return; }
+  synth.cancel();
+  let i = 0;
+  const next = () => {
+    if (token !== speakToken) return;
+    if (i >= parts.length) { finish(); return; }
+    const p = parts[i++];
+    const u = new SpeechSynthesisUtterance(p.text);
+    const v = pickVoice(p.lang);
+    u.lang = v ? v.lang : (p.lang === "tr" ? "tr-TR" : "en-US");
+    if (v) u.voice = v;
+    u.rate = p.lang === "en" ? 0.82 : 0.95;
+    u.pitch = 1.15;
+    let over = false;
+    const end = () => { if (over) return; over = true; clearTimeout(t); setTimeout(next, p.pause ?? 150); };
+    const t = setTimeout(end, 1800 + p.text.length * 120); // onend is unreliable on some phones
+    u.onend = end; u.onerror = end;
+    synth.speak(u);
+  };
+  setTimeout(next, 80); // Chrome Android drops speak() right after cancel()
+}
+function hush() { speakToken++; if (synth) synth.cancel(); $("speakBtn").classList.remove("talking"); }
+
+// ---------- content ----------
+const COLORS = [
+  { id: "red", hex: "#e53935", dark: "#b71c1c" },
+  { id: "blue", hex: "#1e88e5", dark: "#0d5aa7" },
+  { id: "yellow", hex: "#fdd835", dark: "#c9a800" },
+  { id: "green", hex: "#43a047", dark: "#2a6f2e" },
+  { id: "orange", hex: "#fb8c00", dark: "#c06500" },
+  { id: "purple", hex: "#8e24aa", dark: "#5e1673" },
+  { id: "pink", hex: "#f48fb1", dark: "#d0628b" },
+  { id: "brown", hex: "#8d5a3b", dark: "#5e3a24" },
+  { id: "black", hex: "#2b2b2b", dark: "#000000" },
+  { id: "white", hex: "#ffffff", dark: "#bdbdbd" }
+];
+const SHAPE_FILLS = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#f06292"];
+
+function starPoints(cx, cy, R, r, n = 5) {
+  const pts = [];
+  for (let k = 0; k < n * 2; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / n, rad = k % 2 ? r : R;
+    pts.push((cx + rad * Math.cos(a)).toFixed(1) + "," + (cy + rad * Math.sin(a)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+const SHAPES = [
+  { id: "circle", a: "a circle", svg: '<circle cx="50" cy="50" r="40"/>' },
+  { id: "square", a: "a square", svg: '<rect x="14" y="14" width="72" height="72" rx="3"/>' },
+  { id: "triangle", a: "a triangle", svg: '<polygon points="50,10 92,86 8,86"/>' },
+  { id: "star", a: "a star", svg: `<polygon points="${starPoints(50, 54, 46, 19)}"/>` },
+  { id: "heart", a: "a heart", svg: '<path d="M50 88 C 20 66, 4 46, 16 26 C 27 9, 46 13, 50 30 C 54 13, 73 9, 84 26 C 96 46, 80 66, 50 88 Z"/>' },
+  { id: "rectangle", a: "a rectangle", svg: '<rect x="2" y="26" width="96" height="48" rx="3"/>' },
+  { id: "oval", a: "an oval", svg: '<ellipse cx="50" cy="50" rx="46" ry="29"/>' },
+  { id: "diamond", a: "a diamond", svg: '<polygon points="50,4 84,50 50,96 16,50"/>' }
+];
+const NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const NUM_FILLS = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#f06292", "#00897b", "#6d4c41", "#3949ab", "#c0ca33", "#d81b60"];
+
+function numberSvg(n) {
+  const fill = NUM_FILLS[n];
+  const dots = [];
+  const rows = n > 5 ? [5, n - 5] : [n];
+  rows.forEach((cnt, ri) => {
+    for (let k = 0; k < cnt; k++) {
+      const x = 50 + (k - (cnt - 1) / 2) * 15, y = 84 + ri * 15 - (rows.length - 1) * 6;
+      dots.push(`<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}"/>`);
+    }
+  });
+  const fs = n >= 10 ? 66 : 78;
+  const ty = rows.length > 1 ? 58 : 62;
+  return `<svg viewBox="0 0 100 100"><text x="50" y="${ty}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${fs}" fill="${fill}" stroke="#fff" stroke-width="2" paint-order="stroke">${n}</text>${dots.join("")}</svg>`;
+}
+
+const KINDS = {
+  colors: {
+    pool: () => COLORS,
+    key: c => c.id,
+    word: c => c.id,
+    ask: c => [`Find ${c.id}!`, `Where is ${c.id}?`, `Touch ${c.id}!`][rand(3)],
+    thatIs: c => `That's ${c.id}.`,
+    svg: c => `<svg viewBox="0 0 100 100"><path d="M50 8 C 74 8, 92 24, 92 48 C 92 74, 76 92, 50 92 C 24 92, 8 76, 8 50 C 8 26, 26 8, 50 8 Z" fill="${c.hex}" stroke="${c.dark}" stroke-width="4"/><ellipse cx="34" cy="30" rx="11" ry="7" fill="#fff" opacity="${c.id === "white" ? 0 : .35}" transform="rotate(-30 34 30)"/></svg>`
+  },
+  shapes: {
+    pool: () => SHAPES,
+    key: s => s.id,
+    word: s => s.id,
+    ask: s => [`Find the ${s.id}!`, `Where is the ${s.id}?`, `Touch the ${s.id}!`][rand(3)],
+    thatIs: s => `That's ${s.a}.`,
+    svg: (s, fill) => `<svg viewBox="0 0 100 100"><g fill="${fill}" stroke="${fill}" stroke-width="5" stroke-linejoin="round">${s.svg}</g></svg>`
+  },
+  numbers: {
+    pool: () => Array.from({ length: cfg.maxNum }, (_, i) => i + 1),
+    key: n => n,
+    word: n => NUM_WORDS[n],
+    ask: n => [`Find number ${NUM_WORDS[n]}!`, `Where is ${NUM_WORDS[n]}?`, `Touch number ${NUM_WORDS[n]}!`][rand(3)],
+    thatIs: n => `That's ${NUM_WORDS[n]}.`,
+    svg: n => numberSvg(n)
+  }
+};
+
+const PRAISE_TR = ["Yuppi!", "Yaşasın!", `Aferin ${NAME}!`, "Süpersin!", `Bravo ${NAME}!`, "Harikasın!"];
+const PRAISE_EN = ["Great job!", "Well done!", "You did it!", "Awesome!", "Super!", "Yes, that's right!"];
+
+// ---------- helpers ----------
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickOther = (arr, last) => { let p; let guard = 0; do { p = arr[rand(arr.length)]; } while (p === last && arr.length > 1 && guard++ < 20); return p; };
+
+// ---------- game state ----------
+let mode = "all", score = 0, q = null, busy = true, lastKey = {}, lastKind = null, lastPraise = -1;
+
+function buildStars() {
+  const box = $("stars"); box.innerHTML = "";
+  for (let i = 0; i < cfg.roundLen; i++) {
+    box.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100"><path d="M50 6 L63 36 L95 38 L70 59 L78 92 L50 74 L22 92 L30 59 L5 38 L37 36 Z"/></svg>`);
+  }
+}
+function lightStar(i) { const s = $("stars").children[i]; if (s) s.classList.add("on"); }
+
+function newQuestion() {
+  const kindName = mode === "all" ? pickOther(["colors", "shapes", "numbers"], lastKind) : mode;
+  lastKind = kindName;
+  const K = KINDS[kindName];
+  const pool = K.pool();
+  let target; let guard = 0;
+  do { target = pool[rand(pool.length)]; } while (K.key(target) === lastKey[kindName] && guard++ < 20);
+  lastKey[kindName] = K.key(target);
+  const others = shuffle(pool.filter(x => K.key(x) !== K.key(target))).slice(0, 2);
+  const opts = shuffle([target, ...others]);
+  const fill = SHAPE_FILLS[rand(SHAPE_FILLS.length)];
+  q = { K, target, opts, phrase: K.ask(target), misses: 0 };
+
+  const box = $("choices"); box.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt enter";
+    b.setAttribute("aria-label", String(K.word(o)));
+    b.innerHTML = K.svg(o, fill);
+    b.addEventListener("click", () => choose(b, o));
+    box.appendChild(b);
+  });
+  busy = false;
+  setTimeout(() => { if (q && !busy) ask(); }, 550);
+}
+function ask() { if (q) say([{ text: q.phrase, lang: "en" }]); }
+
+function choose(btn, opt) {
+  if (busy || !q) return;
+  const K = q.K;
+  if (K.key(opt) === K.key(q.target)) {
+    busy = true;
+    hush();
+    btn.classList.remove("enter"); btn.classList.add("right");
+    [...$("choices").children].forEach(c => { if (c !== btn) c.classList.add("fade"); });
+    sfx.right();
+    const r = btn.getBoundingClientRect();
+    confetti(r.left + r.width / 2, r.top + r.height / 2, 70);
+    lightStar(score); score++;
+    $("miniAvatar").classList.remove("hop"); void $("miniAvatar").offsetWidth; $("miniAvatar").classList.add("hop");
+    // say the word again so she hears it once more, then the avatar cheers
+    say([{ text: cap(String(K.word(q.target))) + "!", lang: "en", pause: 50 }], () => celebrate(score >= cfg.roundLen));
+  } else {
+    q.misses++;
+    btn.classList.remove("enter"); btn.classList.add("wrong");
+    sfx.wrong();
+    say([{ text: K.thatIs(opt), lang: "en", pause: 250 }, { text: q.phrase, lang: "en" }]);
+  }
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function celebrate(final) {
+  let i; do { i = rand(PRAISE_TR.length); } while (i === lastPraise); lastPraise = i;
+  const tr = final ? `Yaşasın! Hepsini bildin!` : PRAISE_TR[i];
+  const en = final ? `You are a star, ${NAME}!` : PRAISE_EN[rand(PRAISE_EN.length)];
+  $("praiseTr").textContent = tr;
+  $("praiseEn").textContent = en;
+  $("partyBtns").hidden = !final;
+  $("party").classList.toggle("final", final);
+  const party = $("party");
+  // restart the pop-in animations
+  party.hidden = true; void party.offsetWidth; party.hidden = false;
+  if (final) { sfx.fanfare(); confetti(innerWidth / 2, innerHeight / 3, 160); setTimeout(() => confetti(innerWidth / 4, innerHeight / 3, 90), 500); setTimeout(() => confetti(innerWidth * 3 / 4, innerHeight / 3, 90), 900); }
+  else confetti(innerWidth / 2, innerHeight / 2, 40);
+  const parts = hasTurkish()
+    ? [{ text: tr, lang: "tr", pause: 200 }, { text: en, lang: "en" }]
+    : [{ text: "Yay! " + en, lang: "en" }];
+  const shownAt = Date.now();
+  say(parts, () => {
+    if (final) return; // wait for a button
+    // keep the avatar on screen long enough to enjoy, even if speech ended early or failed
+    setTimeout(() => { party.hidden = true; newQuestion(); }, Math.max(450, 2600 - (Date.now() - shownAt)));
+  });
+}
+
+function startGame(m) {
+  mode = m; score = 0; lastKind = null; lastKey = {};
+  buildStars();
+  $("start").hidden = true; $("party").hidden = true; $("game").hidden = false;
+  busy = true;
+  setTimeout(newQuestion, 250);
+}
+function goHome() {
+  hush(); busy = true; q = null;
+  $("party").hidden = true; $("game").hidden = true; $("start").hidden = false;
+}
+
+function goFullscreen() {
+  const el = document.documentElement;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  if (!coarse || !document.fullscreenEnabled || document.fullscreenElement || !el.requestFullscreen) return;
+  el.requestFullscreen().then(() => {
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+  }).catch(() => {});
+}
+
+// ---------- wiring ----------
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => {
+  audio(); goFullscreen();
+  // speaking once inside the tap unlocks speech on mobile browsers
+  startGame(b.dataset.mode);
+}));
+$("speakBtn").addEventListener("click", () => { if (q && !busy) ask(); });
+$("homeBtn").addEventListener("click", goHome);
+$("homeBtn2").addEventListener("click", goHome);
+$("againBtn").addEventListener("click", () => startGame(mode));
+
+// settings
+function syncPills() {
+  document.querySelectorAll("[data-max]").forEach(b => b.classList.toggle("on", +b.dataset.max === cfg.maxNum));
+  document.querySelectorAll("[data-len]").forEach(b => b.classList.toggle("on", +b.dataset.len === cfg.roundLen));
+}
+$("gearBtn").addEventListener("click", () => { syncPills(); updateVoiceInfo(); $("settings").hidden = false; });
+$("closeSettings").addEventListener("click", () => { $("settings").hidden = true; });
+document.querySelectorAll("[data-max]").forEach(b => b.addEventListener("click", () => { cfg.maxNum = +b.dataset.max; store.set("ada.maxNum", cfg.maxNum); syncPills(); }));
+document.querySelectorAll("[data-len]").forEach(b => b.addEventListener("click", () => { cfg.roundLen = +b.dataset.len; store.set("ada.roundLen", cfg.roundLen); syncPills(); }));
+$("testVoice").addEventListener("click", () => say([{ text: "Hello Ada! Find red!", lang: "en", pause: 200 }, { text: "Yaşasın!", lang: "tr" }]));
+$("photoBtn").addEventListener("click", () => $("photoInput").click());
+$("photoReset").addEventListener("click", () => { try { localStorage.removeItem("ada.photo"); } catch (e) {} renderAvatars(); });
+$("photoInput").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const S = 320, c = document.createElement("canvas"); c.width = c.height = S;
+    const g = c.getContext("2d");
+    const side = Math.min(img.width, img.height);
+    // centre crop, nudged up a little: faces sit in the upper half of most photos
+    const sx = (img.width - side) / 2, sy = Math.max(0, (img.height - side) / 2 - (img.height > img.width ? side * 0.15 : 0));
+    g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+    URL.revokeObjectURL(url);
+    if (!store.set("ada.photo", c.toDataURL("image/jpeg", 0.85))) alert("Fotoğraf kaydedilemedi.");
+    renderAvatars();
+  };
+  img.src = url;
+  e.target.value = "";
+});
+
+// ---------- confetti ----------
+const cv = $("confetti"), cx = cv.getContext("2d");
+let bits = [], raf = 0;
+function sizeCanvas() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener("resize", sizeCanvas); sizeCanvas();
+const CONF = ["#e53935", "#fdd835", "#1e88e5", "#43a047", "#fb8c00", "#f06292", "#8e24aa"];
+function confetti(x, y, n) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 9;
+    bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 7 + Math.random() * 7, h: 4 + Math.random() * 5, c: CONF[rand(CONF.length)], life: 90 + rand(40) });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(b => b.life-- > 0 && b.y < innerHeight + 30);
+  for (const b of bits) {
+    b.vy += 0.32; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = Math.min(1, b.life / 30);
+    cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+  }
+  raf = bits.length ? requestAnimationFrame(tick) : 0;
+  if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+// stop talking when the app goes to the background
+document.addEventListener("visibilitychange", () => { if (document.hidden) hush(); });
+})();
+</script>
+</body>
+</html>
