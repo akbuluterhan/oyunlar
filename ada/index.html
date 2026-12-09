@@ -105,6 +105,20 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .opt.right { animation: yay .7s ease-out; box-shadow: 0 0 0 8px var(--good), 0 8px 0 rgba(59,42,74,.15); }
 .opt.fade { opacity: .25; }
 
+/* ---------- unicorn friend ---------- */
+.friend { border: 0; padding: 0; border-radius: 50%; background: #efe3ff; box-shadow: 0 0 0 4px #fff, 0 5px 12px rgba(59,42,74,.2); display: block; flex: none; }
+.friend svg { width: 100%; height: 100%; display: block; }
+.hello { position: relative; }
+.hello .friend { position: absolute; width: min(22vh, 16vw); height: min(22vh, 16vw); right: -6%; top: 44%; animation: bob 2s .4s ease-in-out infinite; }
+.top .friend { width: min(15vh, 60px); height: min(15vh, 60px); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); }
+.top .friend.hop { animation: hop .6s .1s ease-out; }
+.hello .friend.hop { animation: hop .6s ease-out; }
+.party-in { position: relative; }
+.party-in .friend { position: absolute; width: min(24vh, 15vw); height: min(24vh, 15vw); left: max(-3vw, -20px); bottom: -2vh; animation: popIn .5s .35s cubic-bezier(.3,1.6,.5,1) both, jump .6s .9s ease-in-out infinite alternate; }
+.gift { display: flex; align-items: center; gap: 4vw; }
+.gift .friend { width: min(64vh, 40vw); height: min(64vh, 40vw); box-shadow: 0 0 0 8px #fff, 0 12px 30px rgba(59,42,74,.3); animation: arrive 1s cubic-bezier(.3,1.5,.5,1) both, jump .7s 1s ease-in-out infinite alternate; }
+@keyframes arrive { 0% { transform: scale(0) rotate(-200deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+
 /* ---------- celebration ---------- */
 #party { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(255,244,220,.75); backdrop-filter: blur(3px); z-index: 5; }
 .party-in { display: flex; align-items: center; gap: 4vw; }
@@ -163,6 +177,7 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 <section class="screen" id="start">
   <div class="hello">
     <div class="avatar" data-avatar></div>
+    <button class="friend" data-friend id="startFriend" aria-label="Sparkle the unicorn" hidden></button>
     <h1>Ada</h1>
   </div>
   <div class="modes">
@@ -191,6 +206,7 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
       <svg viewBox="0 0 24 24" fill="none" stroke="#3b2a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
     </button>
     <div class="stars" id="stars"></div>
+    <div class="friend" data-friend id="miniFriend" hidden></div>
     <div class="avatar" data-avatar id="miniAvatar"></div>
   </div>
   <div class="play">
@@ -209,9 +225,14 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 <!-- CELEBRATION -->
 <div id="party" hidden>
   <div>
-    <div class="party-in">
+    <div class="party-in" id="partyIn">
       <div class="avatar" data-avatar></div>
+      <div class="friend" data-friend hidden></div>
       <div class="bubble"><b id="praiseBig">Yay!</b><span id="praiseSmall">Great job!</span></div>
+    </div>
+    <div class="gift" id="gift" hidden>
+      <div class="friend" data-friend-always></div>
+      <div class="bubble"><b>A new friend!</b><span>Sparkle the unicorn</span></div>
     </div>
     <div class="party-btns" id="partyBtns" hidden>
       <button class="round again" id="againBtn" aria-label="Play again">
@@ -246,6 +267,11 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
       <span class="label">Round</span>
       <button class="pill" data-len="5">5 questions</button>
       <button class="pill" data-len="10">10 questions</button>
+    </div>
+    <div class="row">
+      <span class="label">Friend</span>
+      <span id="friendInfo" style="color:var(--muted);font-size:14px"></span>
+      <button class="pill" id="friendReset">Reset</button>
     </div>
     <div class="row">
       <span class="label">Voice</span>
@@ -313,6 +339,46 @@ function renderAvatars() {
 }
 renderAvatars();
 
+// ---------- unicorn friend (won by finishing the first round) ----------
+const FRIEND = "Sparkle";
+const UNICORN = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M150 122 C 178 110, 190 132, 178 150 C 172 160, 186 170, 176 180 C 168 166, 156 170, 150 158 Z" fill="#c79bf2"/>
+  <path d="M152 126 C 170 120, 178 136, 170 148 C 166 154, 174 162, 168 168 C 162 158, 154 158, 152 150 Z" fill="#ff9ccf"/>
+  <rect x="78" y="150" width="16" height="34" rx="8" fill="#fff" stroke="#e7dcf3" stroke-width="3"/>
+  <rect x="130" y="150" width="16" height="34" rx="8" fill="#fff" stroke="#e7dcf3" stroke-width="3"/>
+  <rect x="78" y="174" width="16" height="10" rx="4" fill="#b98ae8"/>
+  <rect x="130" y="174" width="16" height="10" rx="4" fill="#b98ae8"/>
+  <ellipse cx="116" cy="138" rx="46" ry="30" fill="#fff" stroke="#e7dcf3" stroke-width="3"/>
+  <path d="M70 100 C 78 120, 92 128, 104 122 L 100 96 Z" fill="#fff"/>
+  <ellipse cx="76" cy="78" rx="38" ry="34" fill="#fff" stroke="#e7dcf3" stroke-width="3"/>
+  <ellipse cx="50" cy="94" rx="24" ry="19" fill="#ffe1ee" stroke="#f4c6da" stroke-width="3"/>
+  <circle cx="42" cy="92" r="2.6" fill="#d77aa0"/>
+  <path d="M48 104 q6 5 12 0" stroke="#d77aa0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M90 50 L 104 24 L 108 56 Z" fill="#fff" stroke="#e7dcf3" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M96 48 L 103 34 L 105 52 Z" fill="#ffc6de"/>
+  <path d="M64 50 L 62 6 L 82 46 Z" fill="#ffd54a" stroke="#e8a800" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M65 38 L 76 33 M64 26 L 72 22" stroke="#e8a800" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="104" cy="58" r="14" fill="#ff9ccf"/>
+  <circle cx="112" cy="76" r="14" fill="#c79bf2"/>
+  <circle cx="114" cy="96" r="13" fill="#8fd3ff"/>
+  <circle cx="108" cy="114" r="12" fill="#ff9ccf"/>
+  <circle cx="84" cy="48" r="11" fill="#c79bf2"/>
+  <circle cx="70" cy="46" r="9" fill="#8fd3ff"/>
+  <ellipse cx="74" cy="76" rx="7.5" ry="9" fill="#2b2140"/>
+  <circle cx="77" cy="72" r="3" fill="#fff"/>
+  <path d="M66 66 q-4 -5 -9 -5" stroke="#2b2140" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="86" cy="90" r="7" fill="#ffb3cc" opacity=".7"/>
+  <path d="M30 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd54a"/>
+  <path d="M168 60 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#ff9ccf"/>
+</svg>`;
+let hasFriend = store.get("ada.friend", false);
+function renderFriend() {
+  document.querySelectorAll("[data-friend]").forEach(el => { el.innerHTML = UNICORN; el.hidden = !hasFriend; });
+  document.querySelectorAll("[data-friend-always]").forEach(el => { el.innerHTML = UNICORN; });
+  const info = $("friendInfo"); if (info) info.textContent = hasFriend ? `${FRIEND} the unicorn is Ada's friend.` : "Not won yet (finish one round).";
+}
+renderFriend();
+
 // ---------- sounds ----------
 let ac = null;
 function audio() {
@@ -333,6 +399,7 @@ function tone(freq, t0, dur, type = "sine", vol = 0.18) {
 const sfx = {
   right() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, "triangle")); },
   wrong() { tone(330, 0, 0.18, "sine", 0.14); tone(262, 0.16, 0.28, "sine", 0.14); },
+  magic() { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(f, i * 0.07, 0.35, "sine", 0.12)); },
   fanfare() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.3, "triangle")); }
 };
 
@@ -393,7 +460,7 @@ function say(parts, done) {
       const t = setTimeout(end, 2500 + p.text.length * 120);
       const id = "u" + (++uttSeq);
       nativeDone[id] = end;
-      try { native.speak(p.text, "en-US", 0.85, 1.15, id); } catch (e) { end(); }
+      try { native.speak(p.text, "en-US", 0.85, p.pitch || 1.15, id); } catch (e) { end(); }
       return;
     }
     const u = new SpeechSynthesisUtterance(p.text);
@@ -401,7 +468,7 @@ function say(parts, done) {
     u.lang = v ? v.lang : "en-US";
     if (v) u.voice = v;
     u.rate = 0.82;
-    u.pitch = 1.15;
+    u.pitch = p.pitch || 1.15;
     let over = false;
     const end = () => { if (over) return; over = true; clearTimeout(t); setTimeout(next, p.pause ?? 150); };
     const t = setTimeout(end, 1800 + p.text.length * 120); // onend is unreliable on some phones
@@ -549,6 +616,7 @@ function choose(btn, opt) {
     confetti(r.left + r.width / 2, r.top + r.height / 2, 70);
     lightStar(score); score++;
     $("miniAvatar").classList.remove("hop"); void $("miniAvatar").offsetWidth; $("miniAvatar").classList.add("hop");
+    if (hasFriend) { const f = $("miniFriend"); f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }
     // say the word again so she hears it once more, then the avatar cheers
     say([{ text: cap(String(K.word(q.target))) + "!", lang: "en", pause: 50 }], () => celebrate(score >= cfg.roundLen));
   } else {
@@ -566,7 +634,8 @@ function celebrate(final) {
   const small = final ? `You did it, ${NAME}! You are a star!` : PRAISE_SMALL[rand(PRAISE_SMALL.length)];
   $("praiseBig").textContent = big;
   $("praiseSmall").textContent = small;
-  $("partyBtns").hidden = !final;
+  $("partyBtns").hidden = true;
+  $("partyIn").hidden = false; $("gift").hidden = true;
   $("party").classList.toggle("final", final);
   const party = $("party");
   // restart the pop-in animations
@@ -576,10 +645,30 @@ function celebrate(final) {
   const parts = [{ text: big, lang: "en", pause: 150 }, { text: small, lang: "en" }];
   const shownAt = Date.now();
   say(parts, () => {
-    if (final) return; // wait for a button
+    if (final) {
+      if (!hasFriend) setTimeout(revealFriend, 300);
+      else $("partyBtns").hidden = false; // wait for a button
+      return;
+    }
     // keep the avatar on screen long enough to enjoy, even if speech ended early or failed
     setTimeout(() => { party.hidden = true; newQuestion(); }, Math.max(450, 2600 - (Date.now() - shownAt)));
   });
+}
+
+// First finished round: Sparkle the unicorn arrives and stays as Ada's friend.
+function revealFriend() {
+  hasFriend = true; store.set("ada.friend", true);
+  renderFriend();
+  $("partyIn").hidden = true;
+  const g = $("gift"); g.hidden = true; void g.offsetWidth; g.hidden = false;
+  sfx.magic();
+  confetti(innerWidth / 3, innerHeight / 2, 120);
+  setTimeout(() => confetti(innerWidth * 2 / 3, innerHeight / 3, 120), 600);
+  say([
+    { text: "Wow! A surprise!", lang: "en", pause: 250 },
+    { text: `You won a unicorn friend!`, lang: "en", pause: 400 },
+    { text: `Hi ${NAME}! I am ${FRIEND}. Let's play together!`, lang: "en", pitch: 1.6 }
+  ], () => { $("partyBtns").hidden = false; });
 }
 
 function startGame(m) {
@@ -611,6 +700,15 @@ document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () =
 }));
 $("speakBtn").addEventListener("click", () => { if (q && !busy) ask(); });
 $("homeBtn").addEventListener("click", goHome);
+$("startFriend").addEventListener("click", e => {
+  audio(); sfx.magic();
+  const r = e.currentTarget.getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + r.height / 2, 50);
+  e.currentTarget.classList.remove("hop"); void e.currentTarget.offsetWidth; e.currentTarget.classList.add("hop");
+  const lines = [`Hi ${NAME}!`, "Let's play!", `I love you, ${NAME}!`, "Neigh! Hee hee!", "You are my best friend!"];
+  say([{ text: lines[rand(lines.length)], lang: "en", pitch: 1.6 }]);
+});
+$("friendReset").addEventListener("click", () => { hasFriend = false; store.set("ada.friend", false); renderFriend(); });
 $("homeBtn2").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => startGame(mode));
 
@@ -619,7 +717,7 @@ function syncPills() {
   document.querySelectorAll("[data-max]").forEach(b => b.classList.toggle("on", +b.dataset.max === cfg.maxNum));
   document.querySelectorAll("[data-len]").forEach(b => b.classList.toggle("on", +b.dataset.len === cfg.roundLen));
 }
-$("gearBtn").addEventListener("click", () => { syncPills(); updateVoiceInfo(); $("settings").hidden = false; });
+$("gearBtn").addEventListener("click", () => { renderFriend(); syncPills(); updateVoiceInfo(); $("settings").hidden = false; });
 $("closeSettings").addEventListener("click", () => { $("settings").hidden = true; });
 document.querySelectorAll("[data-max]").forEach(b => b.addEventListener("click", () => { cfg.maxNum = +b.dataset.max; store.set("ada.maxNum", cfg.maxNum); syncPills(); }));
 document.querySelectorAll("[data-len]").forEach(b => b.addEventListener("click", () => { cfg.roundLen = +b.dataset.len; store.set("ada.roundLen", cfg.roundLen); syncPills(); }));
