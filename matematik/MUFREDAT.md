@@ -110,6 +110,6 @@ Oyunun 6 adası, programın 2. sınıf 6 temasıyla aynıdır. Programda olup ek
 ## Boss ödülleri ve güç eşyaları
 - Boss yenilince adanın **Başarı Rozeti** doğrudan verilir.
 - Ayrıca %50 ihtimalle yere **Gizemli Ödül** düşer. Dokununca %50 **saldırı gücü**, %50 **kalkan** çıkar.
-- Saldırı gücü (Ateş Topu / Yıldırım / Buz Kristali, yalnız görünüş farklı): doğru cevapta çift vuruş, 3 hak.
+- Saldırı gücü (yalnız görünüş farklı; doğru cevapta çift vuruş, 3 hak): **Yürüyen Ateş** (alev yerden ilerleyip canavara ulaşır), **Kar Fırtınası** (canavarın tepesinde bulut, üstüne buz kristalleri yağar), **Elektro Şok** (asanın ucundan canavara şimşek akar).
 - Kalkan (Gökkuşağı / Şövalye / Kristal, yalnız görünüş farklı): yanlış cevapta Atlas'ı korur, kalp gitmez; 3 darbede kırılır.
 - Savaşa girerken eşyalardan en fazla biri seçilir (ya kalkan ya saldırı); savaş içinde değiştirilemez. Kullanılmayan haklar sonraki savaşlara kalır.

@@ -252,6 +252,12 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .pp.atk { border-color: #ffb27a; background: #fff4ea; } .pp.def { border-color: #9ee7ff; background: #eefaff; }
 .pp-e { font-size: 2rem; } .pp-t { flex: 1; display: flex; flex-direction: column; line-height: 1.2; } .pp-t b { font-size: 1rem; } .pp-t small { font-weight: 700; opacity: .75; font-size: .8rem; } .pp-n { color: #e0a100; letter-spacing: 2px; }
 .pw-big { font-size: 4.2rem; width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, #fff) 0%, transparent 70%); animation: badgeIn .7s cubic-bezier(.2,1.6,.4,1); }
+.flame { position: absolute; z-index: 7; pointer-events: none; line-height: 1; }
+.zap { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 6px #4cc9f0); }
+.mon.shock .idle { animation: shockM .11s steps(2) infinite; filter: brightness(1.8) drop-shadow(0 0 10px #fff6a0); }
+@keyframes shockM { 50% { transform: translateX(3px); } }
+.mon.frozen .idle { filter: hue-rotate(150deg) saturate(.5) brightness(1.4) drop-shadow(0 0 8px #a0e7ff); }
+.mon.burn .idle { filter: sepia(.6) saturate(2.2) hue-rotate(-20deg) brightness(1.1) drop-shadow(0 0 10px #ff6b35); }
 .petfx { position: absolute; z-index: 9; pointer-events: none; transform-origin: 50% 100%; }
 .petfx .pi, .petfx svg { width: 100%; height: 100%; display: block; }
 .shield { position: absolute; z-index: 10; font-size: 2.6rem; pointer-events: none; filter: drop-shadow(0 0 10px #7fd8ff); }
@@ -3307,7 +3313,20 @@ async function attack(dmg = 1, final = false, boost = null) {
   // 2) Fırlatma
   hero.classList.remove('charge'); hero.classList.add('attack'); sndWhoosh();
   await wait(130); if (gone()) return; [sx, sy] = tipAt();
-  if (boost) comboText(`${boost.e} GÜÇLÜ ATIŞ!`); else if (big && !final) comboText('SÜPER SALDIRI!');
+  if (boost && SPECIAL[boost.id]) {
+    comboText(`${boost.e} ${boost.name.toLocaleUpperCase('tr')}!`);
+    await SPECIAL[boost.id]({ sx, sy, tx, ty, mr, sr, mon, gone }); if (gone()) return;
+    hero.classList.remove('attack');
+    impact(tx, ty, true); sndHit();
+    mon.classList.remove('hit'); void mon.offsetWidth; mon.classList.add('hit');
+    FX_OVR = null;
+    B.hp = Math.max(0, B.hp - dmg); updateHud(); floatText(`-${dmg} 💥`);
+    hero.classList.add('hop');
+    await wait(560); if (gone()) return;
+    mon.classList.remove('hit', 'shock', 'frozen', 'burn'); hero.classList.remove('hop');
+    return;
+  }
+  if (big && !final) comboText('SÜPER SALDIRI!');
   // Güçlü saldırıda 3 atış üç ayrı rotadan: yüksek kavis, dümdüz, alttan dalga
   const routes = shots === 1 ? [-48] : [-150, -6, 95];
   const flights = routes.map((arc, i) => fly(sx, sy, tx + (i - 1) * 10, ty + (i - 1) * 12, big, i * 130, arc));
@@ -3326,6 +3345,73 @@ async function attack(dmg = 1, final = false, boost = null) {
   await wait(560); if (gone()) return;
   mon.classList.remove('hit'); hero.classList.remove('hop');
 }
+
+// Saldırı güçlerinin özel animasyonları
+const SPECIAL = {
+  // Yürüyen Ateş: asadan yere inen alev, yerde ilerleyerek canavara gider
+  async ates({ sx, sy, mr, sr, mon, gone }) {
+    const gy = groundY(), x0 = sx, x1 = mr.left - sr.left + mr.width * .5;
+    const drop = fx('proj', sx, sy); drop.textContent = '🔥';
+    await new Promise(r => { const a = drop.animate([{ transform: 'translate(-50%,-50%) scale(.6)' }, { transform: `translate(-50%,-50%) translate(${18}px,${gy - sy - 14}px) scale(1.1)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = r; });
+    drop.remove(); if (gone()) return;
+    tone([180, 240, 320, 420], .06, 'sawtooth', .03);
+    const steps = 16, ms = 760;
+    for (let i = 0; i <= steps; i++) {
+      if (gone()) return;
+      const x = x0 + 18 + (x1 - x0 - 18) * i / steps, sz = 26 + i * 1.6;
+      const f = fx('flame', x, gy, `font-size:${sz}px`); f.textContent = '🔥';
+      anim(f, [{ transform: 'translate(-50%,-90%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1.15)', opacity: 1, offset: .25 },
+        { transform: 'translate(-50%,-115%) scale(.9)', opacity: .9, offset: .6 }, { transform: 'translate(-50%,-150%) scale(.3)', opacity: 0 }], 620, 'ease-out');
+      if (i % 3 === 0) dust(x, gy, 2, 12, 14, 8, 400);
+      await wait(ms / steps);
+    }
+    mon.classList.add('burn');
+    for (let k = 0; k < 6; k++) { const f = fx('flame', x1 + rnd(-mr.width * .35, mr.width * .35), gy, `font-size:${rnd(30, 46)}px`); f.textContent = '🔥';
+      anim(f, [{ transform: 'translate(-50%,-90%) scale(.3)', opacity: 0 }, { transform: `translate(-50%,-${rnd(140, 220)}%) scale(1.2)`, opacity: 1, offset: .4 }, { transform: 'translate(-50%,-260%) scale(.4)', opacity: 0 }], 700); }
+  },
+  // Kar Fırtınası: canavarın tepesinde bulut, üstüne buz kristalleri yağar
+  async buz({ mr, sr, mon, gone }) {
+    const cx = mr.left - sr.left + mr.width / 2, top = mr.top - sr.top;
+    const cl = fx('flame', cx, Math.max(30, top - 26), 'font-size:74px;filter:drop-shadow(0 0 10px #a0e7ff)'); cl.textContent = '☁️';
+    anim(cl, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .15 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .85 }, { transform: 'translate(-50%,-60%) scale(1.2)', opacity: 0 }], 1350);
+    tone([1568, 1318, 1175, 1046], .06, 'sine', .05);
+    await wait(200); if (gone()) return;
+    for (let i = 0; i < 22; i++) {
+      const x = cx + rnd(-mr.width * .45, mr.width * .45), y0 = Math.max(30, top - 20), y1 = top + mr.height * rnd(35, 85) / 100;
+      const c = fx('flame', x, y0, `font-size:${rnd(16, 30)}px`); c.textContent = pick(['❄️', '❄️', '🧊', '✦']); c.style.color = '#bdefff';
+      anim(c, [{ transform: 'translate(-50%,-50%) rotate(0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(40deg) scale(1)', opacity: 1, offset: .2 },
+        { transform: `translate(-50%,-50%) translate(${rnd(-10, 10)}px,${y1 - y0}px) rotate(200deg) scale(.9)`, opacity: 1, offset: .9 }, { transform: `translate(-50%,-50%) translate(0,${y1 - y0}px) scale(1.6)`, opacity: 0 }], 520, 'ease-in');
+      if (i === 8) mon.classList.add('frozen');
+      if (i % 4 === 0) tone([2093], .03, 'triangle', .02);
+      await wait(42);
+    }
+    await wait(420);
+  },
+  // Elektro Şok: asanın ucundan canavara titreşen şimşek
+  async yildirim({ sx, sy, tx, ty, mon, gone }) {
+    const sc = $('.scene'), NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'zap');
+    sc.appendChild(svg);
+    const bolt = () => { const n = 9, pts = [[sx, sy]];
+      for (let i = 1; i < n; i++) { const t = i / n; pts.push([sx + (tx - sx) * t + rnd(-8, 8), sy + (ty - sy) * t + rnd(-22, 22)]); }
+      pts.push([tx, ty]); return pts.map(p => p.join(',')).join(' '); };
+    const lines = [['#4cc9f0', 12, .45], ['#fff6a0', 5, 1], ['#ffffff', 2, 1]].map(([c, w, o]) => { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('fill', 'none'); l.setAttribute('stroke', c); l.setAttribute('stroke-width', w); l.setAttribute('stroke-linejoin', 'round'); l.setAttribute('opacity', o); svg.appendChild(l); return l; });
+    const br = document.createElementNS(NS, 'polyline'); br.setAttribute('fill', 'none'); br.setAttribute('stroke', '#fff6a0'); br.setAttribute('stroke-width', 2); svg.appendChild(br);
+    mon.classList.add('shock');
+    for (let k = 0; k < 12; k++) {
+      if (gone()) { svg.remove(); return; }
+      const p = bolt(); lines.forEach(l => l.setAttribute('points', p));
+      const q = p.split(' '), j = q[rnd(3, 6)].split(',').map(Number);
+      br.setAttribute('points', `${j[0]},${j[1]} ${j[0] + rnd(10, 30)},${j[1] + rnd(-30, 30)} ${j[0] + rnd(20, 50)},${j[1] + rnd(-40, 40)}`);
+      svg.style.opacity = k % 3 === 2 ? .35 : 1;
+      if (k % 2 === 0) tone([rnd(90, 140), rnd(1200, 1800)], .025, 'square', .01);
+      if (k % 3 === 0) { const sp = fx('pt star', tx + rnd(-20, 20), ty + rnd(-20, 20), 'color:#fff6a0'); sp.textContent = '⚡';
+        anim(sp, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${rnd(-40, 40)}px,${rnd(-40, 40)}px) scale(.3)`, opacity: 0 }], 400); }
+      await wait(55);
+    }
+    svg.remove();
+  },
+};
 
 function groundY() { const sr = $('.scene').getBoundingClientRect(), m = $('.mon-spot') || $('#stage'); return m ? m.getBoundingClientRect().bottom - sr.top - 4 : sr.height - 18; }
 function dust(x, y, n, size, spread, up, ms) {
@@ -3724,13 +3810,14 @@ setInterval(() => {
    Her türün 3 görünümü var; etkileri aynı. Savaşa girerken en fazla biri seçilir. */
 const POWER_N = 3;
 const POWERS = {
-  ates: { k: 'atk', name: 'Ateş Topu', e: '🔥', cols: ['#ff6b35', '#ffd166', '#e63946'] },
-  yildirim: { k: 'atk', name: 'Yıldırım', e: '⚡', cols: ['#ffe066', '#4cc9f0', '#ffffff'] },
-  buz: { k: 'atk', name: 'Buz Kristali', e: '❄️', cols: ['#a0e7ff', '#4cc9f0', '#ffffff'] },
+  ates: { k: 'atk', name: 'Yürüyen Ateş', e: '🔥', cols: ['#ff6b35', '#ffd166', '#e63946'] },
+  yildirim: { k: 'atk', name: 'Elektro Şok', e: '⚡', cols: ['#ffe066', '#4cc9f0', '#ffffff'] },
+  buz: { k: 'atk', name: 'Kar Fırtınası', e: '❄️', cols: ['#a0e7ff', '#4cc9f0', '#ffffff'] },
   gokkusagi: { k: 'def', name: 'Gökkuşağı Kalkanı', e: '🌈', c: '#ff8fab' },
   sovalye: { k: 'def', name: 'Şövalye Kalkanı', e: '🛡️', c: '#9fb3c8' },
   kristal: { k: 'def', name: 'Kristal Kalkan', e: '💎', c: '#b388ff' },
 };
+Object.entries(POWERS).forEach(([k, v]) => { v.id = k; });
 const powerDesc = P => P.k === 'atk' ? `Saldırı gücü: doğru cevapta <b>çift vuruş</b> (${POWER_N} kez)` : `Kalkan: yanlış cevapta Atlas'ı korur, <b>${POWER_N} darbede</b> kırılır`;
 function usePowerItem() {
   const it = B && B.power; if (!it) return null;
