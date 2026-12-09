@@ -231,12 +231,15 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene .combo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #e63985, 0 0 12px #e63985; pointer-events: none; opacity: 0; }
 .scene .combo.show { animation: combo 1s forwards; }
 @keyframes combo { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
-.proj { position: absolute; font-size: 2rem; line-height: 1; pointer-events: none; z-index: 3; filter: drop-shadow(0 0 6px #fff); }
-.pt { position: absolute; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; z-index: 2; transform: translate(-50%, -50%); }
+.petfx { position: absolute; z-index: 9; pointer-events: none; transform-origin: 50% 100%; }
+.petfx .pi, .petfx svg { width: 100%; height: 100%; display: block; }
+.shield { position: absolute; z-index: 10; font-size: 2.6rem; pointer-events: none; filter: drop-shadow(0 0 10px #7fd8ff); }
+.proj { position: absolute; font-size: 2rem; line-height: 1; pointer-events: none; z-index: 7; filter: drop-shadow(0 0 6px #fff); }
+.pt { position: absolute; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; z-index: 6; transform: translate(-50%, -50%); }
 .pt.star { background: none; width: auto; height: auto; font-size: 1.2rem; font-weight: 900; line-height: 1; }
-.ring { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 4px solid; pointer-events: none; z-index: 2; }
+.ring { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 4px solid; pointer-events: none; z-index: 6; }
 .flash { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 40%, transparent 70%); pointer-events: none; z-index: 2; }
-.glow { position: absolute; width: 46px; height: 46px; border-radius: 50%; pointer-events: none; z-index: 2; }
+.glow { position: absolute; width: 46px; height: 46px; border-radius: 50%; pointer-events: none; z-index: 6; }
 .scene.quake { animation: quake .3s; }
 .scene.quake.big { animation: quake .45s; }
 @keyframes quake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
@@ -266,6 +269,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .dmg.heal { color: #ffe08a; text-shadow: 0 2px 0 #8a6100; }
 @keyframes up { 0% { opacity: 0; transform: translateY(6px) scale(.4); } 20% { opacity: 1; transform: translateY(-6px) scale(1.35); } 40% { transform: translateY(-12px) scale(1); } 100% { opacity: 0; transform: translateY(-46px); } }
 .hero.attack { transform: translateX(26px) rotate(7deg); transition: transform .12s; }
+.hero .warm { transform-box: view-box; transform-origin: 76px 76px; transition: transform .14s ease-out; }
+.hero.charge .warm { transform: rotate(-28deg); transition-duration: .25s; }
+.hero.attack .warm { transform: rotate(52deg); }
 .hero.hurt { animation: hurt .5s; }
 @keyframes hurt { 0%,100% { transform: none; filter: none; } 20% { transform: translateX(-10px); filter: drop-shadow(0 0 8px red) saturate(2); } 50% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
 .mon.hit { animation: hit .5s; transform-origin: 50% 100%; }
@@ -1883,10 +1889,15 @@ function topSVG(it, pid = '') {
 function armsSVG(top, wand) {
   const R = 'M76 76 Q92 80 98 66', L = 'M44 76 Q32 88 36 100', skin = '#e6b48a';
   const long = ['hood', 'dino', 'space'].includes(top.pat) ? top.c : null;
-  let s = `<path d="${R}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/><path d="${L}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
-  if (!long) s += `<path d="M76 76 Q82 79 86 78" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M44 76 Q40 80 39 84" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
-  s += `<line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/><text x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>`;
-  s += long ? `<circle cx="98" cy="66" r="4.6" fill="${skin}"/><circle cx="36" cy="100" r="4.6" fill="${skin}"/>` : '';
+  let s = `<path d="${L}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  if (!long) s += `<path d="M44 76 Q40 80 39 84" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+  if (long) s += `<circle cx="36" cy="100" r="4.6" fill="${skin}"/>`;
+  // Sağ kol + asa: saldırıda omuzdan öne doğru uzanır
+  s += `<g class="warm"><circle cx="76" cy="76" r="0.1" fill="none"/><path d="${R}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  if (!long) s += `<path d="M76 76 Q82 79 86 78" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+  s += `<line x1="98" y1="66" x2="106" y2="44" stroke="#7a4b24" stroke-width="4" stroke-linecap="round"/><text class="wtip" x="104" y="44" text-anchor="middle" font-size="18">${wand.e}</text>`;
+  if (long) s += `<circle cx="98" cy="66" r="4.6" fill="${skin}"/>`;
+  s += `</g>`;
   return s;
 }
 function heroSVG(eq = store.eq, w = 104, h = 128, avatar = AVATAR.ok, vb = '-8 -10 136 160') {
@@ -3087,12 +3098,57 @@ async function judge(q, ok, reveal, retry) {
   const st = tstat(q.topic); st.total++; save();
   sndBad();
   $('#card').classList.add('shake'); setTimeout(() => $('#card') && $('#card').classList.remove('shake'), 400);
-  await monsterPush(); if (gone()) return;
-  B.hearts--; updateHud();
+  const guard = petGuard();
+  if (guard) { await petProtect(guard); if (gone()) return; }
+  else { await monsterPush(); if (gone()) return; B.hearts--; updateHud(); }
   reveal(); $('#qarea').classList.add('reveal');
   await wait(2200); if (gone()) return;
   if (q.moved) return; q.moved = true;
   B.hearts > 0 ? afterAnswer(0) : finish(false);
+}
+
+// Dost en az %70 toksa, yanlış cevapta %12 ihtimalle araya girip Atlas'ı korur (kalp gitmez)
+const GUARD_CHANCE = .12;
+function petGuard() {
+  const pid = store.eq.pet; if (!PETS[pid]) return null;
+  const el = $('#stage .pet'); if (!el) return null;
+  if (petState(pid).full < 70 || Math.random() >= GUARD_CHANCE) return null;
+  return { pid, el };
+}
+async function petProtect({ pid, el }) {
+  const ms = $('.mon-spot'), hero = $('#hero'), mon = $('#mon'), scene = $('.scene');
+  const tok = B, gone = () => B !== tok || !$('.scene');
+  const sr = scene.getBoundingClientRect(), pr = el.getBoundingClientRect(), hr = hero.getBoundingClientRect(), mr = mon.getBoundingClientRect();
+  const w = pr.width, h = pr.height, gy = groundY();
+  const c = fx('petfx', pr.left - sr.left, pr.top - sr.top, `width:${w}px;height:${h}px`); c.innerHTML = `<div class="pi">${PETS[pid].svg}</div>`;
+  el.style.visibility = 'hidden';
+  // Dost, Atlas ile canavarın arasına zıplar
+  const bx = hr.right - sr.left + 6 - (pr.left - sr.left), by = gy - h - (pr.top - sr.top);
+  c.animate([{ transform: 'none' }, { transform: `translate(${bx * .5}px,${Math.min(by, 0) - 60}px)`, offset: .5 }, { transform: `translate(${bx}px,${by}px) scale(1.45)` }],
+    { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
+  sndWhoosh();
+  const stop = Math.max(0, mr.left - (hr.right + 6 + w * 1.22) + 34);
+  ms.style.zIndex = 8; mon && mon.classList.add('laugh');
+  ms.animate([{ transform: 'none' }, { transform: 'translateX(24px)', offset: .25, easing: 'ease-in' }, { transform: `translateX(${-stop}px)`, offset: .55 },
+    { transform: `translateX(${-stop + 60}px) rotate(6deg)`, offset: .68 }, { transform: 'none' }], { duration: 1300 });
+  await wait(330); if (gone()) return; mon && mon.classList.remove('laugh');
+  await wait(390); if (gone()) return;
+  // Çarpışma: kalkan parlar, dost yerinden oynamaz, canavar geri seker
+  sndThud(); tone([660, 990, 1320], .08, 'sine', .08);
+  const cx = hr.right - sr.left + 6 + w / 2, cy = gy - h * .72;
+  const ring = fx('ring', cx, cy, 'border-color:#7fd8ff');
+  anim(ring, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 }], 520);
+  const sh = fx('shield', cx, cy); sh.textContent = '🛡️';
+  anim(sh, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1, offset: .3 }, { transform: 'translate(-50%,-60%) scale(1.1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-80%) scale(1)', opacity: 0 }], 1000);
+  c.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.12,.9)' }, { transform: 'none' }], { duration: 260 });
+  comboText(`🛡️ ${petName(pid)} korudu!`);
+  await wait(700); if (gone()) return;
+  // Dost yerine döner
+  const back = c.animate([{ transform: `translate(${bx}px,${by}px) scale(1.45)` }, { transform: `translate(${bx * .5}px,${Math.min(by, 0) - 50}px)`, offset: .5 }, { transform: 'none' }],
+    { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
+  await new Promise(r => { back.onfinish = r; setTimeout(r, 450); });
+  c.remove(); el.style.visibility = ''; ms.style.zIndex = '';
+  petAct(el, 'cheer');
 }
 
 // Yanlış cevap: canavar koşup Atlas'ı iter, Atlas sendeler ama düşmez
@@ -3164,18 +3220,17 @@ function anim(el, frames, ms, easing = 'ease-out') {
 const sndCharge = () => tone([392, 523, 659, 784], .08, 'sine', .05);
 const sndWhoosh = () => tone([880, 660, 440], .07, 'sawtooth', .04);
 
-function fly(sx, sy, tx, ty, big, delay) {
+function fly(sx, sy, tx, ty, big, delay, arc = -48) {
   return new Promise(res => setTimeout(() => {
     const cols = fxColors();
     const p = fx('proj', sx, sy); p.textContent = shopItem('wand', store.eq.wand).e;
     if (big) p.style.fontSize = '2.6rem';
     const dx = tx - sx, dy = ty - sy;
     const T = 'translate(-50%,-50%)';
-    const a = p.animate([
-      { transform: `${T} translate(0,0) rotate(0) scale(.5)` },
-      { transform: `${T} translate(${dx * .5}px,${dy * .5 - 48}px) rotate(360deg) scale(1.25)`, offset: .5 },
-      { transform: `${T} translate(${dx}px,${dy}px) rotate(720deg) scale(1)` },
-    ], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+    // Kavisli yol (ikinci dereceden Bézier), arc tepe noktasının sapması
+    const pts = [0, .2, .4, .6, .8, 1].map(t => [dx * t, dy * t + arc * 4 * t * (1 - t)]);
+    const a = p.animate(pts.map(([x, y], i) => ({ transform: `${T} translate(${x}px,${y}px) rotate(${i * 144}deg) scale(${i === 0 ? .5 : i === 5 ? 1 : 1.2})`, offset: i / 5 })),
+      { duration: Math.abs(arc) > 60 ? 520 : 420, easing: 'ease-in', fill: 'forwards' });
     const trail = setInterval(() => {
       const sr = $('.scene') && $('.scene').getBoundingClientRect(), pr = p.getBoundingClientRect();
       if (!sr) return;
@@ -3209,7 +3264,9 @@ async function attack(dmg = 1, final = false) {
   const hero = $('#hero'), mon = $('#mon'), scene = $('.scene'), tok = B;
   const gone = () => B !== tok || !$('.scene');
   const sr = scene.getBoundingClientRect(), hr = hero.getBoundingClientRect(), mr = mon.getBoundingClientRect();
-  const sx = hr.left - sr.left + hr.width * .88, sy = hr.top - sr.top + hr.height * .3;
+  const tipAt = () => { const t = hero.querySelector('.wtip'); if (!t) return [hr.left - sr.left + hr.width * .88, hr.top - sr.top + hr.height * .3];
+    const r = t.getBoundingClientRect(); return [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; };
+  let [sx, sy] = tipAt();
   const tx = mr.left - sr.left + mr.width * .5, ty = mr.top - sr.top + mr.height * .48;
   const big = final || (dmg >= 1 && B.combo >= 3), shots = big ? 3 : 1;
   // 1) Güç toplama: asa parlar, Atlas geri çekilir
@@ -3219,8 +3276,11 @@ async function attack(dmg = 1, final = false) {
   await wait(300); if (gone()) return;
   // 2) Fırlatma
   hero.classList.remove('charge'); hero.classList.add('attack'); sndWhoosh();
+  await wait(130); if (gone()) return; [sx, sy] = tipAt();
   if (big && !final) comboText('SÜPER SALDIRI!');
-  const flights = Array.from({ length: shots }, (_, i) => fly(sx, sy + (i - 1) * (big ? 10 : 0), tx, ty, big, i * 120));
+  // Güçlü saldırıda 3 atış üç ayrı rotadan: yüksek kavis, dümdüz, alttan dalga
+  const routes = shots === 1 ? [-48] : [-150, -6, 95];
+  const flights = routes.map((arc, i) => fly(sx, sy, tx + (i - 1) * 10, ty + (i - 1) * 12, big, i * 130, arc));
   await flights[0]; if (gone()) return;
   hero.classList.remove('attack');
   // 3) Vuruş
