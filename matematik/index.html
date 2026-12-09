@@ -494,7 +494,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.fs .hero-spot .stage { position: relative; left: auto; bottom: auto; zoom: var(--sk, 1); }
 .scene.fs .mon-spot { position: absolute; right: 4%; bottom: calc(var(--g) - 8px); z-index: 2; }
 .scene.fs .mon-spot .mon { position: relative; right: auto; bottom: auto; zoom: var(--sk, 1); }
-.scene.fs .bt-back { position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 10px); z-index: 6; width: 50px; height: 50px; font-size: 1.3rem; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.scene.fs .bt-back { display: grid; place-items: center; padding: 0; position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 10px); z-index: 6; width: 50px; height: 50px; font-size: 1.3rem; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
 .scene.fs .bt-coin { position: absolute; right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 12px); z-index: 6; font-size: 1.2rem; padding: 7px 16px; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
 .scene.fs .lives { left: calc(env(safe-area-inset-left) + 72px); top: calc(env(safe-area-inset-top) + 20px); font-size: 1.5rem; z-index: 6; }
 .scene.fs .hp { right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 66px); width: 22%; min-width: 150px; z-index: 6; }
@@ -2897,7 +2897,7 @@ function renderBattle(enter) {
     <div class="scene fs" style="background:${is.sky}">
       ${battleBG(is, look)}
       <div class="ground" style="--gc:${is.ground}"><i class="grass"></i></div>
-      <button class="iconbtn bt-back" id="back" aria-label="Durdur">⏸</button>
+      <button class="iconbtn bt-back" id="back" aria-label="Çıkış"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8"/><path d="M11 12h10"/><path d="M17 8l4 4-4 4"/></svg></button>
       <div class="lives" id="lives"></div>
       <div class="pill coin bt-coin" id="coins">🪙 ${store.coins}</div>
       <div class="hp"><div class="nm" id="mname">${B.mon.name}</div><div class="tr"><div class="fl" id="hpbar"></div>${B.plan ? `<div class="mk" style="left:${(B.maxHp - B.need) / B.maxHp * 100}%"></div>` : ''}</div>
@@ -2980,7 +2980,7 @@ function showQ(q) {
     </div>
     <div class="qbot ${q.kind} ${pic ? 'pic' : ''}">
       ${q.kind === 'choice' ? `<div class="choices ${layout} n${q.choices.length}">${q.choices.map((c, i) => `<button class="ch ${chCls}" data-i="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
-      ${q.kind === 'number' ? `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">✓</button></div>` : ''}
+      ${q.kind === 'number' ? `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="0">0</button><button class="del" data-d="del">⌫</button><button class="go" data-d="ok">✓</button></div>` : ''}
       ${q.kind === 'order' ? `<div class="choices n${q.items.length}">${q.items.map((c, i) => `<button class="ch" data-i="${i}">${c}</button>`).join('')}<button class="ch undo" id="undo">⌫</button></div>` : ''}
     </div>
     <div id="fb"></div>`;
