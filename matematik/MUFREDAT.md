@@ -38,7 +38,7 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - Her tema bir **ada**, her konu adada bir **bölüm**. Ana ekranda tek bir dünya haritası var: altı ada yalnızca adı ve boss'uyla görünür, aralarında kesikli gemi rotası var. Bir adaya dokununca adanın iç haritası açılır; bölümler numaralı duraklar olarak bir patika üzerinde dizilir, en tepede boss bekler. Her adanın boss'u, adadaki bütün bölümler geçilmeden açılmaz. Bir ada, önceki adanın **boss**'u yenilmeden açılmaz; boss yenilip “Gemiye bin”e basılınca yaklaşık 14 saniyelik bir ara sahne oynar (Atlas limandan büyük ahşap kalyona biner, direğe tırmanır, dürbünle yeni adayı ve boss'unu görür, “🎯 HEDEF: …” yazısı çıkar; “Geç ⏭” ile atlanabilir). Ardından tam ekran bir yolculuk sahnesi gelir: kalkılan ada sol üstte, hedef ada sağ altta durur; kalyon aradaki rotada hafif bir S çizerek ilerler, arada küçük balıklar sudan zıplar. Sonra dünya haritasına dönülür ve yeni ada açılır.
 - Her konunun **200 soruluk** sabit havuzu var: 70 kolay, 70 orta, 60 zor. Görülen sorular hatırlanır, havuz bitmeden aynı soru tekrar gelmez.
 - Her bölüm **10 soru**: ilk 4 kolay, sonraki 3 orta, son 3 (8., 9., 10.) zor. Ekranda zorluk etiketi görünür.
-- Her doğru cevap canavara **bir vuruş** yapar. Yanlış cevapta canavar Atlas'ı iter (Atlas sendeler, düşmez), **bir kalp gider**, doğru cevap gösterilir ve sıradaki soruya geçilir; ikinci deneme yoktur. Dost en az %70 toksa, yanlış cevapta %12 ihtimalle araya girip Atlas'ı korur; o zaman kalp gitmez. Üst üste 3 doğruda (ve son vuruşta) Atlas'ın asası 3 atışı üç ayrı rotadan (yüksek kavis, düz, alttan) gönderir. 10 sorunun sonunda en az **6 vuruş** varsa Atlas son vuruşu yapar ve canavar yenilir; yoksa canavar **kaçar**.
+- Her doğru cevap canavara **bir vuruş** yapar. Yanlış cevapta canavar Atlas'ı iter (Atlas sendeler, düşmez), **bir kalp gider**, doğru cevap gösterilir ve sıradaki soruya geçilir; ikinci deneme yoktur. Dost en az %70 toksa, yanlış cevapta %25 ihtimalle araya girip Atlas'ı korur; o zaman kalp gitmez. Üst üste 3 doğruda (ve son vuruşta) Atlas'ın asası 3 atışı üç ayrı rotadan (yüksek kavis, düz, alttan) gönderir. 10 sorunun sonunda en az **6 vuruş** varsa Atlas son vuruşu yapar ve canavar yenilir; yoksa canavar **kaçar**.
 - **Boss** savaşı adanın konularından yalnızca **zor** 12 sorudur; en az 8 vuruş gerekir.
 - İki kez yanlışta canavar vurur, Atlas **bir kalp** kaybeder; doğru cevap ve kısa açıklama gösterilir. 3 kalp bitince bölüm kaybedilir.
 - **Yıldız**: bölümde 9+ vuruş 3 yıldız, 7½+ vuruş 2 yıldız, diğer kazanışlar 1 yıldız (boss: 11+ / 9½+).
@@ -106,3 +106,10 @@ Oyunun 6 adası, programın 2. sınıf 6 temasıyla aynıdır. Programda olup ek
 - **Toplama-çıkarma ilişkisi ve eşitlik (Eksik Sayıyı Bul):** ters işlem, "a + b = c + ?", "a × b = c + ?", eşitlik doğru mu (MAT.2.2.3, MAT.2.2.6).
 - **Kütle ve uzunluk tahmini, gram (Tartma, Uzunluk):** "yaklaşık ne kadar?", gramla tartılanlar (MAT.2.1.11).
 - **Şekillerin yönü/büyüklüğü (Geometrik Şekiller):** döndürülen/küçültülen şeklin adı değişmez (MAT.2.3.4).
+
+## Boss ödülleri ve güç eşyaları
+- Boss yenilince adanın **Başarı Rozeti** doğrudan verilir.
+- Ayrıca %50 ihtimalle yere **Gizemli Ödül** düşer. Dokununca %50 **saldırı gücü**, %50 **kalkan** çıkar.
+- Saldırı gücü (Ateş Topu / Yıldırım / Buz Kristali, yalnız görünüş farklı): doğru cevapta çift vuruş, 3 hak.
+- Kalkan (Gökkuşağı / Şövalye / Kristal, yalnız görünüş farklı): yanlış cevapta Atlas'ı korur, kalp gitmez; 3 darbede kırılır.
+- Savaşa girerken eşyalardan en fazla biri seçilir (ya kalkan ya saldırı); savaş içinde değiştirilemez. Kullanılmayan haklar sonraki savaşlara kalır.

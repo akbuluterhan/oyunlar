@@ -36,6 +36,7 @@ panel = r'''
   <div class="row"><button id="dBoss">👑 Bu adanın boss'una gir</button><button id="dWin">⚡ Savaşı hemen kazan</button></div>
   <div class="row"><button id="dPass">✅ Bu adanın bölümlerini geçmiş say</button><button id="dIsl">🏝️ Ada iç haritası</button></div>
   <div class="row"><button id="dAll">🔓 Tüm adaları aç</button><button id="dGold">🪙 +500 altın</button><button id="dReset">🗑️ Sıfırla</button></div>
+  <div class="row"><button id="dMys">🎁 Boss'ta gizemli ödül hep düşsün</button><button id="dAtk">🔥 Saldırı gücü ver</button><button id="dDef">🛡️ Kalkan ver</button><button id="dGuard">🐶 Dost her yanlışta korusun</button></div>
   <div class="row"><button id="dTime">⏱ Oyun süresini bitir (mola ekranı)</button><button id="dShopT">🛒 Dükkân süresini 10 sn'ye indir</button></div>
   <div class="row" style="opacity:.7">Bu sürümde tüm adalar ve boss'lar açık; süre sınırları kapalı (⏱ düğmeleri sınırları açıp dener). Savaşta sağ alttaki ⚡ Kazan ile anında kazanırsın. Kayıt gerçek oyundan ayrıdır.</div>
 </div>
@@ -59,6 +60,11 @@ panel = r'''
   $d('dAll').onclick = () => { close(); openUpTo(THEMES.length); save(); map(); };
   $d('dTime').onclick = () => { close(); LIMITS = true; const S = sess(); S.play = playLimit(); save(); map(); };
   $d('dShopT').onclick = () => { close(); LIMITS = true; const S = sess(); S.wins = Math.max(S.wins, SHOP_WINS); S.shop = SHOP_MIN * 6e4 - 10e3; save(); shop('hat'); };
+  const givePw = k => { const ids = Object.keys(POWERS).filter(id => POWERS[id].k === k); store.powers = store.powers || []; store.powers.push({ id: pick(ids), n: POWER_N }); save(); };
+  $d('dMys').onclick = () => { MYS_CHANCE = 1; $d('dMys').textContent = '🎁 Gizemli ödül: her boss'; };
+  $d('dAtk').onclick = () => { givePw('atk'); close(); alert('Saldırı gücü eklendi. Savaşa girerken seçebilirsin.'); };
+  $d('dDef').onclick = () => { givePw('def'); close(); alert('Kalkan eklendi. Savaşa girerken seçebilirsin.'); };
+  $d('dGuard').onclick = () => { GUARD_CHANCE = 1; $d('dGuard').textContent = '🐶 Dost koruması: her yanlışta (tokluk ≥%70)'; };
   $d('dGold').onclick = () => { store.coins += 500; save(); close(); map(); };
   $d('dReset').onclick = () => { if (confirm('Kontrol sürümünün kaydı silinsin mi?')) { localStorage.removeItem(KEY); location.reload(); } };
 })();

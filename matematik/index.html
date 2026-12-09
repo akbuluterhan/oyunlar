@@ -231,6 +231,27 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene .combo { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #e63985, 0 0 12px #e63985; pointer-events: none; opacity: 0; }
 .scene .combo.show { animation: combo 1s forwards; }
 @keyframes combo { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+.scene .lives .pwb { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 8px 1px 5px; border-radius: 99px; background: rgba(35,48,74,.55); border: 2px solid #fff; font-size: .9em; vertical-align: middle; }
+.scene .lives .pwb i { font-style: normal; font-size: .55em; color: #ffd166; letter-spacing: 1px; }
+.scene .lives .pwb.def i { color: #9ee7ff; }
+.aura { position: absolute; border-radius: 50% 50% 46% 46%; border: 3px solid var(--c); background: radial-gradient(ellipse at 50% 55%, transparent 55%, color-mix(in srgb, var(--c) 35%, transparent) 100%); box-shadow: 0 0 14px var(--c), inset 0 0 18px color-mix(in srgb, var(--c) 50%, transparent); pointer-events: none; z-index: 3; animation: auraP 1.8s ease-in-out infinite; }
+.aura.gokkusagi { border-color: #1982c4; background: radial-gradient(ellipse at 50% 55%, transparent 60%, rgba(255,255,255,.3) 100%); box-shadow: 0 0 0 3px #8ac926, 0 0 0 6px #ffca3a, 0 0 0 9px #ff595e, 0 0 18px rgba(255,255,255,.8); }
+.aura.sovalye { border-width: 4px; border-style: double; }
+.aura.kristal { border-style: dashed; }
+.aura[data-n="2"] { opacity: .8; } .aura[data-n="1"] { opacity: .55; border-style: dotted; }
+.aura.hit { animation: auraHit .45s; }
+.aura.break { animation: auraBreak .5s forwards; }
+@keyframes auraP { 50% { transform: scale(1.03); filter: brightness(1.2); } }
+@keyframes auraHit { 30% { transform: scale(1.12); filter: brightness(2); } }
+@keyframes auraBreak { to { transform: scale(1.5); opacity: 0; } }
+.modal > .ppick { max-width: min(94vw, 720px); padding: 14px 16px; }
+.ppick { text-align: center; }
+.ppick p { margin: 4px 0 10px; opacity: .75; font-weight: 700; }
+.pp-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; max-height: 70vh; overflow: auto; }
+.pp { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; margin: 0; padding: 8px 12px; border-radius: 16px; border: 3px solid #e6e1d6; background: #fff; color: #23304a; }
+.pp.atk { border-color: #ffb27a; background: #fff4ea; } .pp.def { border-color: #9ee7ff; background: #eefaff; }
+.pp-e { font-size: 2rem; } .pp-t { flex: 1; display: flex; flex-direction: column; line-height: 1.2; } .pp-t b { font-size: 1rem; } .pp-t small { font-weight: 700; opacity: .75; font-size: .8rem; } .pp-n { color: #e0a100; letter-spacing: 2px; }
+.pw-big { font-size: 4.2rem; width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, #fff) 0%, transparent 70%); animation: badgeIn .7s cubic-bezier(.2,1.6,.4,1); }
 .petfx { position: absolute; z-index: 9; pointer-events: none; transform-origin: 50% 100%; }
 .petfx .pi, .petfx svg { width: 100%; height: 100%; display: block; }
 .shield { position: absolute; z-index: 10; font-size: 2.6rem; pointer-events: none; filter: drop-shadow(0 0 10px #7fd8ff); }
@@ -2885,7 +2906,8 @@ function floatOn(board, L, x, y, txt) {
 const LEVEL_PLAN = [1, 1, 1, 1, 2, 2, 2, 3, 3, 3];
 const fmt = x => Number.isInteger(x) ? String(x) : (Math.floor(x) || '') + '½';
 function startBattle(opt) {
-  const b = { mode: opt.mode, hearts: 3, combo: 0, coins: 0, asked: 0, firstRight: 0, kills: 0, dmg: 0, used: new Set(), tq: [] };
+  if (!opt.picked && (store.powers || []).length) return powerPicker(opt);
+  const b = { power: opt.power >= 0 ? (store.powers || [])[opt.power] || null : null, mode: opt.mode, hearts: 3, combo: 0, coins: 0, asked: 0, firstRight: 0, kills: 0, dmg: 0, used: new Set(), tq: [] };
   if (opt.mode === 'level') {
     const t = TOPICS[opt.topic];
     Object.assign(b, { topics: [t.id], island: t.theme.id, title: t.name, maxHp: 10, need: 6, plan: LEVEL_PLAN.slice(), seed: 'lvl-' + t.id, topic: t.id });
@@ -2937,7 +2959,8 @@ function battleBG(is, look) {
 }
 function updateHud() {
   if (!$('#lives')) return;
-  $('#lives').textContent = '❤️'.repeat(B.hearts) + '🤍'.repeat(3 - B.hearts);
+  $('#lives').innerHTML = '❤️'.repeat(B.hearts) + '🤍'.repeat(3 - B.hearts) + (B.power ? `<span class="pwb ${POWERS[B.power.id].k}">${POWERS[B.power.id].e}<i>${'●'.repeat(B.power.n)}</i></span>` : '');
+  shieldAura();
   $('#hpbar').style.width = Math.max(0, B.hp / B.maxHp * 100) + '%';
   $('#coins').textContent = '🪙 ' + store.coins;
   if ($('#kills')) $('#kills').textContent = B.kills;
@@ -3082,8 +3105,11 @@ async function judge(q, ok, reveal, retry) {
     sndOk();
     petAct($('#stage .pet'), 'cheer');
     if (first) {
-      B.firstRight++; B.combo++; B.dmg += 1;
-      await attack(1); if (gone()) return;
+      B.firstRight++; B.combo++;
+      const pw = B.power && POWERS[B.power.id].k === 'atk' ? POWERS[B.power.id] : null;
+      if (pw) { usePowerItem(); B.dmg += 2; await attack(2, false, pw); }
+      else { B.dmg += 1; await attack(1); }
+      if (gone()) return;
       const bonus = B.combo % 3 === 0 ? 1 : 0;
       addCoins(2 + bonus); sndCoin();
       if (bonus) { comboText(`KOMBO x${B.combo}!`); floatText('+3 🪙', 'heal'); }
@@ -3098,8 +3124,9 @@ async function judge(q, ok, reveal, retry) {
   const st = tstat(q.topic); st.total++; save();
   sndBad();
   $('#card').classList.add('shake'); setTimeout(() => $('#card') && $('#card').classList.remove('shake'), 400);
-  const guard = petGuard();
-  if (guard) { await petProtect(guard); if (gone()) return; }
+  const guard = B.power && POWERS[B.power.id].k === 'def' ? null : petGuard();
+  if (B.power && POWERS[B.power.id].k === 'def') { await shieldBlock(); if (gone()) return; }
+  else if (guard) { await petProtect(guard); if (gone()) return; }
   else { await monsterPush(); if (gone()) return; B.hearts--; updateHud(); }
   reveal(); $('#qarea').classList.add('reveal');
   await wait(2200); if (gone()) return;
@@ -3107,8 +3134,8 @@ async function judge(q, ok, reveal, retry) {
   B.hearts > 0 ? afterAnswer(0) : finish(false);
 }
 
-// Dost en az %70 toksa, yanlış cevapta %12 ihtimalle araya girip Atlas'ı korur (kalp gitmez)
-const GUARD_CHANCE = .12;
+// Dost en az %70 toksa, yanlış cevapta %25 ihtimalle araya girip Atlas'ı korur (kalp gitmez)
+let GUARD_CHANCE = .25, MYS_CHANCE = .5;
 function petGuard() {
   const pid = store.eq.pet; if (!PETS[pid]) return null;
   const el = $('#stage .pet'); if (!el) return null;
@@ -3182,6 +3209,7 @@ async function afterAnswer(delay) {
     await wait(delay); if (gone()) return;
     return nextQ();
   }
+  if (B.hp <= 0) { await wait(450); if (gone()) return; return monsterDown(); }
   if (B.asked < B.plan.length) { await wait(delay); if (gone()) return; return nextQ(); }
   await wait(450); if (gone()) return;
   if (B.dmg >= B.need) {
@@ -3207,7 +3235,7 @@ const WAND_FX = {
   yildiz: ['#ffd166', '#fff3b0', '#ffb703'], simsek: ['#fff275', '#8fd3ff', '#ffffff'], ates: ['#ff6b35', '#ffd166', '#e0503a'],
   buz: ['#8fd3ff', '#e0f4ff', '#4ea8de'], gokkusagi: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'],
 };
-const fxColors = () => WAND_FX[store.eq.wand] || WAND_FX.yildiz;
+const fxColors = () => (FX_OVR && FX_OVR.cols) || WAND_FX[store.eq.wand] || WAND_FX.yildiz;
 function fx(cls, x, y, extra = '') {
   const d = document.createElement('div'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px';
   if (extra) d.style.cssText += extra;
@@ -3223,7 +3251,7 @@ const sndWhoosh = () => tone([880, 660, 440], .07, 'sawtooth', .04);
 function fly(sx, sy, tx, ty, big, delay, arc = -48) {
   return new Promise(res => setTimeout(() => {
     const cols = fxColors();
-    const p = fx('proj', sx, sy); p.textContent = shopItem('wand', store.eq.wand).e;
+    const p = fx('proj', sx, sy); p.textContent = FX_OVR ? FX_OVR.e : shopItem('wand', store.eq.wand).e;
     if (big) p.style.fontSize = '2.6rem';
     const dx = tx - sx, dy = ty - sy;
     const T = 'translate(-50%,-50%)';
@@ -3260,7 +3288,8 @@ function impact(x, y, big) {
   setTimeout(() => scene.classList.remove('quake', 'big'), 450);
 }
 
-async function attack(dmg = 1, final = false) {
+let FX_OVR = null;
+async function attack(dmg = 1, final = false, boost = null) {
   const hero = $('#hero'), mon = $('#mon'), scene = $('.scene'), tok = B;
   const gone = () => B !== tok || !$('.scene');
   const sr = scene.getBoundingClientRect(), hr = hero.getBoundingClientRect(), mr = mon.getBoundingClientRect();
@@ -3268,7 +3297,8 @@ async function attack(dmg = 1, final = false) {
     const r = t.getBoundingClientRect(); return [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; };
   let [sx, sy] = tipAt();
   const tx = mr.left - sr.left + mr.width * .5, ty = mr.top - sr.top + mr.height * .48;
-  const big = final || (dmg >= 1 && B.combo >= 3), shots = big ? 3 : 1;
+  FX_OVR = boost;
+  const big = final || !!boost || (dmg >= 1 && B.combo >= 3), shots = big ? 3 : 1;
   // 1) Güç toplama: asa parlar, Atlas geri çekilir
   hero.classList.add('charge'); sndCharge();
   const glow = fx('glow', sx, sy, `background:radial-gradient(circle,${fxColors()[1]} 0%,${fxColors()[0]}88 45%,transparent 70%)`);
@@ -3277,7 +3307,7 @@ async function attack(dmg = 1, final = false) {
   // 2) Fırlatma
   hero.classList.remove('charge'); hero.classList.add('attack'); sndWhoosh();
   await wait(130); if (gone()) return; [sx, sy] = tipAt();
-  if (big && !final) comboText('SÜPER SALDIRI!');
+  if (boost) comboText(`${boost.e} GÜÇLÜ ATIŞ!`); else if (big && !final) comboText('SÜPER SALDIRI!');
   // Güçlü saldırıda 3 atış üç ayrı rotadan: yüksek kavis, dümdüz, alttan dalga
   const routes = shots === 1 ? [-48] : [-150, -6, 95];
   const flights = routes.map((arc, i) => fly(sx, sy, tx + (i - 1) * 10, ty + (i - 1) * 12, big, i * 130, arc));
@@ -3290,7 +3320,8 @@ async function attack(dmg = 1, final = false) {
     sndHit();
     mon.classList.remove('hit'); void mon.offsetWidth; mon.classList.add('hit');
   }
-  B.hp = Math.max(0, B.hp - dmg); updateHud(); floatText(final ? '💥' : dmg < 1 ? '-½' : big ? '-1 💥' : '-1');
+  FX_OVR = null;
+  B.hp = Math.max(0, B.hp - dmg); updateHud(); floatText(final ? '💥' : dmg >= 2 ? `-${dmg} 💥` : dmg < 1 ? '-½' : big ? '-1 💥' : '-1');
   hero.classList.add('hop');
   await wait(560); if (gone()) return;
   mon.classList.remove('hit'); hero.classList.remove('hop');
@@ -3375,7 +3406,7 @@ function finish(win, fled) {
   }
   if (pid) { petState(pid); store.pets[pid].full = Math.max(0, store.pets[pid].full - 10); }
   sess().wins += arena ? B.kills : win ? 1 : 0;
-  const mystery = B.mode === 'boss' && win;
+  const badge = B.mode === 'boss' && win, mystery = badge && Math.random() < MYS_CHANCE;
   store.lastPlayed = new Date().toISOString();
   save();
   let next = null;
@@ -3409,7 +3440,8 @@ function finish(win, fled) {
   if ($('#nx')) $('#nx').onclick = () => startBattle(next);
   if ($('#sail')) $('#sail').onclick = () => { sndTap(); cinematic(thIdx).then(() => voyage(thIdx)).then(() => map({ sail: thIdx, arrived: true })); };
   $('#again').onclick = () => startBattle(opt);
-  if ($('#mys')) $('#mys').onclick = () => pickMystery(B.island);
+  if ($('#mys')) $('#mys').onclick = () => pickPowerReward();
+  if (badge) { const isl = B.island; setTimeout(() => giveBadge(isl), 900); }
   $('#home').onclick = () => arena ? home() : firstBoss && sail ? map({ sail: thIdx }) : islandMap(thIdx);
   window.scrollTo(0, 0);
   if (win || (arena && B.kills >= 3)) confetti(); else sndLose();
@@ -3687,6 +3719,86 @@ setInterval(() => {
   if (++tickN % 5 === 0) save();
 }, 1000);
 
+/* ---------- Güç eşyaları (gizemli ödülden) ----------
+   Saldırı: doğru cevapta çift vuruş (3 hak). Savunma: yanlış cevapta Atlas'ı korur, 3 darbede kırılır.
+   Her türün 3 görünümü var; etkileri aynı. Savaşa girerken en fazla biri seçilir. */
+const POWER_N = 3;
+const POWERS = {
+  ates: { k: 'atk', name: 'Ateş Topu', e: '🔥', cols: ['#ff6b35', '#ffd166', '#e63946'] },
+  yildirim: { k: 'atk', name: 'Yıldırım', e: '⚡', cols: ['#ffe066', '#4cc9f0', '#ffffff'] },
+  buz: { k: 'atk', name: 'Buz Kristali', e: '❄️', cols: ['#a0e7ff', '#4cc9f0', '#ffffff'] },
+  gokkusagi: { k: 'def', name: 'Gökkuşağı Kalkanı', e: '🌈', c: '#ff8fab' },
+  sovalye: { k: 'def', name: 'Şövalye Kalkanı', e: '🛡️', c: '#9fb3c8' },
+  kristal: { k: 'def', name: 'Kristal Kalkan', e: '💎', c: '#b388ff' },
+};
+const powerDesc = P => P.k === 'atk' ? `Saldırı gücü: doğru cevapta <b>çift vuruş</b> (${POWER_N} kez)` : `Kalkan: yanlış cevapta Atlas'ı korur, <b>${POWER_N} darbede</b> kırılır`;
+function usePowerItem() {
+  const it = B && B.power; if (!it) return null;
+  it.n--;
+  if (it.n <= 0) { store.powers = (store.powers || []).filter(x => x !== it); B.power = null; }
+  save(); updateHud(); return it;
+}
+function powerPicker(opt) {
+  const list = store.powers || [];
+  const m = document.createElement('div'); m.className = 'modal';
+  const last = store.lastPower;
+  m.innerHTML = `<div class="ppick"><b>Savaşa hangi güçle gireceksin?</b><p>Sadece birini seçebilirsin.</p>
+    <div class="pp-list">${list.map((it, i) => { const P = POWERS[it.id]; return `<button class="pp ${P.k}" data-i="${i}"><span class="pp-e">${P.e}</span><span class="pp-t"><b>${P.name}</b><small>${P.k === 'atk' ? 'Doğru cevapta çift vuruş' : 'Yanlış cevapta seni korur'}</small></span><span class="pp-n">${'●'.repeat(it.n)}${'○'.repeat(POWER_N - it.n)}</span></button>`; }).join('')}
+    <button class="pp none" data-i="-1"><span class="pp-e">🚫</span><span class="pp-t"><b>Güçsüz gir</b><small>Eşyaların sonraki savaşa kalır</small></span></button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('.pp').forEach(b => b.onclick = () => { sndTap(); m.remove(); const i = +b.dataset.i; store.lastPower = i >= 0 ? list[i].id : ''; save(); startBattle(Object.assign({}, opt, { picked: true, power: i })); });
+}
+function shieldAura() {
+  const it = B && B.power, hs = $('.hero-spot'); if (!hs) return;
+  let a = $('#aura');
+  if (!it || POWERS[it.id].k !== 'def') { if (a) a.remove(); return; }
+  if (!a) { a = document.createElement('div'); a.id = 'aura'; hs.appendChild(a); }
+  const h = $('#hero'); if (h) { const r = h.getBoundingClientRect(), q = hs.getBoundingClientRect();
+    a.style.cssText = `left:${r.left - q.left - r.width * .14}px;top:${r.top - q.top - r.height * .06}px;width:${r.width * 1.28}px;height:${r.height * 1.1}px`; }
+  a.className = 'aura ' + it.id; a.style.setProperty('--c', POWERS[it.id].c); a.dataset.n = it.n;
+}
+async function shieldBlock() {
+  const it = B.power, P = POWERS[it.id], ms = $('.mon-spot'), hero = $('#hero'), mon = $('#mon'), a = $('#aura');
+  const tok = B, gone = () => B !== tok || !$('.scene');
+  const sr = $('.scene').getBoundingClientRect(), hr = hero.getBoundingClientRect(), mr = mon.getBoundingClientRect();
+  const edge = a ? a.getBoundingClientRect().right : hr.right + 16;
+  const stop = Math.max(0, mr.left - edge + 30);
+  ms.style.zIndex = 8; mon && mon.classList.add('laugh');
+  ms.animate([{ transform: 'none' }, { transform: 'translateX(24px)', offset: .25, easing: 'ease-in' }, { transform: `translateX(${-stop}px)`, offset: .55 },
+    { transform: `translateX(${-stop + 70}px) rotate(8deg)`, offset: .68 }, { transform: 'none' }], { duration: 1300 });
+  await wait(330); if (gone()) return; mon && mon.classList.remove('laugh'); sndWhoosh();
+  await wait(390); if (gone()) return;
+  sndThud(); tone([520, 780, 1040], .07, 'sine', .08);
+  const cx = edge - sr.left, cy = hr.top - sr.top + hr.height * .5;
+  const ring = fx('ring', cx, cy, `border-color:${P.c}`);
+  anim(ring, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(6)', opacity: 0 }], 520);
+  if (a) { a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit'); }
+  usePowerItem();
+  if (!B.power) {
+    comboText('Kalkan kırıldı!'); sndPoof();
+    for (let i = 0; i < 12; i++) { const d = fx('pt star', cx + rnd(-30, 30), cy + rnd(-50, 50), `color:${P.c}`); d.textContent = '✦';
+      anim(d, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${rnd(-70, 70)}px,${rnd(-60, 60)}px) scale(.3)`, opacity: 0 }], 700); }
+    if (a) { a.classList.add('break'); setTimeout(() => a.remove(), 500); }
+  } else { comboText(`${P.e} Kalkan korudu!`); if (a) a.dataset.n = B.power.n; }
+  await wait(700);
+  ms.style.zIndex = '';
+}
+function pickPowerReward() {
+  const b = $('#mys'); if (!b || b.dataset.done) return; b.dataset.done = 1;
+  sndCoin(); b.classList.add('pick');
+  anim(b.querySelector('.box'), [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-60px) scale(1.4) rotate(-8deg)', offset: .5 }, { transform: 'translateY(-90px) scale(.2)', opacity: 0 }], 800, 'ease-in');
+  const ids = Object.keys(POWERS).filter(id => POWERS[id].k === (Math.random() < .5 ? 'atk' : 'def'));
+  const id = pick(ids), P = POWERS[id];
+  store.powers = store.powers || []; store.powers.push({ id, n: POWER_N }); save();
+  setTimeout(() => {
+    b.remove(); const h = $('#mysh'); if (h) h.remove(); const r = $('#resrow'); if (r) r.style.display = '';
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="badge-pop"><div class="pw-big ${P.k}" style="--c:${P.c || P.cols[0]}">${P.e}</div><div class="bp-t">🎁 Gizemli Ödül!</div><b>${P.name}</b><p>${powerDesc(P)}.<br>Savaşa girerken seçebilirsin.</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Süper!</button></div></div>`;
+    document.body.appendChild(m); m.querySelector('button').onclick = () => m.remove();
+    sndOk(); confetti();
+  }, 760);
+}
+
 /* ---------- Gizemli ödül ve rozetler ---------- */
 function mysteryBox() {
   return `<svg viewBox="0 0 60 60" width="64" height="64"><ellipse cx="30" cy="54" rx="22" ry="4" fill="rgba(0,0,0,.2)"/>
@@ -3704,24 +3816,18 @@ function badgeSVG(id, size = 90, locked = false) {
     ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k * Math.PI / 4; return `<circle cx="${50 + 30.5 * Math.cos(a)}" cy="${70 + 30.5 * Math.sin(a)}" r="1.6" fill="#a67c00"/>`; }).join('')}
     <text x="50" y="80" text-anchor="middle" font-size="28">${locked ? '🔒' : deco}</text></svg>`;
 }
-function pickMystery(id) {
-  const b = $('#mys'); if (!b || b.dataset.done) return; b.dataset.done = 1;
-  sndCoin(); b.classList.add('pick');
-  anim(b.querySelector('.box'), [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-60px) scale(1.4) rotate(-8deg)', offset: .5 }, { transform: 'translateY(-90px) scale(.2)', opacity: 0 }], 800, 'ease-in');
+function giveBadge(id, then) {
   store.badges = store.badges || {};
   const n = store.badges[id] = (store.badges[id] || 0) + 1; save();
-  setTimeout(() => {
-    b.remove(); const h = $('#mysh'); if (h) h.remove(); const r = $('#resrow'); if (r) r.style.display = '';
-    const m = document.createElement('div'); m.className = 'modal';
-    m.innerHTML = `<div class="badge-pop">${badgeSVG(id, 130)}<div class="bp-t">🏅 Başarı Rozeti!</div><b>${ISLANDS[id].name} Fatihi${n > 1 ? ` ×${n}` : ''}</b><p>${n > 1 ? 'Bu rozeti bir kez daha kazandın!' : 'Rozetlerini dükkânda Atlas\'a dokunup 🏅 düğmesinden görebilirsin.'}</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Süper!</button></div></div>`;
-    document.body.appendChild(m); m.querySelector('button').onclick = () => m.remove();
-    sndOk(); confetti();
-  }, 760);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="badge-pop">${badgeSVG(id, 130)}<div class="bp-t">🏅 Başarı Rozeti!</div><b>${ISLANDS[id].name} Fatihi${n > 1 ? ` ×${n}` : ''}</b><p>${n > 1 ? 'Bu rozeti bir kez daha kazandın!' : 'Rozetlerini dükkânda Atlas\'a dokunup 🏅 düğmesinden görebilirsin.'}</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Süper!</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('button').onclick = () => { m.remove(); if (then) then(); };
+  sndOk();
 }
 function showBadges() {
   const bd = store.badges || {};
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="badges"><b>🏅 Başarı Rozetleri</b><div class="bgrid">${THEMES.map(th => `<div class="bcell">${badgeSVG(th.id, 70, !bd[th.id])}<small>${bd[th.id] ? `${ISLANDS[th.id].name} Fatihi${bd[th.id] > 1 ? ` ×${bd[th.id]}` : ''}` : '???'}</small></div>`).join('')}</div><p>Her adanın boss'unu yenince yere gizemli bir ödül düşer.</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Kapat</button></div></div>`;
+  m.innerHTML = `<div class="badges"><b>🏅 Başarı Rozetleri</b><div class="bgrid">${THEMES.map(th => `<div class="bcell">${badgeSVG(th.id, 70, !bd[th.id])}<small>${bd[th.id] ? `${ISLANDS[th.id].name} Fatihi${bd[th.id] > 1 ? ` ×${bd[th.id]}` : ''}` : '???'}</small></div>`).join('')}</div><p>Her adanın boss'unu yenince o adanın rozetini kazanırsın.</p><div class="row" style="grid-template-columns:1fr"><button class="btn go">Kapat</button></div></div>`;
   document.body.appendChild(m); m.querySelector('button').onclick = () => m.remove();
 }
 
