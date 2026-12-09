@@ -523,14 +523,14 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.fs .grass { position: absolute; left: 0; right: 0; top: -10px; height: 30px; background: var(--gc); border-radius: 0 0 40% 40% / 0 0 14px 14px;
   box-shadow: inset 0 -5px 0 rgba(0,0,0,.12), 0 3px 0 rgba(0,0,0,.08);
   -webkit-mask: radial-gradient(14px 12px at 14px 0, transparent 98%, #000) 0 0 / 28px 100% repeat-x, linear-gradient(#000, #000) 0 10px / 100% 100% no-repeat; }
-.scene.fs .hero-spot { position: absolute; left: 3%; bottom: calc(var(--g) - 8px); z-index: 2; }
+.scene.fs .hero-spot { position: absolute; left: 3%; bottom: calc(var(--g) - 8px); z-index: 6; }
 .scene.fs .hero-spot .stage { position: relative; left: auto; bottom: auto; zoom: var(--sk, 1); }
-.scene.fs .mon-spot { position: absolute; right: 4%; bottom: calc(var(--g) - 8px); z-index: 2; }
+.scene.fs .mon-spot { position: absolute; right: 4%; bottom: calc(var(--g) - 8px); z-index: 6; }
 .scene.fs .mon-spot .mon { position: relative; right: auto; bottom: auto; zoom: var(--sk, 1); }
 .scene.fs .bt-back { display: grid; place-items: center; padding: 0; position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 10px); z-index: 6; width: 50px; height: 50px; font-size: 1.3rem; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
-.scene.fs .bt-coin { position: absolute; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 8px); z-index: 6; font-size: 1.2rem; padding: 7px 16px; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.scene.fs .bt-coin { position: absolute; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 8px); z-index: 6; font-size: 1rem; padding: 5px 12px; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
 .scene.fs .lives { left: calc(env(safe-area-inset-left) + 72px); top: calc(env(safe-area-inset-top) + 20px); font-size: 1.5rem; z-index: 6; }
-.scene.fs .hp { right: calc(env(safe-area-inset-right) + 16px); top: calc(env(safe-area-inset-top) + 14px); width: 22%; min-width: 150px; z-index: 6; }
+.scene.fs .hp { right: calc(env(safe-area-inset-right) + 16px); top: calc(env(safe-area-inset-top) + 14px); width: 20%; min-width: 150px; z-index: 6; }
 .scene.fs .hp .nm { font-size: 1rem; }
 .scene.fs .hp .goal { font-size: .85rem; }
 .scene.fs .combo { top: 46%; font-size: 2.4rem; z-index: 7; }
@@ -543,7 +543,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.fs .qtop .qtext { font-size: clamp(1.25rem, 3.6vh + .6vw, 2.4rem); color: #3d5a80; line-height: 1.25; }
 .scene.fs .qtop .speak { position: absolute; right: 8px; top: 8px; margin: 0; width: 40px; height: 40px; float: none; }
 .scene.fs .qtop .vis { margin: 6px 0 0; }
-.scene.fs .qtop.wide { width: min(58vw, 900px); }
+.scene.fs .qtop.wide { width: min(54vw, 900px); }
 .scene.fs .qtop .vis svg { max-height: 26vh; width: auto; }
 .scene.fs .qtop .answer { height: 52px; margin: 6px auto 0; background: #fffdf6; }
 .scene.fs .qtop .slots { margin: 6px 0 0; }
@@ -567,7 +567,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 #qarea.reveal .ch.ok, #qarea.reveal .answer.ok { animation: pop .5s 2; }
 .scene.fs #fb .feedback { margin: 0; box-shadow: 0 6px 18px rgba(0,0,0,.18); text-align: center; font-size: 1.05rem; }
 .scene.fs #fb .next { margin-top: 8px; }
-.scene.fs .prog { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 6px); width: min(60vw, 700px); display: flex; align-items: center; gap: 10px; z-index: 5; }
+.scene.fs .prog { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 6px); width: min(56vw, 700px); display: flex; align-items: center; gap: 10px; z-index: 5; }
 .scene.fs .pinfo { margin-right: 10px; color: #fff; font-weight: 900; font-size: .85rem; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 .scene.fs .ptr { position: relative; flex: 1; height: 12px; border-radius: 99px; background: rgba(255,255,255,.55); }
 .scene.fs .pfl { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #ffd166; transition: width .5s; }
