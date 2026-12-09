@@ -2775,7 +2775,6 @@ async function judge(q, ok, reveal, retry) {
     petAct($('#stage .pet'), 'cheer');
     if (first) {
       B.firstRight++; B.combo++; B.dmg += 1;
-      fb.innerHTML = `<div class="feedback ok">${pick(['Harika! 💥', 'Süper vuruş! ⭐', 'Aferin Atlas! 👏', 'Bravo! 🌟', 'Doğru! 💪'])}</div>`;
       await attack(1); if (gone()) return;
       const bonus = B.combo % 3 === 0 ? 1 : 0;
       addCoins(2 + bonus); sndCoin();

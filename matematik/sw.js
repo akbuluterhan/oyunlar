@@ -1,5 +1,5 @@
 // Uygulamayı çevrimdışı da açılabilir yapar. Dosyalar değişince sürümü artır.
-const CACHE = 'atlas-matematik-v31';
+const CACHE = 'atlas-matematik-v32';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
