@@ -2781,7 +2781,6 @@ async function judge(q, ok, reveal, retry) {
       if (bonus) { comboText(`KOMBO x${B.combo}!`); floatText('+3 🪙', 'heal'); }
     } else {
       B.combo = 0; B.dmg += .5;
-      fb.innerHTML = `<div class="feedback ok">Buldun! 👍 Yarım vuruş oldu.</div>`;
       await attack(.5); if (gone()) return;
     }
     return afterAnswer(first ? 650 : 500);
