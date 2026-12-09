@@ -76,3 +76,8 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - Yatayda: savaşta sahne solda büyük, soru sağda; haritada bilgi paneli solda, harita sağda; dükkânda Atlas solda büyük, eşyalar sağda; sonuç ekranında Atlas solda, sonuçlar sağda; karakter ekranında sandık sağ yarıda açılır.
 - Dikeyde savaş sahnesi ekran boyuna göre büyür.
 - Savaş ekranı tam ekran oyun sahnesidir: soru üstte beyaz kartta, Atlas ve canavar ekran boyuna göre büyük, cevaplar yerde turuncu taşlar, en altta Atlas'ın ilerleme çubuğu (Soru 3/10). Sayı tuşları yatayda tek sıra, dikeyde 4 sütun.
+
+## Açılış ve dünya haritası
+- Oyun açılınca **oyun tipi seçimi** gelir: **Harita Keşfi** (adalar ve boss'lar) ya da **Arena** (canavarlar art arda, rekor).
+- Sol üst köşede Atlas'ın resmi, altını, yıldızı ve kalan süresi; sağ üstte küçük düğmeler: 🏠 ana ekran (haritada), 🛒 dükkân (kilitliyse rozetle 1/2 ya da 🔒), 🔊 ses, 👪 veli.
+- Dünya haritası tam ekrandır ve 6 adanın hepsi yatayda tek ekranda görünür (soldan sağa zikzak). Harita ekran oranına göre uyarlanır.
