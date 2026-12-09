@@ -86,3 +86,15 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - Ada içi harita da tam ekran: bölümler soldan sağa aşağı-yukarı zikzak dizilir, boss en sağda.
 - Sol üstte Atlas ve altın/yıldız/süre; sağ üstte 🗺️ (dünya haritası), 🛒, 🔊, 👪. Adanın adı altta ortada.
 - Düzen ekran oranına göre ayarlanır; bütün bölümler kaydırmadan görünür.
+
+## 2. sınıf çalışma kâğıtlarından eklenenler (MEB, M.2.x kazanımları)
+Soru metinleri kopyalanmadı; kazanımlar ve soru tipleri örnek alınarak yeni sorular üretildi.
+- **Bölme (yeni, 3. Ada):** gruplama ve eşit paylaştırma (20 içinde, kalansız), art arda çıkarma ↔ bölme, ÷ işareti, bölünen/bölen/bölüm, çarpma ile kontrol, problemler.
+- **Tartma (kg) (yeni, 2. Ada):** kg ile ne ölçülür, tartma araçları, terazide hangisi ağır, ağırlık tablosu (en ağır/hafif, fark, birlikte), kargo 10 kg sınırı, problemler, doğru/yanlış.
+- **Çarpma:** 1 ve 0 ile çarpma, çarpanların yer değiştirmesi, "katı", 5'e kadar çarpım tablosu, tek işlemli problemler.
+- **Paralarımız:** en büyük/küçük kâğıt ve madeni para, 1 liraya tamamlama, fırın fiyat listesi problemleri, 25 kuruşla alışveriş.
+- **Saat:** dijital saat, 24 saat düzeni (öğleden sonra +12), sabah/öğle/akşam/gece, "çeyrek var" dijital gösterim.
+- **Zaman:** 1 ay = 30 gün = 4 hafta, 1 yıl = 52 hafta, Dünya'nın dönüşü, mevsim ipuçları.
+- **Uzunluk:** metre mi santimetre mi, ölçme araçları, uzunluk tablosu, yol ve boy problemleri, kumaş problemleri.
+- **Kesir:** şeklin yarısını boyama, bütün/yarım/çeyrek dönüşümleri.
+- **Veri:** sıklık tablosu, ağaç şeması (mevsim-ay), her şeklin 2 veya 3 kişiyi gösterdiği şekil grafiği.
