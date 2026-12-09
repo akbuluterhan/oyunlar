@@ -575,11 +575,13 @@ body.land .result .row { grid-template-columns: 1fr 1fr; }
 body.land .result .row .next { grid-column: 1 / -1; }
 body.land .scr-parent .parent { max-width: 900px; margin: 0 auto; }
 body.land .inv { padding-left: calc(env(safe-area-inset-left) + 12px); padding-right: calc(env(safe-area-inset-right) + 12px); }
-body.land .inv.open { display: grid; grid-template-columns: 1fr 1.1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 12px; }
+body.land .inv.open { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 12px; }
 body.land .inv.open .inv-top { grid-column: 1 / -1; }
-body.land .inv.open .doll { grid-column: 1; grid-row: 2; }
-body.land .inv.open .doll-bot { grid-column: 1; grid-row: 3; }
-body.land .inv.open .stash { grid-column: 2; grid-row: 2 / span 2; }
+body.land .inv.open .doll { grid-column: 2; grid-row: 2; }
+body.land .inv.open .doll-bot { grid-column: 2; grid-row: 3; }
+body.land .inv #sb { display: none; }
+body.land .inv.open .stash { animation: none; }
+body.land .inv.open .stash { grid-column: 1; grid-row: 2 / span 2; }
 body.land .doll { grid-template-columns: 1fr 58px 58px; gap: 6px; padding: 6px 8px; }
 body.land .doll .col { gap: 4px; }
 body.land .islot { width: 58px; height: 56px; padding: 3px 3px 12px; }
@@ -3412,6 +3414,7 @@ function inventory(back = 'hat', opt = {}) {
     return `<button class="islot ${ic ? 'full' : ''}" data-sk="${sk}" style="--rc:${r.c}"><span class="ic">${ic || '<i>＋</i>'}</span><small>${INV_SLOTS[sk].label}</small></button>`;
   };
   const render = () => {
+    if (isLand()) stashOpen = true;
     const tabs = filter.startsWith('slot:') ? INV_SLOTS[filter.slice(5)].tabs : FILTER_TABS[filter];
     const items = [];
     tabs.forEach(t => SHOP[t].items.forEach(it => {
