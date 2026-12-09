@@ -436,20 +436,91 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+/* ---------- Tam ekran savaş ---------- */
+.scene.fs { position: fixed; inset: 0; height: auto; margin: 0; border-radius: 0; z-index: 5; --g: 36vh; }
+.scene.fs .bg-hills { position: absolute; left: 0; right: 0; bottom: calc(var(--g) - 4px); width: 100%; height: 32%; }
+.scene.fs .cloud { position: absolute; font-size: 3rem; opacity: .85; filter: drop-shadow(0 2px 0 rgba(255,255,255,.6)); animation: drift 38s linear infinite; }
+.scene.fs .cloud.c1 { top: 18%; left: -10%; } .scene.fs .cloud.c2 { top: 30%; left: -10%; font-size: 2.2rem; animation-duration: 52s; animation-delay: -20s; } .scene.fs .cloud.c3 { top: 10%; left: -10%; font-size: 2.6rem; animation-duration: 46s; animation-delay: -34s; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(120vw); } }
+.scene.fs .bdeco { position: absolute; bottom: calc(var(--g) - 6px); font-size: calc(48px * var(--sk, 1)); line-height: 1; opacity: .95; }
+.scene.fs .bdeco.r { right: 30%; font-size: calc(30px * var(--sk, 1)); opacity: .55; }
+.scene.fs > .ground { height: var(--g); background: linear-gradient(#e2c08f, #c99d68 60%, #b98a57); }
+.scene.fs > .ground::after { content: ''; position: absolute; inset: 24px 0 0; opacity: .25; background: repeating-linear-gradient(100deg, transparent 0 38px, rgba(120,80,40,.35) 38px 41px, transparent 41px 90px); }
+.scene.fs .grass { position: absolute; left: 0; right: 0; top: -10px; height: 30px; background: var(--gc); border-radius: 0 0 40% 40% / 0 0 14px 14px;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.12), 0 3px 0 rgba(0,0,0,.08);
+  -webkit-mask: radial-gradient(14px 12px at 14px 0, transparent 98%, #000) 0 0 / 28px 100% repeat-x, linear-gradient(#000, #000) 0 10px / 100% 100% no-repeat; }
+.scene.fs .hero-spot { position: absolute; left: 3%; bottom: calc(var(--g) - 8px); z-index: 2; }
+.scene.fs .hero-spot .stage { position: relative; left: auto; bottom: auto; zoom: var(--sk, 1); }
+.scene.fs .mon-spot { position: absolute; right: 4%; bottom: calc(var(--g) - 8px); z-index: 2; }
+.scene.fs .mon-spot .mon { position: relative; right: auto; bottom: auto; zoom: var(--sk, 1); }
+.scene.fs .bt-back { position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 10px); z-index: 6; width: 50px; height: 50px; font-size: 1.3rem; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.scene.fs .bt-coin { position: absolute; right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 12px); z-index: 6; font-size: 1.2rem; padding: 7px 16px; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.scene.fs .lives { left: calc(env(safe-area-inset-left) + 72px); top: calc(env(safe-area-inset-top) + 20px); font-size: 1.5rem; z-index: 6; }
+.scene.fs .hp { right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 66px); width: 22%; min-width: 150px; z-index: 6; }
+.scene.fs .hp .nm { font-size: 1rem; }
+.scene.fs .hp .goal { font-size: .85rem; }
+.scene.fs .combo { top: 46%; font-size: 2.4rem; z-index: 7; }
+.scene.fs .dmg { bottom: calc(var(--g) + 128px * var(--sk, 1)); right: 12%; font-size: 2.4rem; }
+.scene.fs #qarea { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.scene.fs #qarea > * { pointer-events: auto; }
+.scene.fs .qtop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); width: min(46vw, 760px); max-height: calc(100% - var(--g) - 24px); overflow-y: auto;
+  border: 0; border-radius: 20px; padding: 10px 46px 12px; text-align: center; background: rgba(255,255,255,.94); box-shadow: 0 6px 18px rgba(35,48,74,.16); }
+.scene.fs .qtop .qtitle { font-size: .78rem; margin-bottom: 2px; }
+.scene.fs .qtop .qtext { font-size: clamp(1.25rem, 3.6vh + .6vw, 2.4rem); color: #3d5a80; line-height: 1.25; }
+.scene.fs .qtop .speak { position: absolute; right: 8px; top: 8px; margin: 0; width: 40px; height: 40px; float: none; }
+.scene.fs .qtop .vis { margin: 6px 0 0; }
+.scene.fs .qtop .vis svg { max-height: 26vh; width: auto; }
+.scene.fs .qtop .answer { height: 52px; margin: 6px auto 0; background: #fffdf6; }
+.scene.fs .qtop .slots { margin: 6px 0 0; }
+.scene.fs .qbot { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 34px); width: min(66vw, 820px); max-height: calc(var(--g) - 46px); display: flex; flex-direction: column; justify-content: flex-end; }
+.scene.fs .qbot .choices { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.scene.fs .qbot .ch { flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 0; height: clamp(56px, calc(var(--g) - 90px), 110px); border: 0; border-radius: 14px; background: linear-gradient(#ffb25b, #ff9a3c); color: #fff; font-size: clamp(1.4rem, 5vh, 2.8rem); font-weight: 900;
+  text-shadow: 0 2px 0 rgba(160,70,0,.35); box-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 6px 0 #d9741c; padding: 6px; }
+.scene.fs .qbot .ch.small { font-size: clamp(1rem, 3.4vh, 1.6rem); }
+.scene.fs .qbot .choices.one .ch, .scene.fs .qbot .choices.n4 .ch.small { max-width: 260px; }
+.scene.fs .qbot.pic .ch { height: calc(var(--g) - 52px); max-width: 230px; background: #fffaf0; color: #23304a; text-shadow: none; box-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 6px 0 #d9b77a; }
+.scene.fs .qbot .ch svg { max-height: calc(100% - 4px); width: auto; }
+.scene.fs .qbot .ch.ok { background: linear-gradient(#4cc46e, #2a9d4b); box-shadow: 0 0 0 5px rgba(255,255,255,.7), 0 6px 0 #1f7a39; color: #fff; }
+.scene.fs .qbot .ch.bad { background: linear-gradient(#f07b6b, #d9483a); box-shadow: 0 0 0 5px rgba(255,255,255,.5), 0 6px 0 #a8321f; opacity: .55; }
+.scene.fs .qbot .ch.undo { flex: 0 0 64px; background: #fff; color: #23304a; text-shadow: none; box-shadow: 0 0 0 5px rgba(255,255,255,.55), 0 6px 0 #cbbf9f; }
+.scene.fs .qbot .pad { margin: 0; grid-template-columns: repeat(12, 1fr); gap: 7px; }
+.scene.fs .qbot .pad button { height: clamp(46px, calc(var(--g) - 90px), 80px); border: 0; border-radius: 12px; background: linear-gradient(#ffb25b, #ff9a3c); color: #fff; font-size: clamp(1.3rem, 4.4vh, 2.2rem); font-weight: 900; box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 5px 0 #d9741c; }
+.scene.fs .qbot .pad .go { background: linear-gradient(#4cc46e, #2a9d4b); box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 5px 0 #1f7a39; }
+.scene.fs .qbot .pad .del { background: #fff; color: #23304a; box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 5px 0 #cbbf9f; }
+.scene.fs #fb { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--g) + 12px); width: min(52vw, 560px); z-index: 7; }
+.scene.fs #fb:empty { display: none; }
+.scene.fs #fb .feedback { margin: 0; box-shadow: 0 6px 18px rgba(0,0,0,.18); text-align: center; font-size: 1.05rem; }
+.scene.fs #fb .next { margin-top: 8px; }
+.scene.fs .prog { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 6px); width: min(60vw, 700px); display: flex; align-items: center; gap: 10px; z-index: 5; }
+.scene.fs .pinfo { margin-right: 10px; color: #fff; font-weight: 900; font-size: .85rem; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.scene.fs .ptr { position: relative; flex: 1; height: 12px; border-radius: 99px; background: rgba(255,255,255,.55); }
+.scene.fs .pfl { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #ffd166; transition: width .5s; }
+.scene.fs .phead { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; overflow: hidden; background: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); display: grid; place-items: center; transition: left .5s; }
+.scene.fs .phead img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.scene.fs .pend { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; }
+/* Dikey ekranda */
+body:not(.land) .scene.fs { --g: 38vh; }
+body:not(.land) .scene.fs .qtop { top: calc(env(safe-area-inset-top) + 70px); width: calc(100% - 20px); max-height: 40%; }
+body:not(.land) .scene.fs .qtop .qtext { font-size: clamp(1.15rem, 2.5vh, 1.7rem); }
+body:not(.land) .scene.fs .qtop .vis svg { max-height: 16vh; }
+body:not(.land) .scene.fs .hp { top: calc(env(safe-area-inset-top) + 14px); right: calc(env(safe-area-inset-right) + 104px); width: auto; left: 150px; min-width: 0; }
+body:not(.land) .scene.fs .hp .nm { font-size: .8rem; }
+body:not(.land) .scene.fs .lives { font-size: 1.2rem; left: 70px; top: 24px; }
+body:not(.land) .scene.fs .bt-coin { font-size: 1rem; padding: 6px 12px; }
+body:not(.land) .scene.fs .qbot { width: calc(100% - 24px); }
+body:not(.land) .scene.fs .qbot .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+body:not(.land) .scene.fs .qbot .choices.n3, body:not(.land) .scene.fs .qbot .choices.three { grid-template-columns: repeat(3, 1fr); }
+body:not(.land) .scene.fs .qbot .choices.one { grid-template-columns: 1fr; }
+body:not(.land) .scene.fs .qbot .ch { max-width: none; height: clamp(52px, calc((var(--g) - 120px) / 2), 96px); }
+body:not(.land) .scene.fs .qbot .choices.one .ch { height: 50px; }
+body:not(.land) .scene.fs .qbot .pad { grid-template-columns: repeat(4, 1fr); }
+body:not(.land) .scene.fs .qbot .pad button { height: clamp(40px, calc((var(--g) - 90px) / 3), 64px); }
+body:not(.land) .scene.fs .qbot.order .choices { display: flex; }
+body:not(.land) .scene.fs #fb { width: calc(100% - 24px); }
+body:not(.land) .scene.fs .prog { width: calc(100% - 24px); }
+body:not(.land) .scene.fs .bdeco.r { display: none; }
 /* ---------- Yatay ekran ---------- */
 body.land #app { max-width: 1200px; padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 14px); }
-body.land #app.scr-battle { display: grid; grid-template-columns: 1.45fr 1fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; height: 100vh; height: 100dvh; }
-body.land .scr-battle .bar { grid-column: 1 / -1; margin-bottom: 6px; }
-body.land .scr-battle .scene { height: auto; margin: 0; min-height: 0; }
-.scr-battle .scene .stage, .scr-battle .scene .mon { zoom: var(--sk, 1); }
-.scr-battle .scene .ground { height: calc(40px * var(--sk, 1)); }
-body:not(.land) .scr-battle .scene { height: clamp(176px, calc(100vh - 520px), 320px); height: clamp(176px, calc(100dvh - 520px), 320px); }
-body.land .scr-battle .scene .hp { width: 40%; }
-body.land .scr-battle .scene .lives { font-size: 1.6rem; }
-body.land .scr-battle #qarea { min-height: 0; overflow-y: auto; }
-body.land .scr-battle .qcard { min-height: 100%; }
-body.land .scr-battle .pad button { height: 44px; }
-body.land .scr-battle .answer { height: 50px; margin: 6px auto 2px; }
 body.land #app.scr-map, body.land #app.scr-isle { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; }
 body.land .scr-map .bar, body.land .scr-isle .bar { grid-column: 1; position: sticky; top: 6px; }
 body.land .scr-map .mini { grid-column: 1; grid-row: 2; position: sticky; top: 70px; flex-wrap: wrap; justify-content: center; padding: 10px; }
@@ -486,7 +557,6 @@ body.land .hero-big { display: grid; grid-template-columns: auto auto; grid-temp
 body.land .hero-big .hb-st { grid-column: 2; grid-row: 1; }
 body.land .hero-big .hb-pet { grid-column: 1; grid-row: 1; margin: 0 0 6px; }
 body.land .hero-big .pname { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
-body.land .scr-battle .pad { grid-template-columns: repeat(6, 1fr); }
 body.land .inv.open .grid { grid-template-columns: repeat(6, 1fr); }
 @media (prefers-reduced-motion: reduce) { .idle, .mon.enter, .pet, .pet .pi { animation: none !important; } }
 </style>
@@ -2253,7 +2323,11 @@ function scr(n) { app.className = 'scr-' + n; window.scrollTo(0, 0); setTimeout(
 function landSet() { document.body.classList.toggle('land', innerWidth > innerHeight && innerWidth >= 640); }
 function landFit() {
   const sc = $('.scene');
-  if (sc) app.style.setProperty('--sk', Math.max(1, Math.min(2.3, sc.clientHeight / 176, sc.clientWidth / (PETS[store.eq.pet] ? (isLand() ? 340 : 295) : (isLand() ? 290 : 250)))).toFixed(3));
+  if (sc && sc.classList.contains('fs')) {
+    const W = innerWidth, H = innerHeight, L = W > H, pet = !!PETS[store.eq.pet];
+    const k = L ? Math.min(H * .42 / 128, W * .26 / (pet ? 151 : 104)) : Math.min(H * .27 / 128, (W - 40) / ((pet ? 151 : 104) + 128));
+    app.style.setProperty('--sk', Math.max(.8, Math.min(3, k)).toFixed(3));
+  }
 }
 landSet();
 window.addEventListener('resize', () => { const was = isLand(); landSet(); landFit(); if (was !== isLand() && $('.board.world')) map(); });
@@ -2443,26 +2517,36 @@ function startBattle(opt) {
 }
 
 function renderBattle(enter) {
-  const is = ISLANDS[B.island];
-  const sub = B.mode === 'arena' ? 'Yenilen canavar: <b id="kills">' + B.kills + '</b> · Rekor: ' + store.arenaBest
-    : (B.mode === 'boss' ? 'Zor sorular' : is.name) + ' · Soru <b id="qn"></b>';
+  const is = ISLANDS[B.island], look = ISL_LOOK[B.island] || {};
+  const info = B.mode === 'arena' ? '⚔️ Yenilen: <b id="kills">' + B.kills + '</b> · Rekor ' + store.arenaBest
+    : (B.mode === 'boss' ? '👑 ' : '') + 'Soru <b id="qn"></b>';
   scr('battle'); app.innerHTML = `
-    <div class="bar"><button class="iconbtn" id="back" aria-label="Harita">🗺️</button>
-      <div class="grow"><h1>${B.title}<small>${sub}</small></h1></div>
-      <div class="pill coin" id="coins">🪙 ${store.coins}</div></div>
-    <div class="scene" style="background:${is.sky}">
-      <div class="ground" style="background:${is.ground}"></div>
+    <div class="scene fs" style="background:${is.sky}">
+      ${battleBG(is, look)}
+      <div class="ground" style="--gc:${is.ground}"><i class="grass"></i></div>
+      <button class="iconbtn bt-back" id="back" aria-label="Durdur">⏸</button>
       <div class="lives" id="lives"></div>
+      <div class="pill coin bt-coin" id="coins">🪙 ${store.coins}</div>
       <div class="hp"><div class="nm" id="mname">${B.mon.name}</div><div class="tr"><div class="fl" id="hpbar"></div>${B.plan ? `<div class="mk" style="left:${(B.maxHp - B.need) / B.maxHp * 100}%"></div>` : ''}</div>
         ${B.plan ? `<div class="goal" id="goal"></div>` : ''}</div>
-      ${stage(104, 128, { id: 'stage', heroId: 'hero', idle: true })}
-      <div class="mon ${B.mon.boss ? 'boss' : ''} ${enter ? 'enter' : ''}" id="mon"><div class="idle">${B.mon.svg}</div></div>
+      <div class="hero-spot">${stage(104, 128, { id: 'stage', heroId: 'hero', idle: true })}</div>
+      <div class="mon-spot"><div class="mon ${B.mon.boss ? 'boss' : ''} ${enter ? 'enter' : ''}" id="mon"><div class="idle">${B.mon.svg}</div></div></div>
       <div class="combo" id="combo"></div>
-    </div>
-    <div id="qarea"></div>`;
+      <div id="qarea"></div>
+      <div class="prog"><span class="pinfo">${info}</span>${B.plan ? `<div class="ptr"><i class="pfl" id="pfl"></i><span class="phead" id="phead">${AVATAR.ok ? `<img src="${AVATAR.head}" alt="">` : '⭐'}</span><span class="pend">${B.mon.boss ? '👑' : '🏁'}</span></div>` : ''}</div>
+    </div>`;
   $('#back').onclick = () => ask('Savaşı bırakıp haritaya dönelim mi?', () => B && B.mode !== 'arena' ? islandMap(THEMES.findIndex(t => t.id === B.island)) : map());
   const m = $('#mon'); m.addEventListener('animationend', e => { if (e.animationName === 'enter') m.classList.remove('enter'); });
   updateHud();
+}
+// Savaş arka planı: uzak tepeler, bulutlar, adaya özgü süsler
+function battleBG(is, look) {
+  const g = is.ground, d = (look.deco || ['🌳', '🌿']);
+  return `<svg class="bg-hills" viewBox="0 0 1000 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 210 Q120 120 260 190 T520 170 T780 150 T1000 180 V300 H0 Z" fill="${g}" opacity=".28"/>
+      <path d="M0 250 Q160 180 330 240 T660 220 T1000 235 V300 H0 Z" fill="${g}" opacity=".45"/></svg>
+    <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div><div class="cloud c3">☁️</div>
+    <div class="bdeco r">${d[0]}</div>`;
 }
 function updateHud() {
   if (!$('#lives')) return;
@@ -2471,6 +2555,7 @@ function updateHud() {
   $('#coins').textContent = '🪙 ' + store.coins;
   if ($('#kills')) $('#kills').textContent = B.kills;
   if ($('#qn')) $('#qn').textContent = `${Math.max(1, B.asked)}/${B.plan.length}`;
+  if ($('#pfl')) { const f = Math.min(1, Math.max(0, B.asked - 1) / B.plan.length) * 100; $('#pfl').style.width = f + '%'; $('#phead').style.left = f + '%'; }
   if ($('#goal')) $('#goal').textContent = `🎯 ${fmt(B.dmg)} / ${B.need}${B.dmg >= B.need ? ' ✔' : ''}`;
 }
 function addCoins(n) { store.coins += n; B.coins += n; save(); updateHud(); }
@@ -2510,20 +2595,22 @@ function showQ(q) {
   q.tries = 0;
   const layout = q.kind === 'choice' ? (q.layout === 'one' ? 'one' : q.layout === 'three' || q.choices.length === 3 ? 'three' : '') : '';
   const chCls = q.big ? 'huge' : q.small ? 'small' : '';
+  const pic = q.kind === 'choice' && q.choices.some(c => /<svg/.test(c));
   $('#qarea').innerHTML = `
-    <div class="qcard" id="card">
+    <div class="qcard qtop" id="card">
       ${canSpeak ? '<button class="iconbtn speak" id="say" aria-label="Sesli oku">🗣️</button>' : ''}
       <div class="qtitle">${TOPICS[q.topic].ic} ${TOPICS[q.topic].name}<span class="dchip" style="background:${DIFF[q.d].c}">${DIFF[q.d].name}</span></div>
       <div class="qtext">${q.q}</div>
       ${q.vis ? `<div class="vis">${q.vis}</div>` : ''}
-      ${q.kind === 'choice' ? `<div class="choices ${layout}">${q.choices.map((c, i) => `<button class="ch ${chCls}" data-i="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
-      ${q.kind === 'number' ? `<div class="answer" id="ans"></div>
-        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">✓</button></div>` : ''}
-      ${q.kind === 'order' ? `<div class="slots">${q.answer.map(() => '<div class="slot"></div>').join('')}</div>
-        <div class="choices">${q.items.map((c, i) => `<button class="ch" data-i="${i}">${c}</button>`).join('')}</div>
-        <button class="btn wide" id="undo" style="margin-top:10px">⌫ Geri al</button>` : ''}
-      <div id="fb"></div>
-    </div>`;
+      ${q.kind === 'number' ? '<div class="answer" id="ans"></div>' : ''}
+      ${q.kind === 'order' ? `<div class="slots">${q.answer.map(() => '<div class="slot"></div>').join('')}</div>` : ''}
+    </div>
+    <div class="qbot ${q.kind} ${pic ? 'pic' : ''}">
+      ${q.kind === 'choice' ? `<div class="choices ${layout} n${q.choices.length}">${q.choices.map((c, i) => `<button class="ch ${chCls}" data-i="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${q.kind === 'number' ? `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">✓</button></div>` : ''}
+      ${q.kind === 'order' ? `<div class="choices n${q.items.length}">${q.items.map((c, i) => `<button class="ch" data-i="${i}">${c}</button>`).join('')}<button class="ch undo" id="undo">⌫</button></div>` : ''}
+    </div>
+    <div id="fb"></div>`;
   if ($('#say')) $('#say').onclick = () => speak(q.q);
   if (q.kind === 'choice') wireChoice(q);
   if (q.kind === 'number') wireNumber(q);
@@ -2558,7 +2645,7 @@ function wireNumber(q) {
 }
 function wireOrder(q) {
   let picked = [];
-  const slots = app.querySelectorAll('.slot'), btns = app.querySelectorAll('.ch');
+  const slots = app.querySelectorAll('.slot'), btns = app.querySelectorAll('.ch:not(.undo)');
   const render = () => {
     slots.forEach((s, i) => { s.textContent = picked[i] !== undefined ? q.items[picked[i]] : ''; s.classList.toggle('filled', picked[i] !== undefined); s.style.borderColor = ''; });
     btns.forEach((b, i) => { b.disabled = picked.includes(i) || q.done; b.style.opacity = picked.includes(i) ? .35 : 1; });
@@ -2622,7 +2709,6 @@ async function judge(q, ok, reveal, retry) {
   fb.innerHTML = `<div class="feedback bad"><b>Doğru cevap:</b> ${Array.isArray(q.answer) ? q.answer.join(', ') : /<svg/.test(q.answer) ? 'yeşil olan' : esc(q.answer)}<br>💡 ${q.ex}</div>
     <button class="next" id="next">${last ? 'Sonucu gör' : 'Devam ➜'}</button>`;
   $('#next').onclick = () => { if (q.moved) return; q.moved = true; B.hearts > 0 ? afterAnswer(0) : finish(false); };
-  $('#next').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // Soru bitince: sıradaki soru ya da bölüm sonu (son vuruş veya canavarın kaçışı)
@@ -2648,7 +2734,7 @@ async function monsterFlee() {
   await wait(700); if (gone()) return;
   mon.classList.remove('laugh'); mon.classList.add('flee'); sndWhoosh();
   const sr = $('.scene').getBoundingClientRect(), mr = mon.getBoundingClientRect();
-  dust(mr.left - sr.left + mr.width * .4, sr.height - 18, 6, 20, 40, 10, 600);
+  dust(mr.left - sr.left + mr.width * .4, groundY(), 6, 20, 40, 10, 600);
   await wait(1100); if (gone()) return;
   finish(false, true);
 }
@@ -2743,6 +2829,7 @@ async function attack(dmg = 1, final = false) {
   mon.classList.remove('hit'); hero.classList.remove('hop');
 }
 
+function groundY() { const sr = $('.scene').getBoundingClientRect(), m = $('.mon-spot') || $('#stage'); return m ? m.getBoundingClientRect().bottom - sr.top - 4 : sr.height - 18; }
 function dust(x, y, n, size, spread, up, ms) {
   for (let i = 0; i < n; i++) {
     const sz = size * (.7 + Math.random() * .6), ang = Math.PI + (i / (n - 1 || 1)) * Math.PI;
@@ -2773,7 +2860,7 @@ async function monsterDown() {
   scene.classList.remove('quake'); void scene.offsetWidth; scene.classList.add('quake');
   const sr = scene.getBoundingClientRect();
   let mr = mon.getBoundingClientRect();
-  dust(mr.left - sr.left + mr.width * .5, sr.height - 18, 7, 22, 60, 12, 600);
+  dust(mr.left - sr.left + mr.width * .5, groundY(), 7, 22, 60, 12, 600);
   await wait(650); if (gone()) return;
   scene.classList.remove('quake');
   // toz bulutu

@@ -75,3 +75,4 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - Oyun hem dikey hem yatay oynanır (telefon döndürülünce düzen değişir; Android'de telefonun otomatik döndürme ayarına uyar).
 - Yatayda: savaşta sahne solda büyük, soru sağda; haritada bilgi paneli solda, harita sağda; dükkânda Atlas solda büyük, eşyalar sağda; sonuç ekranında Atlas solda, sonuçlar sağda; karakter ekranında sandık sağ yarıda açılır.
 - Dikeyde savaş sahnesi ekran boyuna göre büyür.
+- Savaş ekranı tam ekran oyun sahnesidir: soru üstte beyaz kartta, Atlas ve canavar ekran boyuna göre büyük, cevaplar yerde turuncu taşlar, en altta Atlas'ın ilerleme çubuğu (Soru 3/10). Sayı tuşları yatayda tek sıra, dikeyde 4 sütun.
