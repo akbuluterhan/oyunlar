@@ -504,12 +504,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.fs .dmg { bottom: calc(var(--g) + 128px * var(--sk, 1)); right: 12%; font-size: 2.4rem; }
 .scene.fs #qarea { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .scene.fs #qarea > * { pointer-events: auto; }
-.scene.fs .qtop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); width: min(46vw, 760px); max-height: calc(100% - var(--g) - 24px); overflow-y: auto;
+.scene.fs .qtop { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); width: min(46vw, 760px); max-height: calc(100% - var(--g) + 8vh); overflow-y: auto;
   border: 0; border-radius: 20px; padding: 10px 46px 12px; text-align: center; background: rgba(255,255,255,.94); box-shadow: 0 6px 18px rgba(35,48,74,.16); }
 .scene.fs .qtop .qtitle { font-size: .78rem; margin-bottom: 2px; }
 .scene.fs .qtop .qtext { font-size: clamp(1.25rem, 3.6vh + .6vw, 2.4rem); color: #3d5a80; line-height: 1.25; }
 .scene.fs .qtop .speak { position: absolute; right: 8px; top: 8px; margin: 0; width: 40px; height: 40px; float: none; }
 .scene.fs .qtop .vis { margin: 6px 0 0; }
+.scene.fs .qtop.wide { width: min(58vw, 900px); }
 .scene.fs .qtop .vis svg { max-height: 26vh; width: auto; }
 .scene.fs .qtop .answer { height: 52px; margin: 6px auto 0; background: #fffdf6; }
 .scene.fs .qtop .slots { margin: 6px 0 0; }
@@ -1226,7 +1227,7 @@ const THEMES = [
       { id: 'yon', name: 'Yer ve Yön', ic: '🧭', gen(d) {
         const pool = shuffle(['🐱', '🐶', '⚽', '🧸', '🚗', '🎈', '📚', '🍎', '🌵', '🎁', '🐸', '⏰']);
         const cells = d === 1 ? ['', pool[3], '', pool[1], pool[0], pool[2], '', pool[4], ''] : pool.slice(0, 9);
-        const grid = `<div style="display:grid;grid-template-columns:repeat(3,70px);gap:6px;background:#a86b3c;padding:8px;border-radius:12px">${cells.map(c => `<div style="height:62px;background:#fbe8cc;border-radius:8px;display:grid;place-items:center;font-size:2.2rem">${c}</div>`).join('')}</div>`;
+        const grid = `<div style="display:grid;grid-template-columns:repeat(3,min(70px,10.5vh));gap:min(6px,1vh);background:#a86b3c;padding:min(8px,1.4vh);border-radius:12px">${cells.map(c => `<div style="height:min(62px,9vh);background:#fbe8cc;border-radius:8px;display:grid;place-items:center;font-size:min(2.2rem,6vh)">${c}</div>`).join('')}</div>`;
         const DIRS = [['sağında', 1, 0], ['solunda', -1, 0], ['üstünde', 0, -1], ['altında', 0, 1]];
         const at = (x, y) => x >= 0 && x < 3 && y >= 0 && y < 3 ? cells[y * 3 + x] : '';
         let cx = 1, cy = 1;
@@ -2406,6 +2407,7 @@ const isLand = () => document.body.classList.contains('land');
 function scr(n) { app.className = 'scr-' + n; window.scrollTo(0, 0); setTimeout(landFit, 0); }
 function landSet() { document.body.classList.toggle('land', innerWidth > innerHeight && innerWidth >= 640); }
 function landFit() {
+  fitQ();
   const sc = $('.scene');
   if (sc && sc.classList.contains('fs')) {
     const W = innerWidth, H = innerHeight, L = W > H, pet = !!PETS[store.eq.pet];
@@ -2693,6 +2695,24 @@ function showQ(q) {
   if (q.kind === 'choice') wireChoice(q);
   if (q.kind === 'number') wireNumber(q);
   if (q.kind === 'order') wireOrder(q);
+  fitQ();
+}
+// Soru kartı ekrana sığsın: resim taşarsa küçült
+function fitQ() {
+  const q = $('.qtop'); if (!q) return;
+  const v = q.querySelector('.vis'), t = q.querySelector('.qtext'), over = () => q.scrollHeight - q.clientHeight;
+  if (t) t.style.fontSize = '';
+  q.classList.remove('wide');
+  if (v) {
+    v.style.zoom = 1;
+    if (over() > 1 && isLand()) q.classList.add('wide');
+    v.style.zoom = 1;
+    for (let k = 0; k < 4 && over() > 1; k++) {
+      const z = +v.style.zoom, h = v.getBoundingClientRect().height;
+      v.style.zoom = Math.max(.35, z * (h - over() - 2) / h).toFixed(3);
+    }
+  }
+  for (let k = 0; k < 6 && t && over() > 1; k++) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * .9).toFixed(1) + 'px';
 }
 
 function wireChoice(q) {
