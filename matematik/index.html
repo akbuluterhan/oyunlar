@@ -866,7 +866,8 @@ const TARTMA = {
   kg: ['Karpuzun ağırlığı', 'Bir çuval patatesin ağırlığı', 'Bir paket unun ağırlığı', 'Bir kasa elmanın ağırlığı', 'Valizin ağırlığı'],
   m: ['Kapının boyu', 'Kalemin boyu', 'Sınıfın genişliği', 'Ağacın boyu', 'Geçen zaman', 'Havanın sıcaklığı'],
 };
-const tartma = { id: 'tartma', name: 'Tartma (kg)', ic: '⚖️', gen(d) {
+const tartma = { id: 'tartma', name: 'Tartma', ic: '⚖️', gen(d) {
+  const X = xTartma(d); if (X) return X;
   const KIDS = shuffle(['Mert', 'Ali', 'Elif', 'Ece', 'Can', 'Zeynep', 'Deniz', 'Nil']);
   if (d === 1) {
     const r = rnd(1, 5);
@@ -993,6 +994,7 @@ function xZaman(d) {
 }
 
 function xUzunluk(d) {
+  const T = xUzunlukTahmin(d); if (T) return T;
   if (!chance(.45)) return null;
   const BIG = ['Kapının boyu', 'Perdenin boyu', 'Ağacın boyu', 'Halının boyu', 'Sınıfın uzunluğu'], SMALL = ['Silginin boyu', 'Kaşığın boyu', 'Mumun boyu', 'Kalemin boyu', 'Ayakkabının boyu'];
   if (d === 1) {
@@ -1043,6 +1045,78 @@ function xCetele(d) {
   if (r === 2) { const t = S.reduce((a, b) => a + b[1], 0); return { q: 'Sıklık tablosuna göre toplam kaç kişi var?', vis, kind: 'number', answer: t, ex: `${S.map(x => x[1]).join(' + ')} = ${t}` }; }
   const a = S[0], b = S[1], big = a[1] > b[1] ? a : b, sm = big === a ? b : a;
   return { q: `${big[0]} seçenler, ${sm[0]} seçenlerden kaç kişi fazla?`, vis, kind: 'number', answer: big[1] - sm[1], ex: `${big[1]} − ${sm[1]} = ${big[1] - sm[1]}` };
+}
+
+/* ---------- Maarif programı 2. sınıf: tahmin, eşitlik, sıvı ölçme, gram, şekillerin yönü ---------- */
+function glassesSVG(n, color = '#4cc9f0') {
+  const g = i => `<g transform="translate(${8 + i * 34} 6)"><path d="M2 0 L28 0 L24 46 L6 46 Z" fill="#e9f6fb" stroke="#5a7d9a" stroke-width="2.5"/><path d="M5 12 L25 12 L23.5 44 L6.5 44 Z" fill="${color}" opacity=".85"/></g>`;
+  return svg(16 + n * 34, 58, Array.from({ length: n }, (_, i) => g(i)).join(''));
+}
+const JUGS = [['sürahi', '🫖'], ['kova', '🪣'], ['şişe', '🍶'], ['tencere', '🍲']];
+const sivi = { id: 'sivi', name: 'Sıvı Ölçme', ic: '🥛', gen(d) {
+  if (d === 1) {
+    const r = rnd(1, 3);
+    if (r === 1) { const n = rnd(2, 8), j = pick(JUGS); return { q: `${j[0][0].toLocaleUpperCase('tr') + j[0].slice(1)} bu bardaklarla dolduruldu. ${j[0][0].toLocaleUpperCase('tr') + j[0].slice(1)} kaç bardak su aldı?`, vis: `<div style="text-align:center;font-size:2.6rem">${j[1]}</div>` + glassesSVG(n), kind: 'number', answer: n, ex: `Bardakları sayarız: ${n} bardak.` }; }
+    if (r === 2) { let a, b; do { a = rnd(2, 8); b = rnd(2, 8); } while (a === b);
+      return { q: 'Sürahi ile şişe bardaklarla dolduruldu. Hangisi <b>daha çok</b> su alıyor?', vis: `<div style="display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap"><div style="text-align:center"><div style="font-size:2rem">🫖 Sürahi</div>${glassesSVG(a)}</div><div style="text-align:center"><div style="font-size:2rem">🍶 Şişe</div>${glassesSVG(b, '#80ed99')}</div></div>`, kind: 'choice', layout: 'three', choices: ['Sürahi', 'Şişe'], answer: a > b ? 'Sürahi' : 'Şişe', ex: `Sürahi ${a} bardak, şişe ${b} bardak. Daha çok bardak alan daha çok su alır.` }; }
+    const f = pick([['Hangisi en çok su alır?', ['Kova', 'Bardak', 'Çay kaşığı', 'Fincan'], 'Kova'], ['Hangisi en az su alır?', ['Çay kaşığı', 'Sürahi', 'Kova', 'Şişe'], 'Çay kaşığı']]);
+    return { q: f[0], kind: 'choice', small: true, choices: shuffle(f[1]), answer: f[2], ex: 'Kova büyük bir kaptır, çok su alır. Çay kaşığı çok küçüktür.' };
+  }
+  if (d === 2) {
+    const r = rnd(1, 3);
+    if (r === 1) { const big = rnd(2, 5); return { q: `Bir sürahiyi <b>büyük</b> bardakla ${big} kerede dolduruyoruz. <b>Küçük</b> bardakla doldurursak daha çok mu, daha az mı bardak gerekir?`, kind: 'choice', layout: 'three', choices: ['Daha çok', 'Daha az', 'Aynı'], answer: 'Daha çok', ex: 'Ölçme aracı küçülünce daha çok kez kullanmamız gerekir.' }; }
+    if (r === 2) { const n = rnd(5, 10), k = rnd(2, n - 2); return { q: `Sürahide ${n} bardak su vardı. ${k} bardak su içildi. Sürahide kaç bardak su kaldı?`, vis: glassesSVG(n), kind: 'number', answer: n - k, ex: `${n} − ${k} = ${n - k} bardak` }; }
+    const n = rnd(2, 6), opts = shuffle([n, n + 7, n * 5]).map(String);
+    return { q: 'Bu şişe <b>yaklaşık</b> kaç bardak su alır? Tahmin et!', vis: svg(150, 30 + n * 32, `<rect x="20" y="10" width="52" height="${n * 32}" rx="10" fill="#e9f6fb" stroke="#5a7d9a" stroke-width="3"/><rect x="26" y="22" width="40" height="${n * 32 - 18}" rx="6" fill="#4cc9f0" opacity=".8"/><rect x="34" y="2" width="24" height="10" rx="3" fill="#5a7d9a"/><g transform="translate(96 ${n * 32 - 32})"><path d="M2 0 L32 0 L28 40 L6 40 Z" fill="#e9f6fb" stroke="#5a7d9a" stroke-width="2.5"/><path d="M5 8 L29 8 L27.5 38 L6.5 38 Z" fill="#4cc9f0" opacity=".85"/></g>`), kind: 'choice', layout: 'three', choices: opts, answer: String(n), ex: `Bardağı şişenin yanına üst üste koyduğumuzu düşün: yaklaşık ${n} bardak eder.` };
+  }
+  const r = rnd(1, 3);
+  if (r === 1) { const s = rnd(2, 4), b = rnd(2, 5); return { q: `Bir kova ${s} sürahi su alıyor. Bir sürahi ${b} bardak su alıyor. Kova kaç bardak su alır?`, kind: 'number', answer: s * b, ex: `${s} × ${b} = ${s * b} bardak` }; }
+  if (r === 2) { const a = rnd(3, 9), b = rnd(3, 9); return { q: `Ali'nin şişesi ${a} bardak, Ece'nin şişesi ${b} bardak su alıyor. İkisi toplam kaç bardak su alır?`, kind: 'number', answer: a + b, ex: `${a} + ${b} = ${a + b} bardak` }; }
+  const p = rnd(2, 5), k = rnd(2, 4); return { q: `Her çiçeğe ${k} bardak su veriyoruz. ${p} çiçek için kaç bardak su gerekir?`, vis: emojiRow('🌷', p, 2), kind: 'number', answer: p * k, ex: `${p} × ${k} = ${p * k} bardak` };
+} };
+
+function xOnluga(d) {
+  if (!chance(.35)) return null;
+  const n = d === 1 ? rnd(12, 28) : rnd(18, 50), e = pick(['🐞', '🌟', '🍓', '🐟', '🎈']), near = Math.round(n / 10) * 10;
+  if (Math.abs(n - near) < 2 && d < 3) return null;
+  const ch = [...new Set([near, near - 10, near + 10, near + 20].filter(x => x > 0 && x <= 60))].slice(0, 3);
+  return { q: '<b>Saymadan</b> tahmin et: Yaklaşık kaç tane var?', vis: `<div style="font-size:1.25rem;line-height:1.35;text-align:center;max-width:380px">${Array.from({ length: n }, (_, i) => `<span style="display:inline-block;transform:translateY(${(i * 7) % 5 - 2}px) rotate(${(i * 37) % 30 - 15}deg)">${e}</span>`).join('')}</div>`,
+    kind: 'choice', layout: 'three', choices: shuffle(ch.map(String)), answer: String(near), ex: `Tam ${n} tane var. ${n}, ${near} sayısına en yakın.` };
+}
+
+function xEksik(d) {
+  if (!chance(.45)) return null;
+  const big = d === 1 ? 20 : d === 2 ? 50 : 100;
+  const r = rnd(1, d === 1 ? 2 : 4);
+  if (r === 1) { const a = rnd(2, big / 2), b = rnd(2, big / 2), s = a + b; return chance(.5)
+    ? { q: `<b>${a} + ${b} = ${s}</b> ise <b>${s} − ${b}</b> kaçtır?`, kind: 'number', answer: a, ex: `Toplama ile çıkarma tersidir: ${s} − ${b} = ${a}.` }
+    : { q: `<b>${s} − ${a} = ${b}</b> ise <b>${b} + ${a}</b> kaçtır?`, kind: 'number', answer: s, ex: `Çıkarmanın tersi toplamadır: ${b} + ${a} = ${s}.` }; }
+  if (r === 2) { const a = rnd(2, 9), b = rnd(2, 9), c = rnd(1, a + b - 1); return { q: `<div style="font-size:2rem;text-align:center">${a} + ${b} = ${c} + ?</div>Eşitliğin iki tarafı aynı olsun.`, kind: 'number', answer: a + b - c, ex: `Sol taraf ${a + b}. ${c} + ${a + b - c} = ${a + b}.` }; }
+  if (r === 3) { const a = rnd(2, 5), b = rnd(2, 5), c = rnd(1, a * b - 1); return { q: `<div style="font-size:2rem;text-align:center">${a} × ${b} = ${c} + ?</div>Eşitliğin iki tarafı aynı olsun.`, kind: 'number', answer: a * b - c, ex: `${a} × ${b} = ${a * b}. ${c} + ${a * b - c} = ${a * b}.` }; }
+  const a = rnd(3, 12), b = rnd(3, 12), ok = chance(.5), c = rnd(1, a + b - 1), dd = ok ? a + b - c : a + b - c + pick([1, -1, 2]);
+  if (dd < 0) return xEksik(d);
+  return { q: `Bu eşitlik doğru mu?<div style="font-size:2rem;text-align:center">${a} + ${b} = ${c} + ${dd}</div>`, kind: 'choice', layout: 'three', choices: ['Doğru', 'Yanlış'], answer: ok ? 'Doğru' : 'Yanlış', ex: `Sol: ${a + b}, sağ: ${c + dd}. ${ok ? 'Eşit, doğru.' : 'Eşit değil, yanlış.'}` };
+}
+
+function xTartma(d) {
+  if (!chance(.35)) return null;
+  if (d === 1) { const L = ['Bir tüy', 'Bir silgi', 'Bir kalem', 'Bir yaprak'], H = ['Bir çuval un', 'Bir karpuz', 'Bir valiz', 'Bir kasa elma'], ans = pick(L);
+    return { q: 'Hangisini <b>gram</b> ile tartarız?', kind: 'choice', small: true, choices: shuffle([ans, ...shuffle(H).slice(0, 3)]), answer: ans, ex: 'Çok hafif şeyleri gramla, ağır şeyleri kilogramla tartarız.' }; }
+  const f = pick([['Bir elmanın ağırlığı yaklaşık ne kadardır?', ['200 gram', '20 kilogram', '2 gram'], '200 gram'], ['2. sınıftaki bir çocuk yaklaşık kaç kilogramdır?', ['25 kilogram', '2 kilogram', '250 kilogram'], '25 kilogram'], ['Bir karpuz yaklaşık ne kadar gelir?', ['5 kilogram', '5 gram', '500 kilogram'], '5 kilogram'], ['Bir kalem yaklaşık ne kadar gelir?', ['10 gram', '10 kilogram', '100 kilogram'], '10 gram']]);
+  return { q: `Tahmin et: ${f[0]}`, kind: 'choice', layout: 'one', small: true, choices: shuffle(f[1].slice()), answer: f[2], ex: `En uygun tahmin: ${f[2]}.` };
+}
+
+function xUzunlukTahmin(d) {
+  if (!chance(.25)) return null;
+  const f = pick([['Bir kurşun kalemin boyu yaklaşık ne kadardır?', ['15 cm', '15 m', '1 cm'], '15 cm'], ['Sınıfın kapısının boyu yaklaşık ne kadardır?', ['2 m', '2 cm', '20 m'], '2 m'], ['Bir silginin boyu yaklaşık ne kadardır?', ['4 cm', '4 m', '40 m'], '4 cm'], ['Bir otobüsün boyu yaklaşık ne kadardır?', ['10 m', '10 cm', '100 cm'], '10 m'], ['Senin boyun yaklaşık ne kadardır?', ['125 cm', '12 cm', '12 m'], '125 cm']]);
+  return { q: `Tahmin et: ${f[0]}`, kind: 'choice', layout: 'one', small: true, choices: shuffle(f[1].slice()), answer: f[2], ex: `En uygun tahmin: ${f[2]}.` };
+}
+
+function xSekil(d) {
+  if (d === 1 || !chance(.35)) return null;
+  const n = pick(['üçgen', 'kare', 'dikdörtgen']), COL = pick(['#2a9d8f', '#3a86ff', '#e63985', '#8338ec']);
+  const big = shape2D(n, COL), small = shape2D(n, COL).replace(/width="(\d+)" height="(\d+)"/, (m, w, h) => `width="${Math.round(w * .55)}" height="${Math.round(h * .55)}" style="transform:rotate(${pick([30, 45, 90, 135])}deg)"`);
+  return { q: 'Bu iki şeklin büyüklüğü ve yönü farklı. İkisinin de adı ne?', vis: `<div style="display:flex;gap:18px;align-items:center;justify-content:center">${big}${small}</div>`, kind: 'choice', small: true, choices: shuffle(['üçgen', 'kare', 'dikdörtgen', 'çember']), answer: n, ex: 'Bir şekli döndürsek, büyütsek ya da küçültsek de adı ve özellikleri değişmez.' };
 }
 
 const THEMES = [
@@ -1141,6 +1215,7 @@ const THEMES = [
         return { q: `Çentikler ${step}'${step === 10 ? 'ar' : step === 2 ? 'şer' : 'er'} artıyor. Ok hangi sayıyı gösteriyor?`, vis: numberLineSVG(start, step, 10, target), kind: 'number', answer: target, ex: `${start}'dan başlayıp ${step}'${step === 10 ? 'ar' : step === 2 ? 'şer' : 'er'} say: ${target}.` };
       } },
       { id: 'onluga', name: 'En Yakın Onluk', ic: '🎯', gen(d) {
+        const X = xOnluga(d); if (X) return X;
         let n; do n = rnd(11, 94); while (n % 10 === 0 || (d === 1 && [4, 5, 6].includes(n % 10)) || (d === 2 && n % 10 === 5));
         const down = Math.floor(n / 10) * 10, up = down + 10, ans = n % 10 >= 5 ? up : down;
         if (d === 3 && chance(.5)) {
@@ -1325,6 +1400,7 @@ const THEMES = [
           ex: b === 9 ? `9 yerine 10 ${op === '+' ? 'ekle, sonra 1 çıkar' : 'çıkar, sonra 1 ekle'}: ${ans}.` : b % 10 === 0 ? `Onlukları ${op === '+' ? 'topla' : 'çıkar'}, birlikler aynı kalır. Sonuç ${ans}.` : `${a} ${op} ${b} = ${ans}` };
       } },
       { id: 'eksik', name: 'Eksik Sayıyı Bul', ic: '❓', gen(d) {
+        const X = xEksik(d); if (X) return X;
         const box = '<span style="display:inline-block;min-width:54px;border:3px dashed #ff6b35;border-radius:10px;color:#ff6b35">?</span>';
         let txt, ans, ex;
         if (d === 1) { const a = rnd(2, 12), x = rnd(2, 9); if (chance(.5)) { txt = `${a} + ${box} = ${a + x}`; } else { txt = `${box} + ${a} = ${a + x}`; } ans = x; ex = `${a + x} − ${a} = ${x}`; }
@@ -1418,6 +1494,7 @@ const THEMES = [
         return { q: f[0], kind: 'choice', small: true, choices: options(f[1], () => pick(ALL)), answer: f[1], ex: f[3] };
       } },
       { id: 'sekil', name: 'Geometrik Şekiller', ic: '🔷', gen(d) {
+        const X = xSekil(d); if (X) return X;
         const ALL = ['üçgen', 'kare', 'dikdörtgen', 'çember'];
         const EX = { üçgen: '3 kenarı ve 3 köşesi var: üçgen.', kare: '4 kenarı eşit, 4 köşesi var: kare.', dikdörtgen: '4 kenarı var, karşılıklı kenarları eşit: dikdörtgen.', çember: 'Köşesi ve kenarı yok, yuvarlak: çember.' };
         const COL = pick(['#2a9d8f', '#3a86ff', '#e63985', '#ff6b35', '#8338ec']);
@@ -1433,6 +1510,7 @@ const THEMES = [
         const what = pick(['kenar', 'köşe']);
         return { q: `${a} ${s1[0]} ve ${b} ${s2[0]} çizdim. Toplam kaç ${what} var?`, kind: 'number', answer: a * s1[1] + b * s2[1], ex: `${s1[0]}: ${s1[1]} ${what}, ${s2[0]}: ${s2[1]} ${what}. ${a} × ${s1[1]} + ${b} × ${s2[1]} = ${a * s1[1] + b * s2[1]}` };
       } },
+      sivi,
     ]
   },
   {

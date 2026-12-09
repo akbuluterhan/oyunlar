@@ -98,3 +98,11 @@ Soru metinleri kopyalanmadı; kazanımlar ve soru tipleri örnek alınarak yeni 
 - **Uzunluk:** metre mi santimetre mi, ölçme araçları, uzunluk tablosu, yol ve boy problemleri, kumaş problemleri.
 - **Kesir:** şeklin yarısını boyama, bütün/yarım/çeyrek dönüşümleri.
 - **Veri:** sıklık tablosu, ağaç şeması (mevsim-ay), her şeklin 2 veya 3 kişiyi gösterdiği şekil grafiği.
+
+## Maarif Modeli (2026 İlkokul Matematik Öğretim Programı) ile tamamlananlar
+Oyunun 6 adası, programın 2. sınıf 6 temasıyla aynıdır. Programda olup eksik kalanlar eklendi:
+- **Sıvı Ölçme (yeni, 4. Ada):** standart olmayan araçlarla (bardak) ölçme, karşılaştırma, tahmin, küçük araçla daha çok ölçü gerekir, problemler (MAT.2.3.5).
+- **Nesne sayısını tahmin etme (En Yakın Onluk):** saymadan "yaklaşık kaç tane?" (50'ye kadar, MAT.2.1.6).
+- **Toplama-çıkarma ilişkisi ve eşitlik (Eksik Sayıyı Bul):** ters işlem, "a + b = c + ?", "a × b = c + ?", eşitlik doğru mu (MAT.2.2.3, MAT.2.2.6).
+- **Kütle ve uzunluk tahmini, gram (Tartma, Uzunluk):** "yaklaşık ne kadar?", gramla tartılanlar (MAT.2.1.11).
+- **Şekillerin yönü/büyüklüğü (Geometrik Şekiller):** döndürülen/küçültülen şeklin adı değişmez (MAT.2.3.4).
