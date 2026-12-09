@@ -311,7 +311,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .feedback.try { background: #fff1c9; color: #7a5600; }
 .next { width: 100%; margin-top: 10px; background: var(--blue); color: #fff; border-radius: 16px; padding: 15px; font-size: 1.2rem; font-weight: 900; box-shadow: 0 5px 0 #2560c4; }
 .shake { animation: shake .35s; }
-@keyframes shake { 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+@keyframes shake { 20%{translate:-8px 0} 40%{translate:8px 0} 60%{translate:-5px 0} 80%{translate:5px 0} }
 .pop { animation: pop .4s; }
 @keyframes pop { 50% { transform: scale(1.08); } }
 
@@ -495,9 +495,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.fs .mon-spot { position: absolute; right: 4%; bottom: calc(var(--g) - 8px); z-index: 2; }
 .scene.fs .mon-spot .mon { position: relative; right: auto; bottom: auto; zoom: var(--sk, 1); }
 .scene.fs .bt-back { display: grid; place-items: center; padding: 0; position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 10px); z-index: 6; width: 50px; height: 50px; font-size: 1.3rem; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
-.scene.fs .bt-coin { position: absolute; right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 12px); z-index: 6; font-size: 1.2rem; padding: 7px 16px; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.scene.fs .bt-coin { position: absolute; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 8px); z-index: 6; font-size: 1.2rem; padding: 7px 16px; background: #5b8def; color: #fff; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
 .scene.fs .lives { left: calc(env(safe-area-inset-left) + 72px); top: calc(env(safe-area-inset-top) + 20px); font-size: 1.5rem; z-index: 6; }
-.scene.fs .hp { right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 66px); width: 22%; min-width: 150px; z-index: 6; }
+.scene.fs .hp { right: calc(env(safe-area-inset-right) + 16px); top: calc(env(safe-area-inset-top) + 14px); width: 22%; min-width: 150px; z-index: 6; }
 .scene.fs .hp .nm { font-size: 1rem; }
 .scene.fs .hp .goal { font-size: .85rem; }
 .scene.fs .combo { top: 46%; font-size: 2.4rem; z-index: 7; }
@@ -531,6 +531,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .scene.fs .qbot .pad .del { background: #fff; color: #23304a; box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 5px 0 #cbbf9f; }
 .scene.fs #fb { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--g) + 12px); width: min(52vw, 560px); z-index: 7; }
 .scene.fs #fb:empty { display: none; }
+#qarea.reveal .ch.ok, #qarea.reveal .answer.ok { animation: pop .5s 2; }
 .scene.fs #fb .feedback { margin: 0; box-shadow: 0 6px 18px rgba(0,0,0,.18); text-align: center; font-size: 1.05rem; }
 .scene.fs #fb .next { margin-top: 8px; }
 .scene.fs .prog { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 6px); width: min(60vw, 700px); display: flex; align-items: center; gap: 10px; z-index: 5; }
@@ -2971,6 +2972,7 @@ function showQ(q) {
   const layout = q.kind === 'choice' ? (q.layout === 'one' ? 'one' : q.layout === 'three' || q.choices.length === 3 ? 'three' : '') : '';
   const chCls = q.big ? 'huge' : q.small ? 'small' : '';
   const pic = q.kind === 'choice' && q.choices.some(c => /<svg/.test(c));
+  $('#qarea').classList.remove('reveal');
   $('#qarea').innerHTML = `
     <div class="qcard qtop" id="card">
       ${canSpeak ? '<button class="iconbtn speak" id="say" aria-label="Sesli oku">🗣️</button>' : ''}
@@ -3056,7 +3058,7 @@ function wireOrder(q) {
   render();
 }
 
-// İlk denemede doğru: tam vuruş. İkinci denemede doğru: yarım vuruş. İki yanlış: canavar vurur, kalp gider.
+// Doğru: vuruş. Yanlış: canavar Atlas'ı iter, kalp gider, doğru cevap görünür, sıradaki soruya geçilir.
 async function judge(q, ok, reveal, retry) {
   const fb = $('#fb'), hero = $('#hero'), mon = $('#mon'), tok = B;
   const gone = () => B !== tok || !$('.scene');
@@ -3081,25 +3083,39 @@ async function judge(q, ok, reveal, retry) {
     return afterAnswer(first ? 650 : 500);
   }
   B.combo = 0;
-  if (q.tries === 1) {
-    sndBad();
-    $('#card').classList.add('shake'); setTimeout(() => $('#card') && $('#card').classList.remove('shake'), 400);
-    mon.classList.add('laugh'); setTimeout(() => mon.classList.remove('laugh'), 700);
-    fb.innerHTML = `<div class="feedback try">Hı hı hı! Canavar kaçtı. Bir daha dene! 💪</div>`;
-    if (retry) retry();
-    q.busy = false;
-    return;
-  }
   q.done = true;
   const st = tstat(q.topic); st.total++; save();
-  reveal();
-  mon.classList.add('attack'); await wait(220); if (gone()) return; sndBad(); hero.classList.add('hurt'); mon.classList.remove('attack');
+  sndBad();
+  $('#card').classList.add('shake'); setTimeout(() => $('#card') && $('#card').classList.remove('shake'), 400);
+  await monsterPush(); if (gone()) return;
   B.hearts--; updateHud();
-  await wait(450); if (gone()) return; hero.classList.remove('hurt');
-  const last = B.hearts <= 0 || (B.plan && B.asked >= B.plan.length);
-  fb.innerHTML = `<div class="feedback bad"><b>Doğru cevap:</b> ${Array.isArray(q.answer) ? q.answer.join(', ') : /<svg/.test(q.answer) ? 'yeşil olan' : esc(q.answer)}<br>💡 ${q.ex}</div>
-    <button class="next" id="next">${last ? 'Sonucu gör' : 'Devam ➜'}</button>`;
-  $('#next').onclick = () => { if (q.moved) return; q.moved = true; B.hearts > 0 ? afterAnswer(0) : finish(false); };
+  reveal(); $('#qarea').classList.add('reveal');
+  await wait(2200); if (gone()) return;
+  if (q.moved) return; q.moved = true;
+  B.hearts > 0 ? afterAnswer(0) : finish(false);
+}
+
+// Yanlış cevap: canavar koşup Atlas'ı iter, Atlas sendeler ama düşmez
+async function monsterPush() {
+  const ms = $('.mon-spot'), hs = $('.hero-spot'), hero = $('#hero'), mon = $('#mon');
+  if (!ms || !hs || !ms.animate) { if (hero) { hero.classList.add('hurt'); await wait(500); hero.classList.remove('hurt'); } return; }
+  const tok = B, gone = () => B !== tok || !$('.scene');
+  const hr = (hero || hs).getBoundingClientRect(), mr = (mon || ms).getBoundingClientRect();
+  const dx = Math.max(0, mr.left - hr.right + Math.min(60, hr.width * .4));
+  ms.style.zIndex = 8;
+  mon && mon.classList.add('laugh');
+  ms.animate([{ transform: 'none' }, { transform: 'translateX(24px)', offset: .25, easing: 'ease-in' }, { transform: `translateX(${-dx}px)`, offset: .55, easing: 'ease-in' },
+    { transform: `translateX(${-dx}px)`, offset: .7 }, { transform: 'none' }], { duration: 1300 });
+  await wait(330); if (gone()) return; sndWhoosh(); mon && mon.classList.remove('laugh');
+  await wait(390); if (gone()) return;
+  sndBad(); hero && hero.classList.add('hurt');
+  const sr = $('.scene').getBoundingClientRect();
+  dust(hr.right - sr.left, groundY(), 5, 16, 30, 8, 500);
+  hs.style.transformOrigin = '40% 100%';
+  hs.animate([{ transform: 'none' }, { transform: 'translateX(-26px) rotate(-11deg)', offset: .25 }, { transform: 'translateX(-14px) rotate(7deg)', offset: .5 },
+    { transform: 'translateX(-20px) rotate(-4deg)', offset: .7 }, { transform: 'translateX(-6px) rotate(2deg)', offset: .85 }, { transform: 'none' }], { duration: 1100 });
+  await wait(600); if (gone()) return; hero && hero.classList.remove('hurt');
+  await wait(600); ms.style.zIndex = '';
 }
 
 // Soru bitince: sıradaki soru ya da bölüm sonu (son vuruş veya canavarın kaçışı)
@@ -3498,7 +3514,7 @@ function parent() {
   scr('parent'); app.innerHTML = `
     <div class="parent">
       <div class="bar"><button class="iconbtn" id="back">🗺️</button><div class="grow"><h1>Veli Bölümü<small>Atlas'ın ilerlemesi</small></h1></div></div>
-      <p>Her bölümde 10 soru gelir: ilk 4 kolay, sonraki 3 orta, son 3 zor. Her konunun 200 soruluk sabit havuzu vardır (70 kolay, 70 orta, 60 zor); görülen sorular hatırlanır, havuz bitmeden aynı soru gelmez. İlk denemedeki doğru tam vuruş, ikinci denemedeki doğru yarım vuruştur. 10 sorunun sonunda en az 6 vuruş varsa canavar yenilir, yoksa kaçar. Boss savaşı adanın konularından 12 zor sorudur, en az 8 vuruş gerekir. Bir ada, önceki adanın boss'u yenilmeden açılmaz. İki kez yanlışta doğru cevap ve açıklama gösterilir, bir kalp gider; 3 kalp biterse bölüm kaybedilir.</p>
+      <p>Her bölümde 10 soru gelir: ilk 4 kolay, sonraki 3 orta, son 3 zor. Her konunun 200 soruluk sabit havuzu vardır (70 kolay, 70 orta, 60 zor); görülen sorular hatırlanır, havuz bitmeden aynı soru gelmez. Her doğru cevap canavara bir vuruştur. 10 sorunun sonunda en az 6 vuruş varsa canavar yenilir, yoksa kaçar. Boss savaşı adanın konularından 12 zor sorudur, en az 8 vuruş gerekir. Bir ada, önceki adanın boss'u yenilmeden açılmaz. Yanlış cevapta canavar Atlas'ı iter, bir kalp gider, doğru cevap gösterilir ve sıradaki soruya geçilir; 3 kalp biterse bölüm kaybedilir.</p>
       <p>Altın: ilk denemede doğru +2, art arda her 3 doğruda +1 bonus, bölüm kazanınca +5 ve yıldızın iki katı, boss'ta +15 ve yıldızın beş katı, arenada her canavar +3. Boss yenilince yere gizemli bir ödül düşer; dokununca adaya özel başarı rozeti kazanılır.</p><p><b>Süre kuralları:</b> Bir oturumda oyun süresi 20 dakikadır; süre dolunca 1 saatlik mola başlar. Ebeveyn onayıyla (çarpma sorusu) bir kez +10 dakika eklenebilir. Dükkân her oturumda 2 canavar yenildikten sonra açılır ve en fazla 3 dakika kullanılabilir; dükkân süresi oyun süresine sayılmaz. Uygulama kapalıyken süre işlemez. Altınlar yalnızca oyun içi süs eşyaları ve dost maması içindir. Dostun tokluğu her savaşta ve her gün azalır; mutlu dost kazanılan bölümde +1 altın getirir.</p>
       ${weak.length ? `<p><b>Tekrar önerilen konular:</b> ${weak.join(', ')}</p>` : ''}
       <table><tr><th>Konu</th><th class="r">Soru</th><th class="r">İlk denemede doğru</th><th class="r">Görülen</th><th class="r">En iyi</th></tr>${rows}</table>

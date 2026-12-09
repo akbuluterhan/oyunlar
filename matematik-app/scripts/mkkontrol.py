@@ -14,6 +14,7 @@ import re
 s=re.sub(r'<title>[^<]*</title>','<title>Kontrol</title>',s,count=1)
 panel = r'''
 <style>
+.scene.fs .bt-coin { left: calc(env(safe-area-inset-left, 0px) + 68px) !important; }
 #dbgBtn { position: fixed; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 400; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #23304a; color: #fff; font-size: 1.4rem; box-shadow: 0 4px 12px rgba(0,0,0,.35); margin: 0; padding: 0; }
 #qWin { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 400; width: auto; margin: 0; padding: 10px 16px; border-radius: 24px; border: 0; background: #ffb703; color: #23304a; font-weight: 900; font-size: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 #dbg { position: fixed; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); z-index: 400; background: #fff; border-radius: 16px; padding: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: none; max-height: 70vh; overflow: auto; font-size: .9rem; color: #23304a; }
