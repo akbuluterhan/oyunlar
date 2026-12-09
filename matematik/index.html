@@ -436,6 +436,14 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+.rot { display: none; }
+@media (orientation: portrait) {
+  .rot { display: grid; place-items: center; position: fixed; inset: 0; z-index: 500; background: radial-gradient(circle at 50% 35%, #8fd3f4, #3a86ff); color: #fff; text-align: center; padding: 24px; font-size: 1.4rem; }
+  .rot p { font-size: 1rem; font-weight: 700; opacity: .9; }
+  .rot-ph { font-size: 5rem; animation: rotPh 2s ease-in-out infinite; }
+  body { overflow: hidden; }
+}
+@keyframes rotPh { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 /* ---------- Tam ekran savaş ---------- */
 .scene.fs { position: fixed; inset: 0; height: auto; margin: 0; border-radius: 0; z-index: 5; --g: 36vh; }
 .scene.fs .bg-hills { position: absolute; left: 0; right: 0; bottom: calc(var(--g) - 4px); width: 100%; height: 32%; }
@@ -563,6 +571,7 @@ body.land .inv.open .grid { grid-template-columns: repeat(6, 1fr); }
 </head>
 <body>
 <div id="app"></div>
+<div class="rot"><div><div class="rot-ph">📱</div><b>Telefonu yan çevir</b><p>Matematik Adası yan tutularak oynanır.</p></div></div>
 <script>
 'use strict';
 /* =========================================================
@@ -2330,6 +2339,7 @@ function landFit() {
   }
 }
 landSet();
+try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { }
 window.addEventListener('resize', () => { const was = isLand(); landSet(); landFit(); if (was !== isLand() && $('.board.world')) map(); });
 function fitBoard() {
   const b = $('#board.world'); if (!b) return;
