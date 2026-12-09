@@ -1,7 +1,7 @@
 {
   "name": "Ada Learns",
   "short_name": "Ada",
-  "description": "Renkler, şekiller ve sayılar: dinle, doğru olanı seç.",
+  "description": "Colors, shapes and numbers: listen and pick the right one.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

@@ -58,7 +58,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
                 pick.setType("image/*");
                 try {
-                    startActivityForResult(Intent.createChooser(pick, "Fotoğraf seç"), PICK_PHOTO);
+                    startActivityForResult(Intent.createChooser(pick, "Choose a photo"), PICK_PHOTO);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
