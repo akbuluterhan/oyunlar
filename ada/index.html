@@ -114,6 +114,11 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .friends .friend:nth-child(2n) { animation-delay: .5s; }
 .friends .friend:nth-child(3n) { animation-delay: 1s; }
 .friends .friend.hop { animation: hop .6s ease-out; }
+.friends .friend { opacity: .75; transition: opacity .2s; }
+.friends .friend.chosen { opacity: 1; box-shadow: 0 0 0 4px var(--good), 0 0 0 7px #fff, 0 4px 10px rgba(59,42,74,.25); }
+.hello .avatar-wrap { position: relative; }
+.hello .buddy { position: absolute; width: min(17vh, 12vw); height: min(17vh, 12vw); right: -14%; bottom: -4%; animation: bob 2s .4s ease-in-out infinite; }
+.hello .buddy.hop { animation: hop .6s ease-out; }
 .mini-friends { display: flex; gap: 6px; }
 .top .friend { width: min(13vh, 52px); height: min(13vh, 52px); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); }
 .top .friend.hop { animation: hop .6s .1s ease-out; }
@@ -180,7 +185,10 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 <!-- START -->
 <section class="screen" id="start">
   <div class="hello">
-    <div class="avatar" data-avatar></div>
+    <div class="avatar-wrap">
+      <div class="avatar" data-avatar></div>
+      <div class="friend buddy" id="startBuddy" hidden></div>
+    </div>
     <h1>Ada</h1>
     <div class="friends" id="friendRow"></div>
   </div>
@@ -503,11 +511,25 @@ function friendEl(f, tag = "div") {
   el.setAttribute("aria-label", animalName(f));
   return el;
 }
+// The one friend who comes along: picked on the start screen by tapping it.
+function chosenFriend() {
+  const mine = myFriends();
+  return mine.find(f => f.id === store.get("ada.buddy", null)) || mine[mine.length - 1] || null;
+}
 function renderFriend() {
+  const chosen = chosenFriend();
   const row = $("friendRow"); row.innerHTML = "";
-  myFriends().forEach(f => { const b = friendEl(f, "button"); b.addEventListener("click", () => greet(f, b)); row.appendChild(b); });
+  myFriends().forEach(f => {
+    const b = friendEl(f, "button");
+    b.classList.toggle("chosen", f === chosen);
+    b.addEventListener("click", () => { store.set("ada.buddy", f.id); renderFriend(); greet(f, $("startBuddy")); });
+    row.appendChild(b);
+  });
+  const badge = $("startBuddy");
+  badge.hidden = !chosen;
+  if (chosen) { badge.innerHTML = ANIMALS[chosen.id]; badge.style.background = chosen.bg; badge.setAttribute("aria-label", animalName(chosen)); }
   const mini = $("miniFriends"); mini.innerHTML = "";
-  myFriends().slice(-3).forEach(f => mini.appendChild(friendEl(f)));
+  if (chosen) mini.appendChild(friendEl(chosen));
   const info = $("friendInfo");
   if (info) info.textContent = friendCount ? `${friendCount} of ${FRIENDS.length}: ${myFriends().map(f => f.name).join(", ")}` : "None yet (finish a round).";
 }
@@ -779,8 +801,8 @@ function celebrate(final) {
   $("partyBtns").hidden = true;
   $("partyIn").hidden = false; $("gift").hidden = true;
   const peek = $("peekFriend");
-  if (friendCount) {
-    const f = myFriends()[rand(friendCount)];
+  const f = chosenFriend();
+  if (f) {
     peek.innerHTML = ANIMALS[f.id]; peek.style.background = f.bg; peek.hidden = false;
   } else peek.hidden = true;
   $("party").classList.toggle("final", final);
@@ -806,6 +828,7 @@ function celebrate(final) {
 function revealFriend() {
   const f = FRIENDS[friendCount];
   friendCount++; store.set("ada.friends", friendCount);
+  store.set("ada.buddy", f.id); // the new friend comes along next; Ada can switch on the start screen
   renderFriend();
   $("partyIn").hidden = true;
   const gf = $("giftFriend"); gf.innerHTML = ANIMALS[f.id]; gf.style.background = f.bg;
@@ -850,7 +873,7 @@ document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () =
 }));
 $("speakBtn").addEventListener("click", () => { if (q && !busy) ask(); });
 $("homeBtn").addEventListener("click", goHome);
-$("friendReset").addEventListener("click", () => { friendCount = 0; store.set("ada.friends", 0); store.set("ada.friend", false); renderFriend(); });
+$("friendReset").addEventListener("click", () => { friendCount = 0; store.set("ada.friends", 0); store.set("ada.friend", false); store.set("ada.buddy", null); renderFriend(); });
 $("homeBtn2").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => startGame(mode));
 
