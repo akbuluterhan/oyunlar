@@ -48,6 +48,6 @@ if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -keystore "$KEYSTORE" -storepass android -keypass android -alias ada \
     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Ada Learns" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --ks-key-alias ada --out "$OUT" "$W/aligned.apk"
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --ks-key-alias ada --v4-signing-enabled false --out "$OUT" "$W/aligned.apk"
 "$BT/apksigner" verify "$OUT"
 echo "built $OUT"
