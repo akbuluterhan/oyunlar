@@ -445,7 +445,16 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 @keyframes rotPh { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 /* ---------- Açılış ve dünya haritası (tam ekran) ---------- */
-.scr-map .board.world { position: fixed; inset: 0; width: auto !important; height: auto !important; margin: 0; padding: 0 !important; border-radius: 0; box-shadow: none; }
+.board.isle .bn { transform: scale(var(--bs, 1)); transform-origin: 50% 29px; }
+.board.isle .bn.boss { transform-origin: 50% 40px; }
+.board.isle .bn { width: 124px; margin-left: -62px; }
+.board.isle .bn .lb { font-size: .78rem; }
+.board.isle .token { width: 48px; height: 60px; transform: translate(-50%, -100%) scale(var(--bs, 1)); transform-origin: 50% 100%; margin: calc(-20px * var(--bs, 1)) 0 0 calc(-44px * var(--bs, 1)); }
+.board.isle .startflag { transform: translate(-50%, -50%) scale(var(--bs, 1)); }
+.isle-t { position: fixed; z-index: 19; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 8px); transform: translateX(-50%); background: #fff6d6; color: #5b3a1e; border: 3px solid #a0662f; border-radius: 16px; padding: 3px 16px; font-weight: 900; font-size: 1rem; text-align: center; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+.isle-t small { display: block; font-size: .72rem; color: #8a6a4a; }
+
+.scr-isle .board.world, .scr-map .board.world { position: fixed; inset: 0; width: auto !important; height: auto !important; margin: 0; padding: 0 !important; border-radius: 0; box-shadow: none; }
 .scr-map .token { width: 52px; height: 64px; }
 .hud-me { position: fixed; z-index: 20; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 8px); display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px; border-radius: 999px; background: rgba(255,255,255,.93); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .hud-me .mav { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; background: radial-gradient(#fff3c4, #8fd3f4); border: 3px solid #ffd166; box-shadow: 0 0 0 2px #23304a; display: grid; place-items: center; overflow: hidden; }
@@ -553,10 +562,6 @@ body:not(.land) .scene.fs .prog { width: calc(100% - 24px); }
 body:not(.land) .scene.fs .bdeco.r { display: none; }
 /* ---------- Yatay ekran ---------- */
 body.land #app { max-width: 1200px; padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 14px); }
-body.land #app.scr-isle { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; }
-body.land .scr-isle .bar { grid-column: 1; position: sticky; top: 6px; }
-body.land .scr-isle .board { grid-column: 2; grid-row: 1 / span 3; justify-self: center; }
-body.land .scr-isle .board { width: min(100%, 620px); margin: 0 auto 14px; }
 body.land #app.scr-shop { display: grid; grid-template-columns: minmax(260px, 38%) 1fr; grid-auto-rows: min-content; column-gap: 16px; }
 body.land .scr-shop > * { grid-column: 2; }
 body.land .scr-shop > .bar { grid-column: 1 / -1; }
@@ -2320,11 +2325,11 @@ function frontIsland() { let f = 0; THEMES.forEach((_, i) => { if (unlocked(i)) 
 // Üst bilgi çubuğu: sol üstte Atlas, sağ üstte küçük düğmeler
 let HUB = 'home';
 const hub = () => HUB === 'map' ? map() : home();
-function hudHTML(home = true) {
+function hudHTML(home = true, back = false) {
   const sb = shopBlock();
   return `<div class="hud-me" id="me">${AVATAR.ok ? `<img class="mav" src="${AVATAR.bust}" alt="Atlas">` : `<span class="mav">${heroSVG(store.eq, 44, 54)}</span>`}
       <span class="hm-st"><b>🪙 ${store.coins}</b><b>⭐ ${totalStars()}</b>${LIMITS ? `<b id="ptime">⏳ ${playLeftTxt()}</b>` : ''}</span></div>
-    <div class="hud-r">${home ? '<button class="hb" id="hhome" aria-label="Ana ekran">🏠</button>' : ''}
+    <div class="hud-r">${back ? '<button class="hb" id="hmap" aria-label="Dünya haritası">🗺️</button>' : ''}${home ? '<button class="hb" id="hhome" aria-label="Ana ekran">🏠</button>' : ''}
       <button class="hb shopb ${sb ? 'shut' : ''}" id="shop" aria-label="Dükkân">🛒${sb ? `<i>${sb === 'wins' ? `${sess().wins}/${SHOP_WINS}` : '🔒'}</i>` : ''}</button>
       <button class="hb" id="snd" aria-label="Ses">${store.sound ? '🔊' : '🔇'}</button>
       <button class="hb" id="par" aria-label="Veli">👪</button></div>`;
@@ -2332,6 +2337,7 @@ function hudHTML(home = true) {
 function wireHud(again) {
   $('#snd').onclick = () => { store.sound = !store.sound; save(); again(); };
   $('#par').onclick = () => gate(parent);
+  if ($('#hmap')) $('#hmap').onclick = () => { sndTap(); map(); };
   if ($('#hhome')) $('#hhome').onclick = () => { sndTap(); home(); };
   $('#shop').onclick = () => {
     const why = shopBlock();
@@ -2410,61 +2416,55 @@ function landFit() {
 landSet();
 try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { }
 let rsT = 0;
-window.addEventListener('resize', () => { landSet(); landFit(); clearTimeout(rsT); rsT = setTimeout(() => { if ($('.board.world') && !$('.board.world .ship') && !$('.modal')) map(); }, 250); });
+window.addEventListener('resize', () => { landSet(); landFit(); clearTimeout(rsT); rsT = setTimeout(() => { if ($('.board.isle') && !$('.modal')) islandMap(ISLE_I); else if ($('.board.world') && !$('.board.world .ship') && !$('.modal')) map(); }, 250); });
 function fitBoard() {
   const b = $('#board.world'); if (!b) return;
-  const W = worldLayout();
+  const W = b.classList.contains('isle') ? islandLayout(ISLE_I) : worldLayout();
   b.style.setProperty('--ws', Math.min(1.35, Math.max(.6, innerWidth / W.vw * 1.05)).toFixed(3));
   b.style.setProperty('--ts', Math.min(2, Math.max(1, innerWidth / W.vw * 1.6)).toFixed(3));
+  b.style.setProperty('--bs', Math.min(1.9, Math.max(.85, Math.min(innerWidth / W.vw * 1.45, innerHeight / W.vh * 2.3))).toFixed(3));
 }
 window.addEventListener('resize', fitBoard);
 
 // Ada iç haritası: bölümler numaralı duraklar, en üstte boss
 const ISLE = {};
 function islandLayout(i) {
-  if (ISLE[i]) return ISLE[i];
-  const th = THEMES[i], tops = th.topics.length, pts = [], y0 = -78, look = ISL_LOOK[th.id];
-  if (tops >= 4) {
-    const rows = Math.ceil(tops / 3);
-    for (let k = 0; k < tops; k++) {
-      const r = Math.floor(k / 3), c = k % 3, fwd = r % 2 === 0, len = Math.min(3, tops - r * 3);
-      const xs = len === 3 ? [80, 200, 320] : len === 2 ? [140, 260] : [200];
-      pts.push([xs[fwd ? c : len - 1 - c], y0 - r * 108]);
-    }
-    pts.push([200, y0 - rows * 108 - 14]);
-  } else {
-    const xs = [110, 290];
-    for (let k = 0; k < tops; k++) pts.push([xs[k], y0 - k * 40]);
-    pts.push([200, y0 - tops * 40 - 120]);
-  }
-  const blobs = [], deco = [], boss = pts[pts.length - 1];
-  pts.forEach((p, k) => { blobs.push([p[0], p[1], 62]); if (k) blobs.push([(p[0] + pts[k - 1][0]) / 2, (p[1] + pts[k - 1][1]) / 2, 56]); });
-  deco.push([boss[0] - 120, boss[1] + 18, look.deco[0], 46], [boss[0] + 120, boss[1] + 20, look.deco[1], 34]);
-  blobs.push([boss[0] - 112, boss[1] + 24, 54], [boss[0] + 112, boss[1] + 24, 52]);
-  if (tops < 4) { blobs.push([200, y0 + 6, 50]); deco.push([200, y0 + 4, look.deco[2], 30]); }
-  deco.push([pts[0][0] + 46, pts[0][1] + 44, look.deco[3], 22]);
-  const minY = Math.min(...blobs.map(b => b[1] - b[2])) - 60, maxY = Math.max(...blobs.map(b => b[1] + b[2])) + 64;
-  const sh = v => v - minY, H = Math.round(maxY - minY);
-  const nodes = th.topics.map((t, k) => ({ x: pts[k][0], y: sh(pts[k][1]), kind: 'topic', id: t.id, n: k + 1 }));
-  nodes.push({ x: boss[0], y: sh(boss[1]), kind: 'boss', id: th.id });
-  blobs.forEach(b => b[1] = sh(b[1])); deco.forEach(d => d[1] = sh(d[1])); pts.forEach(p => p[1] = sh(p[1]));
-  return (ISLE[i] = { H, nodes, blobs, deco, pts, sea: seaDeco(H, blobs, 'ic' + i, 5) });
+  const ar = innerWidth / Math.max(1, innerHeight);
+  if (ISLE[i] && Math.abs(ISLE[i].ar - ar) < .01) return ISLE[i];
+  const th = THEMES[i], tops = th.topics.length, look = ISL_LOOK[th.id], n = tops + 1;
+  let vw = WA.w, vh = WA.h;
+  if (ar > vw / vh) vw = vh * ar; else vh = vw / ar;
+  const vx = (WA.w - vw) / 2, vy = (WA.h - vh) / 2, HI = vy + vh * .34, LO = vy + vh * .64, MID = (HI + LO) / 2;
+  // Soldan sağa zikzak: bölümler sırayla aşağı-yukarı, boss en sağda
+  const gap = Math.min(330, 920 / (n - 1)), x0 = 570 - gap * (n - 1) / 2, pts = [];
+  for (let k = 0; k < tops; k++) pts.push([x0 + gap * k, k % 2 ? HI : LO]);
+  pts.push([x0 + gap * tops + (tops % 2 ? 0 : 10), MID]);
+  const boss = pts[tops], blobs = [], deco = [];
+  pts.forEach((p, k) => { blobs.push([p[0], p[1], k === tops ? 92 : 70]); if (k) blobs.push([(p[0] + pts[k - 1][0]) / 2, (p[1] + pts[k - 1][1]) / 2, 62]); });
+  for (let k = 0; k < tops - 1; k++) { const p = pts[k], q = pts[k + 1], mx = (p[0] + q[0]) / 2; blobs.push([mx, p[1] > q[1] ? HI - 8 : LO + 12, 50]); }
+  blobs.push([pts[0][0] - 60, MID + 10, 58], [boss[0] + 20, HI - 18, 58], [boss[0] + 20, LO + 17, 58]);
+  const r = seeded('icd' + i);
+  for (let k = 0; k < tops - 1; k++) { const p = pts[k], q = pts[k + 1], up = p[1] > q[1]; deco.push([(p[0] + q[0]) / 2 + (r() - .5) * 20, up ? HI - 18 : LO + 27, look.deco[k % 4], 30 + r() * 10]); }
+  deco.push([pts[0][0] - 64, MID - 8, look.deco[0], 40], [boss[0] + 50, HI - 33, look.deco[1], 36], [boss[0] + 58, LO + 27, look.deco[2], 30]);
+  const nodes = th.topics.map((t, k) => ({ x: pts[k][0], y: pts[k][1], kind: 'topic', id: t.id, n: k + 1 }));
+  nodes.push({ x: boss[0], y: boss[1], kind: 'boss', id: th.id });
+  let trail = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let k = 1; k < pts.length; k++) { const p = pts[k - 1], q = pts[k], mx = (p[0] + q[0]) / 2; trail += ` C ${mx} ${p[1]}, ${mx} ${q[1]}, ${q[0]} ${q[1]}`; }
+  return (ISLE[i] = { ar, H: WA.h, vx, vy, vw, vh, nodes, blobs, deco, pts, trail, sea: seaDeco2(vx, vy, vw, vh, blobs, 'ic' + i, 8) });
 }
+let ISLE_I = -1;
 function islandMap(i) {
   B = null;
-  stopSpeak();
+  stopSpeak(); ISLE_I = i;
   const th = THEMES[i], L = islandLayout(i), look = ISL_LOOK[th.id], bopen = bossOpen(th);
   const cur = L.nodes.find(n => n.kind === 'topic' ? !tstat(n.id).best : !store.bosses[n.id]) || L.nodes[L.nodes.length - 1];
-  const trail = 'M ' + L.pts.map(p => p.join(' ')).join(' L ');
   scr('isle'); app.innerHTML = `
-    <div class="bar"><button class="iconbtn" id="back" aria-label="Dünya haritası">🗺️</button>
-      <div class="grow"><h1>${i + 1}. Ada · ${ISLANDS[th.id].name}<small>${th.name} · ⭐ ${islandStars(th)}/${th.topics.length * 3 + 3}</small></h1></div>
-      <div class="pill coin">🪙 ${store.coins}</div></div>
-    <div class="board" id="board" style="padding-top:${L.H / MW * 100}%">
-      <svg viewBox="0 0 ${MW} ${L.H}" xmlns="http://www.w3.org/2000/svg">${SEA_DEFS}${seaRect(L.H)}${L.sea}
+    <div class="board world isle" id="board">
+      <svg viewBox="${L.vx} ${L.vy} ${L.vw} ${L.vh}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${SEA_DEFS}
+        <rect x="${L.vx}" y="${L.vy}" width="${L.vw}" height="${L.vh}" fill="url(#seaG)"/><rect x="${L.vx}" y="${L.vy}" width="${L.vw}" height="${L.vh}" fill="url(#wv)"/>${L.sea}
         ${blobSVG(L.blobs, look, false)}
-        <path d="${trail}" fill="none" stroke="#f9e7bd" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-        <path d="${trail}" fill="none" stroke="#d9b77a" stroke-width="3" stroke-dasharray="1 12" stroke-linecap="round"/>
+        <path d="${L.trail}" fill="none" stroke="#f9e7bd" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        <path d="${L.trail}" fill="none" stroke="#d9b77a" stroke-width="3.5" stroke-dasharray="1 13" stroke-linecap="round"/>
         ${L.deco.map(d => emo(d[0], d[1], d[2], d[3])).join('')}
       </svg>
       ${L.nodes.map(n => {
@@ -2477,22 +2477,22 @@ function islandMap(i) {
         return `<button class="bn boss ${bs ? 'won' : ''} ${bopen ? '' : 'locked'} ${n === cur ? 'cur' : ''}" data-boss="${n.id}" style="${pct(L, n.x, n.y)}">
           <span class="dot">${mon.svg}<i class="num">👑</i>${bopen ? '' : '<i class="lk">🔒</i>'}</span><span class="st">${starRow(bs)}</span><span class="lb">${mon.name}</span></button>`;
       }).join('')}
-      <div class="token" id="token" style="${pct(L, cur.x, cur.y)}">${heroSVG(store.eq, 36, 45)}</div>
-      <div class="startflag" style="${pct(L, L.nodes[0].x, L.nodes[0].y + 96)}">🚩 BAŞLA</div>
-    </div>`;
-  $('#back').onclick = () => { sndTap(); map(); };
+      <div class="token" id="token" style="${pct(L, cur.x, cur.y)}">${heroSVG(store.eq, 48, 60)}</div>
+    </div>
+    <div class="isle-t">${i + 1}. Ada · ${ISLANDS[th.id].name}<small>${th.name} · ⭐ ${islandStars(th)}/${th.topics.length * 3 + 3}</small></div>
+    ${hudHTML(false, true)}`;
+  fitBoard();
+  wireHud(() => islandMap(i));
   app.querySelectorAll('.bn').forEach(b => b.onclick = () => {
     if (b.dataset.boss && !bossOpen(th)) { sndBad(); const left = th.topics.filter(t => !tstat(t.id).best).length; ask(`👑 Boss'un kapısı kilitli! Önce bu adadaki bütün bölümleri geç. (${left} bölüm kaldı)`); return; }
     sndTap();
     if (b.dataset.id) startBattle({ mode: 'level', topic: b.dataset.id }); else startBattle({ mode: 'boss', island: b.dataset.boss });
   });
-  const tk = $('#token'), r = tk.getBoundingClientRect();
-  window.scrollTo(0, Math.max(0, r.top + window.scrollY - innerHeight / 2));
 }
 
 // Atlas'ın zıplayarak bir noktadan diğerine gitmesi (harita birimiyle)
 function hopTo(el, L, from, to, hops, ms) {
-  const bw = $('#board').clientWidth / MW, dx = (to[0] - from[0]) * bw, dy = (to[1] - from[1]) * bw, fr = [];
+  const bd = $('#board'), bw = bd.clientWidth / (L.vw || MW), bh = L.vh ? bd.clientHeight / L.vh : bw, dx = (to[0] - from[0]) * bw, dy = (to[1] - from[1]) * bh, fr = [];
   for (let k = 0; k <= hops * 4; k++) {
     const t = k / (hops * 4), lift = Math.abs(Math.sin(t * Math.PI * hops)) * 26;
     fr.push({ transform: `translate(calc(-50% + ${dx * t}px), calc(-100% + ${dy * t - lift}px))` });

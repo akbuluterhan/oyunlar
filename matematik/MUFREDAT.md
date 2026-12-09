@@ -81,3 +81,8 @@ Resmî kaynak: https://tymm.meb.gov.tr/ogretim-programlari/ilkokul-matematik-der
 - Oyun açılınca **oyun tipi seçimi** gelir: **Harita Keşfi** (adalar ve boss'lar) ya da **Arena** (canavarlar art arda, rekor).
 - Sol üst köşede Atlas'ın resmi, altını, yıldızı ve kalan süresi; sağ üstte küçük düğmeler: 🏠 ana ekran (haritada), 🛒 dükkân (kilitliyse rozetle 1/2 ya da 🔒), 🔊 ses, 👪 veli.
 - Dünya haritası tam ekrandır ve 6 adanın hepsi yatayda tek ekranda görünür (soldan sağa zikzak). Harita ekran oranına göre uyarlanır.
+
+## Ada ekranı (yatay, tam ekran)
+- Ada içi harita da tam ekran: bölümler soldan sağa aşağı-yukarı zikzak dizilir, boss en sağda.
+- Sol üstte Atlas ve altın/yıldız/süre; sağ üstte 🗺️ (dünya haritası), 🛒, 🔊, 👪. Adanın adı altta ortada.
+- Düzen ekran oranına göre ayarlanır; bütün bölümler kaydırmadan görünür.
