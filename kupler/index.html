@@ -56,6 +56,16 @@ label.sw input{width:22px;height:22px;accent-color:var(--blue);flex:none}
 .info{margin:6px 0 0;font-weight:700}
 .ans{display:flex;gap:6px;align-items:center}
 .ans input{font:inherit;font-size:20px;width:5em;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:2px 10px;background:var(--bg);color:var(--ink)}
+button:disabled,input:disabled{opacity:.4;cursor:not-allowed}
+label.sw:has(input:disabled),label.sl:has(input:disabled){opacity:.5}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{font-size:22px;min-height:56px;text-align:left;padding-left:16px}
+.opts button:disabled{opacity:1;cursor:default}
+.opts button.right{background:var(--green);border-color:var(--green);color:#fff}
+.opts button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.gen{width:100%;font-size:19px;min-height:52px}
+.score{margin:8px 0 0;color:var(--soft)}
 .ok{color:var(--green)}.no{color:var(--red)}
 ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{min-height:62vh}}
@@ -72,12 +82,20 @@ ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
     <canvas id="cv" aria-label="Küplerden yapılmış şeklin üç boyutlu görünümü"></canvas>
     <div class="badge" id="badge">Soru 15</div>
     <div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div>
-    <div class="tip" id="tip">Fareyle sürükle: döndür · Tekerlek: yakınlaştır · Ok tuşları da çevirir</div>
+    <div class="tip" id="tip"></div>
   </div>
 
   <aside>
     <section class="card">
-      <h2>Şekil seç</h2>
+      <h2>Yeni soru üret</h2>
+      <div class="lvl" id="lvl"><button data-l="kolay">Kolay</button><button data-l="orta" class="on">Orta</button><button data-l="zor">Zor</button></div>
+      <button class="go gen" id="gen">Yeni soru</button>
+      <label class="sw"><input type="checkbox" id="lockopt" checked> Önce cevapla, sonra incele</label>
+      <p class="score" id="score">Henüz soru çözülmedi.</p>
+    </section>
+
+    <section class="card">
+      <h2>Hazır şekiller</h2>
       <div class="row" id="presets"></div>
       <p class="note" id="pnote"></p>
     </section>
@@ -112,6 +130,7 @@ ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
 
     <section class="card">
       <h2>Kaç küp var?</h2>
+      <div class="opts" id="opts" hidden></div>
       <form class="ans" id="ansf"><input id="guess" inputmode="numeric" autocomplete="off" aria-label="Tahminin"><button class="go">Kontrol et</button><button type="button" id="show">Cevap</button></form>
       <p class="info" id="fb"></p>
     </section>
@@ -133,7 +152,7 @@ ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
 const $ = s => document.querySelector(s);
 // Rows go back → front; each digit is the height of that column.
 const PRESETS = [
-  {id:'soru15', name:'Soru 15', note:'Deneme 1, soru 15: "Yukarıdaki şekil kaç adet küpten oluşmaktadır?"', rows:['0004','4231']},
+  {id:'soru15', name:'Soru 15', note:'Deneme 1, soru 15: "Yukarıdaki şekil kaç adet küpten oluşmaktadır?"', rows:['0004','4231'], opts:[13,12,14,15]},
   {id:'merdiven', name:'Merdiven', note:'Arkaya doğru yükselen iki sıra merdiven.', rows:['2345','1234']},
   {id:'kale', name:'Kale', note:'Köşelerinde kuleler olan küçük bir kale.', rows:['313','101','313']},
   {id:'cukur', name:'Çukur', note:'Ortası çukur. Ortada kaç küp var?', rows:['333','313','333']},
@@ -164,6 +183,9 @@ let marks = [];             // keys in the order they were counted
 let history = [];
 let tool = 'count', gap = 0, layers = 99, preset = PRESETS[0];
 let hiddenSet = new Set(), colLabels = [], frontLabel = null;
+let quiz = null, locked = false, level = 'orta';
+const score = {c:0, t:0};
+const TIP = 'Fareyle sürükle: döndür · Tekerlek: yakınlaştır · Ok tuşları da çevirir';
 const view = {a:0.55, e:0.5, r:20, ta:0.55, te:0.5, tr:20};
 const key = (x,y,z) => x+','+y+','+z;
 
@@ -203,16 +225,105 @@ function restore(keys){
   [...cubes.keys()].forEach(removeCube);
   keys.forEach(k => { const [x,y,z] = k.split(',').map(Number); addCube(x,y,z); });
 }
-function loadPreset(p){
-  preset = p; history = []; marks = [];
+function build(rows){
+  history = []; marks = [];
   [...cubes.keys()].forEach(removeCube);
-  const n = p.rows.length;
-  p.rows.forEach((row, i) => [...row].forEach((d, x) => { for (let y = 0; y < +d; y++) addCube(x, y, i-(n-1)); }));
+  const n = rows.length;
+  rows.forEach((row, i) => [...row].forEach((d, x) => { for (let y = 0; y < +d; y++) addCube(x, y, i-(n-1)); }));
+}
+function loadPreset(p){
+  preset = p; build(p.rows);
   $('#badge').textContent = p.name; $('#pnote').textContent = p.note;
   document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.id === p.id));
-  $('#guess').value = ''; $('#fb').textContent = '';
   if (p.id === 'bos') setTool('add');
+  startQuiz(p.opts);
+}
+
+// ---------- generated questions ----------
+const LEVELS = {
+  kolay:{rows:[1,2], cols:[3,4], h:3, min:5,  max:10, hid:[0,0]},
+  orta: {rows:[2,2], cols:[3,4], h:4, min:8,  max:14, hid:[1,2]},
+  zor:  {rows:[2,3], cols:[3,4], h:4, min:11, max:18, hid:[2,6]},
+};
+const rnd = (a, b) => a + Math.floor(Math.random()*(b-a+1));
+function randomRows(L){
+  const R = rnd(...L.rows), C = rnd(...L.cols);
+  // back rows a bit taller, like the book's pictures: that is what hides cubes
+  const g = Array.from({length:R}, (_, i) => Array.from({length:C}, () => {
+    const back = R - 1 - i;
+    return Math.min(L.h, Math.max(0, rnd(0, L.h) + (back && Math.random() < 0.5 ? 1 : 0)));
+  }));
+  const total = g.flat().reduce((a, b) => a + b, 0);
+  if (total < L.min || total > L.max) return null;
+  if (g.some(r => r.every(h => !h))) return null;                       // no empty row
+  for (let x = 0; x < C; x++) if (g.every(r => !r[x])) return null;     // no empty column
+  // all columns must touch each other (one piece)
+  const cells = []; g.forEach((r, i) => r.forEach((h, x) => h && cells.push(i+','+x)));
+  const seen = new Set([cells[0]]), todo = [cells[0]];
+  while (todo.length){
+    const [i, x] = todo.pop().split(',').map(Number);
+    for (const [a, b] of [[i+1,x],[i-1,x],[i,x+1],[i,x-1]]){
+      const k = a+','+b; if (g[a]?.[b] && !seen.has(k)){ seen.add(k); todo.push(k); }
+    }
+  }
+  if (seen.size !== cells.length) return null;
+  return g.map(r => r.join(''));
+}
+function generate(){
+  const L = LEVELS[level];
+  let rows = null;
+  for (let t = 0; t < 400; t++){
+    const r = randomRows(L); if (!r) continue;
+    build(r); computeHidden();
+    if (hiddenSet.size >= L.hid[0] && hiddenSet.size <= L.hid[1]){ rows = r; break; }
+  }
+  if (!rows){ rows = L.hid[1] ? ['0003','3121'] : ['123']; build(rows); }
+  preset = {id:'gen', rows};
+  const name = {kolay:'Kolay', orta:'Orta', zor:'Zor'}[level];
+  $('#badge').textContent = 'Yeni soru · ' + name;
+  $('#pnote').textContent = 'Yukarıdaki şekil kaç adet küpten oluşmaktadır?';
+  document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on'));
+  startQuiz(null, true);
+}
+function makeOptions(n, h){
+  const pool = [...new Set([h ? n-h : null, n-1, n+1, n+2, n-2, n+3].filter(v => v && v > 0 && v !== n))];
+  const first = h ? [pool.shift()] : [];
+  const rest = pool.sort(() => Math.random() - 0.5).slice(0, 3 - first.length);
+  return [n, ...first, ...rest].sort(() => Math.random() - 0.5);
+}
+function startQuiz(opts, generated){
+  $('#hid').checked = false; $('#cols').checked = false;
+  gap = 0; $('#gap').value = 0; $('#gapo').textContent = '0';
+  $('#guess').value = ''; $('#fb').textContent = ''; $('#fb').className = 'info';
+  if (tool !== 'count' && preset.id !== 'bos') setTool('count');
   changed(true); setView(VIEWS[0], true);
+  const n = cubes.size;
+  quiz = (opts || generated) && n ? {n, opts: opts || makeOptions(n, hiddenSet.size), answered:false} : null;
+  $('#opts').hidden = !quiz; $('#ansf').hidden = !!quiz;
+  if (quiz) $('#opts').innerHTML = quiz.opts.map((v, i) => `<button data-i="${i}">${'ABCD'[i]}) ${v}</button>`).join('');
+  setLock(!!quiz && $('#lockopt').checked);
+}
+function setLock(on){
+  locked = on;
+  document.querySelectorAll('#gap,#lay,#hid,#cols,#rain,#show,#undo,#views button,#tools [data-t=add],#tools [data-t=del]').forEach(el => el.disabled = on);
+  $('#tip').textContent = on ? 'Önce cevabını seç. Küplere tıklayarak sayabilirsin. Cevaptan sonra şekli çevirip bakarsın.' : TIP;
+}
+function answer(i){
+  if (!quiz || quiz.answered) return;
+  quiz.answered = true;
+  const g = quiz.opts[i], n = quiz.n, ok = g === n, h = hiddenSet.size, f = $('#fb');
+  score.t++; if (ok) score.c++;
+  document.querySelectorAll('#opts button').forEach((b, j) => {
+    b.disabled = true;
+    if (quiz.opts[j] === n) b.classList.add('right'); else if (j === i) b.classList.add('wrong');
+  });
+  setLock(false);
+  if (ok) f.textContent = `Doğru! Bu şekil ${n} küpten oluşuyor.` + (h ? ` Saklı ${h === 1 ? 'küpü' : h + ' küpü'} de saydın.` : '');
+  else if (h && g === n - h) f.textContent = `Doğru cevap ${n}. Resimde görünen ${g} küpü saydın, ama ${h} küp saklanıyor. Mavi olanlara bak, şekli çevir.`;
+  else f.textContent = `Doğru cevap ${n}.` + (h ? ` Resimde ${h} küp saklanıyor, mavi olanlara bak.` : ' Küplere tıklayarak birlikte say.');
+  f.className = 'info ' + (ok ? 'ok' : 'no');
+  if (!ok && h){ $('#hid').checked = true; computeHidden(); colorize(); }
+  $('#score').textContent = `${score.t} sorunun ${score.c} tanesini doğru bildin.`;
 }
 
 function bounds(){
@@ -335,6 +446,7 @@ cv.addEventListener('pointermove', e => {
   if (!down) return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
   if (!down.moved && Math.hypot(dx, dy) < 5) return;
+  if (locked){ down.moved = true; return; }
   down.moved = true; cv.classList.add('drag');
   view.ta = view.a = view.a - dx*0.008;
   view.te = view.e = Math.min(1.5699, Math.max(0.001, view.e + dy*0.008));
@@ -352,7 +464,7 @@ $('#zout').onclick = () => view.tr = Math.min(80, view.tr*1.15);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   const m = {ArrowLeft:[0.15,0], ArrowRight:[-0.15,0], ArrowUp:[0,0.12], ArrowDown:[0,-0.12]}[e.key];
-  if (!m) return; e.preventDefault();
+  if (!m || locked) return; e.preventDefault();
   view.ta += m[0]; view.te = Math.min(1.5699, Math.max(0.001, view.te + m[1]));
 });
 
@@ -384,7 +496,14 @@ $('#presets').innerHTML = PRESETS.map(p => `<button data-id="${p.id}">${p.name}<
 $('#presets').onclick = e => { const b = e.target.closest('button'); if (b) loadPreset(PRESETS.find(p => p.id === b.dataset.id)); };
 $('#views').innerHTML = VIEWS.map((v,i) => `<button data-i="${i}">${v.n}</button>`).join('');
 $('#views').onclick = e => { const b = e.target.closest('button'); if (b) setView(VIEWS[b.dataset.i]); };
-$('#tools').onclick = e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); };
+$('#tools').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) setTool(b.dataset.t); };
+$('#opts').onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
+$('#lvl').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  level = b.dataset.l; document.querySelectorAll('#lvl button').forEach(x => x.classList.toggle('on', x === b));
+};
+$('#gen').onclick = generate;
+$('#lockopt').onchange = () => setLock(!!quiz && !quiz.answered && $('#lockopt').checked);
 $('#gap').oninput = e => { gap = e.target.value/100; $('#gapo').textContent = e.target.value == 0 ? '0' : '%'+e.target.value; layout(); };
 $('#lay').oninput = e => { const v = +e.target.value; layers = v >= bounds().maxH ? 99 : v; $('#layo').textContent = layers >= 99 ? 'Tümü' : '1–'+v; layout(); };
 $('#hid').onchange = () => { computeHidden(); colorize(); if ($('#hid').checked) setView(VIEWS[0]); };
