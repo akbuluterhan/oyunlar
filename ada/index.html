@@ -64,7 +64,7 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .hello { display: grid; justify-items: center; gap: 1.5vh; }
 .hello .avatar { width: min(42vh, 30vw); height: min(42vh, 30vw); animation: bob 2.4s ease-in-out infinite; }
 .hello h1 { margin: 0; font-size: min(10vh, 7vw); line-height: 1; color: var(--pink); text-shadow: 0 4px 0 #fff; letter-spacing: .02em; }
-.modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4vh 2.5vw; max-width: calc(3 * min(32vh, 15vw) + 6vw); justify-self: center; }
+.modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4vh 2.5vw; width: calc(3 * min(32vh, 15vw) + 5.5vw); justify-self: center; }
 .mode { border: 0; background: var(--card); border-radius: 28px; width: min(32vh, 15vw); height: min(32vh, 15vw); display: block; padding: min(3vh, 1.4vw); box-shadow: 0 7px 0 rgba(59,42,74,.15); transition: transform .12s; }
 .mode:active { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(59,42,74,.15); }
 .mode svg { width: 100%; height: 100%; display: block; }
@@ -120,8 +120,8 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .friend { border: 0; padding: 0; border-radius: 50%; background: #efe3ff; box-shadow: 0 0 0 4px #fff, 0 5px 12px rgba(59,42,74,.2); display: block; flex: none; }
 .friend svg { width: 100%; height: 100%; display: block; }
 .hello { position: relative; }
-.friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh; max-width: min(84vh, 40vw); }
-.friends .friend { width: min(11.5vh, 8vw); height: min(11.5vh, 8vw); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); animation: bob 2.2s ease-in-out infinite; }
+.friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vh; max-width: min(84vh, 36vw); }
+.friends .friend { width: min(10vh, 6vw); height: min(10vh, 6vw); box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(59,42,74,.2); animation: bob 2.2s ease-in-out infinite; }
 .friends .friend:nth-child(2n) { animation-delay: .5s; }
 .friends .friend:nth-child(3n) { animation-delay: 1s; }
 .friends .friend.hop { animation: hop .6s ease-out; }
