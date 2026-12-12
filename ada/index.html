@@ -64,10 +64,10 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .hello { display: grid; justify-items: center; gap: 1.5vh; }
 .hello .avatar { width: min(42vh, 30vw); height: min(42vh, 30vw); animation: bob 2.4s ease-in-out infinite; }
 .hello h1 { margin: 0; font-size: min(10vh, 7vw); line-height: 1; color: var(--pink); text-shadow: 0 4px 0 #fff; letter-spacing: .02em; }
-.modes { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 4vh 4vw; }
-.mode { border: 0; background: var(--card); border-radius: 28px; width: min(34vh, 22vw); height: min(34vh, 22vw); display: grid; place-items: center; padding: 8%; box-shadow: 0 7px 0 rgba(59,42,74,.15); transition: transform .12s; }
+.modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4vh 2.5vw; max-width: calc(3 * min(32vh, 15vw) + 6vw); justify-self: center; }
+.mode { border: 0; background: var(--card); border-radius: 28px; width: min(32vh, 15vw); height: min(32vh, 15vw); display: block; padding: min(3vh, 1.4vw); box-shadow: 0 7px 0 rgba(59,42,74,.15); transition: transform .12s; }
 .mode:active { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(59,42,74,.15); }
-.mode svg { width: 100%; height: 100%; }
+.mode svg { width: 100%; height: 100%; display: block; }
 .gear { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right)); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.6); display: grid; place-items: center; opacity: .7; }
 .gear svg { width: 26px; height: 26px; }
 
@@ -95,6 +95,17 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
 .speak.talking .w3 { animation: wave 0.9s .4s infinite; }
 
 .choices { display: flex; justify-content: center; align-items: center; gap: 3vw; }
+.stage { display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-height: 0; }
+/* math: the sum sits above three smaller answer cards */
+.problem { align-self: center; display: flex; align-items: flex-end; gap: 2.2vw; background: #fff; border-radius: 24px; padding: 1.4vh 2.6vw 1.8vh; box-shadow: 0 6px 0 rgba(59,42,74,.12); animation: popIn .45s cubic-bezier(.3,1.6,.5,1) both; }
+.problem .grp { display: grid; justify-items: center; gap: .6vh; }
+.problem .num { font-size: min(13vh, 7vw); font-weight: 700; line-height: 1; }
+.problem .op { font-size: min(11vh, 6vw); font-weight: 700; line-height: 1; color: var(--muted); padding-bottom: min(9.5vh, 5.4vw); }
+.problem .qm { font-size: min(13vh, 7vw); font-weight: 700; line-height: 1; color: var(--pink); padding-bottom: min(8vh, 4.6vw); }
+.problem .things { display: flex; gap: .3vw; min-height: min(8.5vh, 4.6vw); }
+.problem .things svg { width: min(8.5vh, 4.6vw); height: min(8.5vh, 4.6vw); display: block; }
+#game.math .opt { --s: min(38vh, 17vw); }
+#game.math .speak { width: min(32vh, 18vw); height: min(32vh, 18vw); }
 .opt { --s: min(56vh, 21vw); width: var(--s); height: var(--s); border: 0; border-radius: 28px; background: var(--card); box-shadow: 0 8px 0 rgba(59,42,74,.15); padding: 7%; display: block; transition: opacity .3s, transform .15s; }
 .opt:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(59,42,74,.15); }
 .opt svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -202,6 +213,9 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
     <button class="mode" data-mode="numbers" aria-label="Numbers">
       <svg viewBox="0 0 100 100"><text x="50" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="46"><tspan fill="#e53935">1</tspan><tspan fill="#1e88e5">2</tspan><tspan fill="#43a047">3</tspan></text></svg>
     </button>
+    <button class="mode" data-mode="math" aria-label="Math">
+      <svg viewBox="0 0 100 100"><text x="50" y="64" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="38"><tspan fill="#e53935">2</tspan><tspan fill="#8a7a96">+</tspan><tspan fill="#43a047">1</tspan></text><g transform="translate(20 72) scale(.2)"><path d="M50 24 C 30 10, 6 22, 8 50 C 10 80, 34 96, 50 88 C 66 96, 90 80, 92 50 C 94 22, 70 10, 50 24 Z" fill="#e53935"/></g><g transform="translate(40 72) scale(.2)"><path d="M50 24 C 30 10, 6 22, 8 50 C 10 80, 34 96, 50 88 C 66 96, 90 80, 92 50 C 94 22, 70 10, 50 24 Z" fill="#e53935"/></g><g transform="translate(60 72) scale(.2)"><path d="M50 24 C 30 10, 6 22, 8 50 C 10 80, 34 96, 50 88 C 66 96, 90 80, 92 50 C 94 22, 70 10, 50 24 Z" fill="#43a047"/></g></svg>
+    </button>
     <button class="mode" data-mode="all" aria-label="Everything">
       <svg viewBox="0 0 100 100"><circle cx="30" cy="30" r="18" fill="#f06292"/><polygon points="70,12 88,46 52,46" fill="#1e88e5" stroke="#1e88e5" stroke-width="5" stroke-linejoin="round"/><text x="30" y="88" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="36" fill="#43a047">5</text><path d="M70 56 l6 12 13 2 -9.5 9 2.5 13 -12-6.5 -12 6.5 2.5-13 -9.5-9 13-2z" fill="#ffc93c" stroke="#e0a100" stroke-width="3" stroke-linejoin="round"/></svg>
     </button>
@@ -230,7 +244,10 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
         <path class="w w3" d="M78 22a38 38 0 0 1 0 56"/>
       </svg>
     </button>
-    <div class="choices" id="choices"></div>
+    <div class="stage">
+      <div class="problem" id="problem" hidden></div>
+      <div class="choices" id="choices"></div>
+    </div>
   </div>
 </section>
 
@@ -281,6 +298,11 @@ button:focus-visible { outline: 4px solid var(--sky); outline-offset: 4px; }
       <button class="pill" data-len="10">10 questions</button>
     </div>
     <div class="row">
+      <span class="label">Math</span>
+      <button class="pill" data-ops="add">+ only</button>
+      <button class="pill" data-ops="both">+ and −</button>
+    </div>
+    <div class="row">
       <span class="label">Friends</span>
       <span id="friendInfo" style="color:var(--muted);font-size:14px"></span>
       <button class="pill" id="friendReset">Reset</button>
@@ -314,7 +336,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
-const cfg = { maxNum: store.get("ada.maxNum", 10), roundLen: store.get("ada.roundLen", 10) };
+const cfg = { maxNum: store.get("ada.maxNum", 10), roundLen: store.get("ada.roundLen", 10), ops: store.get("ada.ops", "both") };
 
 // ---------- avatar ----------
 const DRAWN_AVATAR = `
@@ -487,9 +509,85 @@ ANIMALS.unicorn = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
   <path d="M30 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd54a"/>
   <path d="M168 60 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#ff9ccf"/>
 </svg>`;
+const eyes2 = (x1, x2, y, r = 9) => `<ellipse cx="${x1}" cy="${y}" rx="${r * .85}" ry="${r}" fill="#2b2140"/><ellipse cx="${x2}" cy="${y}" rx="${r * .85}" ry="${r}" fill="#2b2140"/><circle cx="${x1 + 2.5}" cy="${y - 3.5}" r="${r * .33}" fill="#fff"/><circle cx="${x2 + 2.5}" cy="${y - 3.5}" r="${r * .33}" fill="#fff"/>`;
+const cheeks2 = (x1, x2, y) => `<circle cx="${x1}" cy="${y}" r="9" fill="#ff9fb8" opacity=".55"/><circle cx="${x2}" cy="${y}" r="9" fill="#ff9fb8" opacity=".55"/>`;
+Object.assign(ANIMALS, {
+tiger: `<svg viewBox="0 0 200 200">
+  <circle cx="52" cy="56" r="22" fill="#f28c28"/><circle cx="148" cy="56" r="22" fill="#f28c28"/>
+  <circle cx="52" cy="56" r="11" fill="#fff1e0"/><circle cx="148" cy="56" r="11" fill="#fff1e0"/>
+  <ellipse cx="100" cy="110" rx="66" ry="60" fill="#f28c28"/>
+  <path d="M100 52 l-8 22 h16 z M78 54 l-4 18 M122 54 l4 18" stroke="#2b2140" stroke-width="5" stroke-linecap="round" fill="#2b2140"/>
+  <path d="M36 98 l22 6 M36 116 l20 2 M164 98 l-22 6 M164 116 l-20 2" stroke="#2b2140" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="100" cy="140" rx="40" ry="28" fill="#fff1e0"/>
+  <ellipse cx="70" cy="104" rx="16" ry="14" fill="#fff1e0"/><ellipse cx="130" cy="104" rx="16" ry="14" fill="#fff1e0"/>
+  ${eyes2(72, 128, 104, 9)}
+  <path d="M90 126 h20 l-10 10 z" fill="#e05a7a" stroke="#e05a7a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 136 q-8 10 -16 4 M100 136 q8 10 16 4" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${cheeks2(62, 138, 132)}
+</svg>`,
+whale: `<svg viewBox="0 0 200 200">
+  <path d="M100 30 v-8 M100 30 c-6 -14 -20 -16 -26 -10 M100 30 c6 -14 20 -16 26 -10" stroke="#8fd3ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M10 172 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V200 H10 Z" fill="#9fd8ff"/>
+  <path d="M156 110 C 170 90, 176 74, 194 70 C 188 86, 190 96, 198 104 C 182 108, 172 116, 166 128 Z" fill="#3a6fc4"/>
+  <path d="M22 118 C 22 70, 60 46, 104 46 C 148 46, 172 80, 168 118 C 164 150, 130 164, 92 164 C 50 164, 22 150, 22 118 Z" fill="#4a86d9"/>
+  <path d="M30 128 C 50 156, 120 162, 160 130 C 150 152, 120 164, 92 164 C 60 164, 36 152, 30 128 Z" fill="#cfe6ff"/>
+  <path d="M46 138 h100 M52 148 h86" stroke="#a9cdf5" stroke-width="3" stroke-linecap="round"/>
+  ${eyes2(64, 108, 100, 8)}
+  <path d="M62 118 q22 16 46 0" stroke="#2b2140" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  ${cheeks2(50, 122, 116)}
+</svg>`,
+giraffe: `<svg viewBox="0 0 200 200">
+  <rect x="74" y="140" width="52" height="70" fill="#f7c948"/>
+  <circle cx="88" cy="160" r="8" fill="#c27a2c"/><circle cx="112" cy="182" r="9" fill="#c27a2c"/>
+  <path d="M74 52 v-26 M126 52 v-26" stroke="#c27a2c" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="74" cy="24" r="8" fill="#8a4f1c"/><circle cx="126" cy="24" r="8" fill="#8a4f1c"/>
+  <ellipse cx="44" cy="70" rx="22" ry="11" fill="#f7c948" transform="rotate(-20 44 70)"/><ellipse cx="156" cy="70" rx="22" ry="11" fill="#f7c948" transform="rotate(20 156 70)"/>
+  <ellipse cx="100" cy="96" rx="54" ry="56" fill="#f7c948"/>
+  <circle cx="68" cy="62" r="9" fill="#c27a2c"/><circle cx="132" cy="64" r="7" fill="#c27a2c"/><circle cx="140" cy="100" r="8" fill="#c27a2c"/><circle cx="60" cy="104" r="6" fill="#c27a2c"/>
+  <ellipse cx="100" cy="128" rx="38" ry="26" fill="#ffe3a3"/>
+  ${eyes2(80, 120, 90, 9)}
+  <ellipse cx="88" cy="124" rx="4" ry="5" fill="#8a4f1c"/><ellipse cx="112" cy="124" rx="4" ry="5" fill="#8a4f1c"/>
+  <path d="M86 138 q14 12 28 0" stroke="#2b2140" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  ${cheeks2(64, 136, 116)}
+</svg>`,
+monkey: `<svg viewBox="0 0 200 200">
+  <circle cx="38" cy="100" r="24" fill="#8b5a3c"/><circle cx="162" cy="100" r="24" fill="#8b5a3c"/>
+  <circle cx="38" cy="100" r="13" fill="#f3c9a0"/><circle cx="162" cy="100" r="13" fill="#f3c9a0"/>
+  <circle cx="100" cy="104" r="64" fill="#8b5a3c"/>
+  <path d="M100 68 C 70 52, 44 76, 56 104 C 46 132, 70 164, 100 164 C 130 164, 154 132, 144 104 C 156 76, 130 52, 100 68 Z" fill="#f3c9a0"/>
+  ${eyes2(80, 120, 98, 9)}
+  <ellipse cx="94" cy="120" rx="3" ry="4" fill="#6b3f26"/><ellipse cx="106" cy="120" rx="3" ry="4" fill="#6b3f26"/>
+  <path d="M80 134 q20 18 40 0" stroke="#2b2140" stroke-width="3.5" fill="#fff" stroke-linecap="round"/>
+  ${cheeks2(68, 132, 124)}
+</svg>`,
+frog: `<svg viewBox="0 0 200 200">
+  <circle cx="64" cy="66" r="30" fill="#5cc35c"/><circle cx="136" cy="66" r="30" fill="#5cc35c"/>
+  <ellipse cx="100" cy="124" rx="76" ry="56" fill="#5cc35c"/>
+  <circle cx="64" cy="64" r="19" fill="#fff"/><circle cx="136" cy="64" r="19" fill="#fff"/>
+  <circle cx="66" cy="66" r="11" fill="#2b2140"/><circle cx="138" cy="66" r="11" fill="#2b2140"/>
+  <circle cx="70" cy="61" r="4" fill="#fff"/><circle cx="142" cy="61" r="4" fill="#fff"/>
+  <ellipse cx="100" cy="150" rx="44" ry="20" fill="#bdeab0"/>
+  <path d="M50 120 q50 40 100 0" stroke="#2b5a2b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="90" cy="104" r="2.6" fill="#2b5a2b"/><circle cx="110" cy="104" r="2.6" fill="#2b5a2b"/>
+  ${cheeks2(46, 154, 118)}
+</svg>`,
+turtle: `<svg viewBox="0 0 200 200">
+  <ellipse cx="60" cy="168" rx="18" ry="12" fill="#8fcf6a"/><ellipse cx="140" cy="168" rx="18" ry="12" fill="#8fcf6a"/>
+  <path d="M178 132 l18 8 -18 6 z" fill="#8fcf6a"/>
+  <path d="M30 150 C 30 90, 66 60, 112 60 C 156 60, 184 96, 184 150 Z" fill="#3e9a52"/>
+  <path d="M84 70 l16 26 h30 l14 -24 M100 96 l-14 26 l14 28 M130 96 l14 26 l-14 28 M86 122 h-30 M144 122 h30" stroke="#2c7a3e" stroke-width="5" fill="none" stroke-linejoin="round"/>
+  <rect x="24" y="146" width="164" height="12" rx="6" fill="#7fbf5a"/>
+  <circle cx="34" cy="116" r="30" fill="#8fcf6a"/>
+  ${eyes2(24, 46, 110, 7)}
+  <path d="M22 128 q12 10 24 0" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>`
+});
+// Order in which new friends arrive (tiger and whale first among the new ones).
 const FRIENDS = [
   { id: "unicorn", kind: "a unicorn", name: "Sparkle", sound: "Neigh! Hee hee!", bg: "#efe3ff", pitch: 1.6 },
   { id: "dog", kind: "a dog", name: "Buddy", sound: "Woof woof!", bg: "#ffe9d1", pitch: 1.2 },
+  { id: "tiger", kind: "a tiger", name: "Stripes", sound: "Grrr! Roar!", bg: "#ffe8cc", pitch: 0.85 },
+  { id: "whale", kind: "a whale", name: "Bubbles", sound: "Splash! Whoosh!", bg: "#dff3ff", pitch: 0.75 },
   { id: "cat", kind: "a cat", name: "Kitty", sound: "Meow!", bg: "#ffe3ec", pitch: 1.7 },
   { id: "dolphin", kind: "a dolphin", name: "Splash", sound: "Eee eee!", bg: "#dff3ff", pitch: 1.8 },
   { id: "bunny", kind: "a bunny", name: "Hoppy", sound: "Hop hop!", bg: "#e8f7e1", pitch: 1.7 },
@@ -497,11 +595,24 @@ const FRIENDS = [
   { id: "lion", kind: "a lion", name: "Leo", sound: "Roar!", bg: "#fff1cc", pitch: 0.8 },
   { id: "elephant", kind: "an elephant", name: "Ellie", sound: "Toot toot!", bg: "#e6ebf7", pitch: 0.9 },
   { id: "penguin", kind: "a penguin", name: "Pip", sound: "Squawk!", bg: "#dff3ff", pitch: 1.5 },
-  { id: "owl", kind: "an owl", name: "Hoot", sound: "Hoo hoo!", bg: "#f3e6d6", pitch: 1.1 }
+  { id: "owl", kind: "an owl", name: "Hoot", sound: "Hoo hoo!", bg: "#f3e6d6", pitch: 1.1 },
+  { id: "giraffe", kind: "a giraffe", name: "Gigi", sound: "Look how tall I am!", bg: "#fff4cc", pitch: 1.3 },
+  { id: "monkey", kind: "a monkey", name: "Momo", sound: "Oo oo, ah ah!", bg: "#f3e6d6", pitch: 1.6 },
+  { id: "frog", kind: "a frog", name: "Ribbit", sound: "Ribbit ribbit!", bg: "#e8f7e1", pitch: 1.3 },
+  { id: "turtle", kind: "a turtle", name: "Shelly", sound: "Slow and steady!", bg: "#e6f4e6", pitch: 1.0 }
 ];
 // how many friends Ada has; the earlier version stored a single unicorn flag
-let friendCount = Math.min(FRIENDS.length, store.get("ada.friends", store.get("ada.friend", false) ? 1 : 0));
-const myFriends = () => FRIENDS.slice(0, friendCount);
+// Friends Ada owns, by id, in the order she won them. Older versions stored only a count
+// (friends came in this fixed order), or a single unicorn flag before that.
+const OLD_ORDER = ["unicorn", "dog", "cat", "dolphin", "bunny", "panda", "lion", "elephant", "penguin", "owl"];
+let owned = store.get("ada.owned", null);
+if (!Array.isArray(owned)) {
+  owned = OLD_ORDER.slice(0, store.get("ada.friends", store.get("ada.friend", false) ? 1 : 0));
+  store.set("ada.owned", owned);
+}
+const byId = id => FRIENDS.find(f => f.id === id);
+const myFriends = () => owned.map(byId).filter(Boolean);
+const nextFriend = () => FRIENDS.find(f => !owned.includes(f.id)) || null;
 const animalName = f => `${f.name} the ${f.kind.replace(/^an? /, "")}`;
 function friendEl(f, tag = "div") {
   const el = document.createElement(tag);
@@ -531,7 +642,7 @@ function renderFriend() {
   const mini = $("miniFriends"); mini.innerHTML = "";
   if (chosen) mini.appendChild(friendEl(chosen));
   const info = $("friendInfo");
-  if (info) info.textContent = friendCount ? `${friendCount} of ${FRIENDS.length}: ${myFriends().map(f => f.name).join(", ")}` : "None yet (finish a round).";
+  if (info) info.textContent = owned.length ? `${owned.length} of ${FRIENDS.length}: ${myFriends().map(f => f.name).join(", ")}` : "None yet (finish a round).";
 }
 function greet(f, el) {
   audio(); sfx.magic();
@@ -694,7 +805,35 @@ function numberSvg(n) {
   return `<svg viewBox="0 0 100 100"><text x="50" y="${ty}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${fs}" fill="${fill}" stroke="#fff" stroke-width="2" paint-order="stroke">${n}</text>${dots.join("")}</svg>`;
 }
 
+// Math with numbers 1-5: a + b (sum up to 10) or a - b (answer at least 1), shown with apples.
+const APPLE = c => `<svg viewBox="0 0 100 100"><path d="M52 24 q4 -14 14 -18" stroke="#6b3f26" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M56 18 q16 -10 26 2 q-14 8 -26 -2 z" fill="#43a047"/><path d="M50 26 C 30 12, 6 24, 8 52 C 10 82, 34 98, 50 90 C 66 98, 90 82, 92 52 C 94 24, 70 12, 50 26 Z" fill="${c}"/><ellipse cx="32" cy="44" rx="8" ry="12" fill="#fff" opacity=".35" transform="rotate(20 32 44)"/></svg>`;
+const GONE = `<svg viewBox="0 0 100 100"><g opacity=".3"><path d="M50 26 C 30 12, 6 24, 8 52 C 10 82, 34 98, 50 90 C 66 98, 90 82, 92 52 C 94 24, 70 12, 50 26 Z" fill="#e53935"/></g><path d="M18 18 L82 82 M82 18 L18 82" stroke="#e53935" stroke-width="10" stroke-linecap="round"/></svg>`;
+const MATH = {
+  make() {
+    const sub = cfg.ops === "both" && Math.random() < 0.5;
+    let a, b;
+    if (sub) { a = 2 + rand(4); b = 1 + rand(a - 1); } else { a = 1 + rand(5); b = 1 + rand(5); }
+    const ans = sub ? a - b : a + b;
+    const near = shuffle([-2, -1, 1, 2].map(d => ans + d).filter(n => n >= 1 && n <= 10)).slice(0, 2);
+    const wa = NUM_WORDS[a], wb = NUM_WORDS[b], wans = NUM_WORDS[ans];
+    const phrase = sub
+      ? [`What is ${wa} minus ${wb}?`, `${cap(wa)} take away ${wb}. How many are left?`][rand(2)]
+      : [`What is ${wa} plus ${wb}?`, `${cap(wa)} plus ${wb}. How many?`][rand(2)];
+    const right = sub ? `${cap(wa)} minus ${wb} is ${wans}!` : `${cap(wa)} plus ${wb} is ${wans}!`;
+    const grp = (n, things) => `<div class="grp"><div class="num" style="color:${NUM_FILLS[n]}">${n}</div><div class="things">${things}</div></div>`;
+    const html = sub
+      ? grp(a, APPLE("#e53935").repeat(a - b) + GONE.repeat(b)) + `<div class="op">−</div>` + grp(b, "") + `<div class="op">=</div><div class="qm">?</div>`
+      : grp(a, APPLE("#e53935").repeat(a)) + `<div class="op">+</div>` + grp(b, APPLE("#43a047").repeat(b)) + `<div class="op">=</div><div class="qm">?</div>`;
+    return { target: ans, opts: shuffle([ans, ...near]), phrase, right, html, key: (sub ? "s" : "a") + a + b };
+  },
+  key: n => n,
+  word: n => NUM_WORDS[n],
+  thatIs: n => `That's ${NUM_WORDS[n]}. Let's count!`,
+  svg: n => numberSvg(n)
+};
+
 const KINDS = {
+  math: MATH,
   colors: {
     pool: () => COLORS,
     key: c => c.id,
@@ -741,17 +880,29 @@ function buildStars() {
 function lightStar(i) { const s = $("stars").children[i]; if (s) s.classList.add("on"); }
 
 function newQuestion() {
-  const kindName = mode === "all" ? pickOther(["colors", "shapes", "numbers"], lastKind) : mode;
+  const kindName = mode === "all" ? pickOther(["colors", "shapes", "numbers", "math"], lastKind) : mode;
   lastKind = kindName;
   const K = KINDS[kindName];
-  const pool = K.pool();
-  let target; let guard = 0;
-  do { target = pool[rand(pool.length)]; } while (K.key(target) === lastKey[kindName] && guard++ < 20);
-  lastKey[kindName] = K.key(target);
-  const others = shuffle(pool.filter(x => K.key(x) !== K.key(target))).slice(0, 2);
-  const opts = shuffle([target, ...others]);
   const fill = SHAPE_FILLS[rand(SHAPE_FILLS.length)];
-  q = { K, target, opts, phrase: K.ask(target), misses: 0 };
+  const problem = $("problem");
+  if (K.make) {
+    let m, guard = 0;
+    do { m = K.make(); } while (m.key === lastKey[kindName] && guard++ < 20);
+    lastKey[kindName] = m.key;
+    q = { K, target: m.target, opts: m.opts, phrase: m.phrase, right: m.right, misses: 0 };
+    problem.innerHTML = m.html;
+    problem.hidden = true; void problem.offsetWidth; problem.hidden = false;
+  } else {
+    const pool = K.pool();
+    let target; let guard = 0;
+    do { target = pool[rand(pool.length)]; } while (K.key(target) === lastKey[kindName] && guard++ < 20);
+    lastKey[kindName] = K.key(target);
+    const others = shuffle(pool.filter(x => K.key(x) !== K.key(target))).slice(0, 2);
+    q = { K, target, opts: shuffle([target, ...others]), phrase: K.ask(target), misses: 0 };
+    problem.hidden = true;
+  }
+  $("game").classList.toggle("math", !!K.make);
+  const opts = q.opts;
 
   const box = $("choices"); box.innerHTML = "";
   opts.forEach(o => {
@@ -782,7 +933,8 @@ function choose(btn, opt) {
     $("miniAvatar").classList.remove("hop"); void $("miniAvatar").offsetWidth; $("miniAvatar").classList.add("hop");
     [...$("miniFriends").children].forEach(f => { f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); });
     // say the word again so she hears it once more, then the avatar cheers
-    say([{ text: cap(String(K.word(q.target))) + "!", lang: "en", pause: 50 }], () => celebrate(score >= cfg.roundLen));
+    if (q.right) { const qm = document.querySelector("#problem .qm"); if (qm) { qm.textContent = q.target; qm.style.color = NUM_FILLS[q.target]; } }
+    say([{ text: q.right || cap(String(K.word(q.target))) + "!", lang: "en", pause: 50 }], () => celebrate(score >= cfg.roundLen));
   } else {
     q.misses++;
     btn.classList.remove("enter"); btn.classList.add("wrong");
@@ -815,7 +967,7 @@ function celebrate(final) {
   const shownAt = Date.now();
   say(parts, () => {
     if (final) {
-      if (friendCount < FRIENDS.length) setTimeout(revealFriend, 300);
+      if (nextFriend()) setTimeout(revealFriend, 300);
       else $("partyBtns").hidden = false; // wait for a button
       return;
     }
@@ -826,8 +978,8 @@ function celebrate(final) {
 
 // Every finished round brings the next animal friend, who then stays.
 function revealFriend() {
-  const f = FRIENDS[friendCount];
-  friendCount++; store.set("ada.friends", friendCount);
+  const f = nextFriend();
+  owned.push(f.id); store.set("ada.owned", owned);
   store.set("ada.buddy", f.id); // the new friend comes along next; Ada can switch on the start screen
   renderFriend();
   $("partyIn").hidden = true;
@@ -873,7 +1025,7 @@ document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () =
 }));
 $("speakBtn").addEventListener("click", () => { if (q && !busy) ask(); });
 $("homeBtn").addEventListener("click", goHome);
-$("friendReset").addEventListener("click", () => { friendCount = 0; store.set("ada.friends", 0); store.set("ada.friend", false); store.set("ada.buddy", null); renderFriend(); });
+$("friendReset").addEventListener("click", () => { owned = []; store.set("ada.owned", owned); store.set("ada.friends", 0); store.set("ada.friend", false); store.set("ada.buddy", null); renderFriend(); });
 $("homeBtn2").addEventListener("click", goHome);
 $("againBtn").addEventListener("click", () => startGame(mode));
 
@@ -881,7 +1033,9 @@ $("againBtn").addEventListener("click", () => startGame(mode));
 function syncPills() {
   document.querySelectorAll("[data-max]").forEach(b => b.classList.toggle("on", +b.dataset.max === cfg.maxNum));
   document.querySelectorAll("[data-len]").forEach(b => b.classList.toggle("on", +b.dataset.len === cfg.roundLen));
+  document.querySelectorAll("[data-ops]").forEach(b => b.classList.toggle("on", b.dataset.ops === cfg.ops));
 }
+document.querySelectorAll("[data-ops]").forEach(b => b.addEventListener("click", () => { cfg.ops = b.dataset.ops; store.set("ada.ops", cfg.ops); syncPills(); }));
 $("gearBtn").addEventListener("click", () => { renderFriend(); syncPills(); updateVoiceInfo(); $("settings").hidden = false; });
 $("closeSettings").addEventListener("click", () => { $("settings").hidden = true; });
 document.querySelectorAll("[data-max]").forEach(b => b.addEventListener("click", () => { cfg.maxNum = +b.dataset.max; store.set("ada.maxNum", cfg.maxNum); syncPills(); }));
