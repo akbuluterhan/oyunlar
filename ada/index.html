@@ -645,12 +645,12 @@ function renderFriend() {
   if (info) info.textContent = owned.length ? `${owned.length} of ${FRIENDS.length}: ${myFriends().map(f => f.name).join(", ")}` : "None yet (finish a round).";
 }
 function greet(f, el) {
-  audio(); sfx.magic();
+  audio();
   const r = el.getBoundingClientRect();
   confetti(r.left + r.width / 2, r.top + r.height / 2, 40);
   el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
-  const lines = [`Hi ${NAME}! I am ${f.name}!`, `${f.sound} Let's play!`, `I love you, ${NAME}!`, f.sound, "You are my best friend!"];
-  say([{ text: lines[rand(lines.length)], lang: "en", pitch: f.pitch }]);
+  hush();
+  animalSound(f.id);
 }
 renderFriend();
 
@@ -677,6 +677,94 @@ const sfx = {
   magic() { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(f, i * 0.07, 0.35, "sine", 0.12)); },
   fanfare() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.3, "triangle")); }
 };
+
+// ---------- animal sounds: little cartoon calls, made on the fly ----------
+let noiseBuf = null;
+function voice(a, o) {
+  const t0 = a.currentTime + (o.at || 0);
+  const attack = o.attack ?? 0.02, hold = o.hold ?? 0.1, release = o.release ?? 0.15;
+  const end = t0 + attack + hold + release;
+  let src;
+  if (o.noise) {
+    if (!noiseBuf) {
+      noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  } else {
+    src = a.createOscillator(); src.type = o.type || "sawtooth";
+    o.freqs.forEach(([t, f], i) => i ? src.frequency.linearRampToValueAtTime(f, t0 + t) : src.frequency.setValueAtTime(f, t0 + t));
+    if (o.vib) {
+      const l = a.createOscillator(), lg = a.createGain();
+      l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+      l.connect(lg).connect(src.frequency); l.start(t0); l.stop(end + 0.05);
+    }
+  }
+  let node = src;
+  if (o.filter) {
+    const f = a.createBiquadFilter();
+    f.type = o.filter[0]; f.frequency.value = o.filter[1]; f.Q.value = o.filter[2] ?? 1;
+    node = node.connect(f);
+  }
+  if (o.trem) {
+    const tg = a.createGain(), l = a.createOscillator(), lg = a.createGain();
+    tg.gain.value = 1 - o.trem[1]; l.frequency.value = o.trem[0]; lg.gain.value = o.trem[1];
+    l.connect(lg).connect(tg.gain); l.start(t0); l.stop(end + 0.05);
+    node = node.connect(tg);
+  }
+  const g = a.createGain(), peak = o.peak ?? 0.2;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+  g.gain.setValueAtTime(peak, t0 + attack + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  node.connect(g).connect(a.destination);
+  src.start(t0); src.stop(end + 0.05);
+  return end - a.currentTime;
+}
+const CALLS = {
+  unicorn: a => { sfx.magic(); return voice(a, { at: .35, type: "sawtooth", freqs: [[0, 1100], [.1, 1300], [.7, 600]], vib: [14, 60], filter: ["bandpass", 1500, 2], peak: .14, attack: .03, hold: .45, release: .25 }); },
+  dog: a => Math.max(...[0, .3].map(at => Math.max(
+    voice(a, { at, type: "sawtooth", freqs: [[0, 520], [.05, 420], [.14, 220]], filter: ["bandpass", 900, 1.2], peak: .3, attack: .008, hold: .04, release: .11 }),
+    voice(a, { at, noise: true, filter: ["bandpass", 1200, .8], peak: .12, attack: .005, hold: .02, release: .08 })))),
+  cat: a => voice(a, { type: "sawtooth", freqs: [[0, 480], [.15, 720], [.45, 640], [.75, 420]], vib: [6, 12], filter: ["bandpass", 1400, 2], peak: .2, attack: .08, hold: .45, release: .25 }),
+  tiger: a => Math.max(
+    voice(a, { type: "sawtooth", freqs: [[0, 110], [.3, 150], [1, 80]], filter: ["lowpass", 700], trem: [28, .6], peak: .32, attack: .15, hold: .35, release: .5 }),
+    voice(a, { noise: true, filter: ["lowpass", 500], trem: [28, .6], peak: .2, attack: .15, hold: .35, release: .5 })),
+  lion: a => Math.max(
+    voice(a, { type: "sawtooth", freqs: [[0, 90], [.35, 130], [1.1, 70]], filter: ["lowpass", 600], trem: [24, .6], peak: .34, attack: .2, hold: .4, release: .55 }),
+    voice(a, { noise: true, filter: ["lowpass", 450], trem: [24, .6], peak: .22, attack: .2, hold: .4, release: .55 })),
+  whale: a => Math.max(
+    voice(a, { type: "sine", freqs: [[0, 220], [.5, 420], [1.1, 330], [1.6, 180]], vib: [5, 8], peak: .3, attack: .3, hold: .9, release: .4 }),
+    voice(a, { type: "triangle", freqs: [[0, 440], [.5, 840], [1.1, 660], [1.6, 360]], peak: .05, attack: .3, hold: .9, release: .4 })),
+  dolphin: a => Math.max(
+    ...[0, 1, 2, 3, 4].map(i => voice(a, { at: i * .11, type: "sine", freqs: [[0, 1800], [.07, 3200]], peak: .13, attack: .005, hold: .04, release: .03 })),
+    ...[0, 1, 2, 3, 4, 5].map(i => voice(a, { at: .65 + i * .035, noise: true, filter: ["highpass", 3000], peak: .12, attack: .001, hold: .003, release: .012 }))),
+  bunny: a => Math.max(...[0, .22].map(at => voice(a, { at, type: "sine", freqs: [[0, 300], [.12, 700]], peak: .22, attack: .01, hold: .06, release: .08 }))),
+  panda: a => Math.max(
+    voice(a, { type: "triangle", freqs: [[0, 330], [.4, 280]], vib: [7, 15], peak: .2, attack: .05, hold: .25, release: .2 }),
+    ...[0, 1, 2].map(i => voice(a, { at: .6 + i * .16, noise: true, filter: ["lowpass", 800], peak: .15, attack: .005, hold: .03, release: .05 }))),
+  elephant: a => Math.max(
+    voice(a, { type: "sawtooth", freqs: [[0, 420], [.15, 820], [.7, 760], [1, 520]], vib: [9, 25], filter: ["bandpass", 1100, 3], peak: .28, attack: .06, hold: .6, release: .35 }),
+    voice(a, { type: "square", freqs: [[0, 210], [.15, 410], [.7, 380], [1, 260]], filter: ["lowpass", 900], peak: .05, attack: .06, hold: .6, release: .35 })),
+  penguin: a => Math.max(...[0, .3].map(at => voice(a, { at, type: "square", freqs: [[0, 650], [.08, 900], [.2, 700]], filter: ["bandpass", 1200, 1.5], peak: .16, attack: .01, hold: .12, release: .08 }))),
+  owl: a => Math.max(
+    voice(a, { type: "sine", freqs: [[0, 420], [.3, 390]], peak: .28, attack: .08, hold: .18, release: .15 }),
+    voice(a, { at: .5, type: "sine", freqs: [[0, 380], [.4, 340]], peak: .28, attack: .08, hold: .25, release: .2 })),
+  giraffe: a => Math.max(
+    voice(a, { type: "sine", freqs: [[0, 140], [.9, 130]], trem: [12, .3], peak: .32, attack: .2, hold: .5, release: .3 }),
+    voice(a, { type: "triangle", freqs: [[0, 280], [.9, 260]], peak: .06, attack: .2, hold: .5, release: .3 })),
+  monkey: a => Math.max(
+    ...[0, .2].map(at => voice(a, { at, type: "square", freqs: [[0, 400], [.15, 700]], filter: ["lowpass", 1200], peak: .15, attack: .02, hold: .08, release: .06 })),
+    ...[.45, .75].map(at => voice(a, { at, type: "square", freqs: [[0, 900], [.2, 600]], filter: ["lowpass", 1400], peak: .15, attack: .02, hold: .15, release: .08 }))),
+  frog: a => Math.max(...[0, .28].map(at => voice(a, { at, type: "square", freqs: [[0, 180], [.15, 220]], trem: [35, .9], filter: ["lowpass", 900], peak: .28, attack: .01, hold: .12, release: .06 }))),
+  turtle: a => Math.max(...[0, .25, .5].map(at => voice(a, { at, type: "sine", freqs: [[0, 250], [.1, 800]], peak: .22, attack: .005, hold: .05, release: .06 })))
+};
+// plays the friend's call; returns how long it lasts in seconds
+function animalSound(id) {
+  const a = audio(); if (!a || !CALLS[id]) return 0;
+  try { return CALLS[id](a); } catch (e) { return 0; }
+}
 
 // ---------- speech ----------
 // Inside the Android app, speech goes through the phone's own TextToSpeech (WebView has no speechSynthesis).
@@ -947,7 +1035,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function celebrate(final) {
   let i; do { i = rand(PRAISE_BIG.length); } while (i === lastPraise); lastPraise = i;
   const big = final ? "Hooray!" : PRAISE_BIG[i];
-  const small = final ? `You did it, ${NAME}! You are a star!` : PRAISE_SMALL[rand(PRAISE_SMALL.length)];
+  const small = final ? `Well done, ${NAME}!` : PRAISE_SMALL[rand(PRAISE_SMALL.length)];
   $("praiseBig").textContent = big;
   $("praiseSmall").textContent = small;
   $("partyBtns").hidden = true;
@@ -963,17 +1051,18 @@ function celebrate(final) {
   party.hidden = true; void party.offsetWidth; party.hidden = false;
   if (final) { sfx.fanfare(); confetti(innerWidth / 2, innerHeight / 3, 160); setTimeout(() => confetti(innerWidth / 4, innerHeight / 3, 90), 500); setTimeout(() => confetti(innerWidth * 3 / 4, innerHeight / 3, 90), 900); }
   else confetti(innerWidth / 2, innerHeight / 2, 40);
-  const parts = [{ text: big, lang: "en", pause: 150 }, { text: small, lang: "en" }];
-  const shownAt = Date.now();
-  say(parts, () => {
-    if (final) {
-      if (nextFriend()) setTimeout(revealFriend, 300);
+  // No spoken praise: the chosen friend makes its own sound instead.
+  const token = ++speakToken;
+  if (final) {
+    setTimeout(() => {
+      if (token !== speakToken) return;
+      if (nextFriend()) revealFriend();
       else $("partyBtns").hidden = false; // wait for a button
-      return;
-    }
-    // keep the avatar on screen long enough to enjoy, even if speech ended early or failed
-    setTimeout(() => { party.hidden = true; newQuestion(); }, Math.max(450, 2600 - (Date.now() - shownAt)));
-  });
+    }, 1800);
+    return;
+  }
+  const secs = f ? animalSound(f.id) : 0;
+  setTimeout(() => { if (token !== speakToken) return; party.hidden = true; newQuestion(); }, Math.max(1700, secs * 1000 + 500));
 }
 
 // Every finished round brings the next animal friend, who then stays.
@@ -989,11 +1078,16 @@ function revealFriend() {
   sfx.magic();
   confetti(innerWidth / 3, innerHeight / 2, 120);
   setTimeout(() => confetti(innerWidth * 2 / 3, innerHeight / 3, 120), 600);
-  say([
-    { text: "Wow! A surprise!", lang: "en", pause: 250 },
-    { text: `You won ${f.kind}!`, lang: "en", pause: 400 },
-    { text: `${f.sound} Hi ${NAME}! I am ${f.name}. Let's be friends!`, lang: "en", pitch: f.pitch }
-  ], () => { $("partyBtns").hidden = false; });
+  // its own call, then its name once in English ("A tiger!")
+  const token = speakToken;
+  setTimeout(() => {
+    if (token !== speakToken) return;
+    const secs = animalSound(f.id);
+    setTimeout(() => {
+      if (token !== speakToken) return;
+      say([{ text: cap(f.kind) + "!", lang: "en" }], () => { $("partyBtns").hidden = false; });
+    }, secs * 1000 + 300);
+  }, 700);
 }
 
 function startGame(m) {
