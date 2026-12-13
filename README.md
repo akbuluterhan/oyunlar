@@ -39,6 +39,10 @@ Android telefonda (tarayıcıda) oynanan kurbağa oyunu. `virak/index.html` tek 
 - Kırmızı eşek arısı bir nilüferin üstünde uyarı verip dalar. Başka nilüfere dokunarak zıpla ve kaç.
 - Açlık çubuğu boşalırsa can gider. Arka arkaya yakaladıkça çarpan artar (en fazla x5).
 
+## Kripto sinyal paneli
+
+`kripto/` klasöründe: tarayıcıda çalışan sinyal paneli (`kripto/index.html`), claude.ai artifact sürümü ve Binance botu. Ayrıntılar `kripto/README.md` dosyasında.
+
 ## Telefonda açmak
 
 Android'de Chrome ile aç, sağ üstteki menüden **Ana ekrana ekle** de. Oyun ikonuyla ana ekrana gelir ve tam ekran açılır.
