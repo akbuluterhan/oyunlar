@@ -20,14 +20,14 @@ android {
         }
     }
     // Sabit imza: her APK aynı anahtarla imzalanır, böylece kaldırmadan üzerine güncellenebilir
-    // Sabit imza anahtarı (depo gizli): her APK aynı anahtarla imzalanır, telefonda üzerine güncellenir
+    // İmza anahtarı depoda tutulmaz: CI'da ANDROID_KEYSTORE_B64 secret'ından yazılır, şifre ANDROID_KEYSTORE_PASSWORD secret'ından gelir.
     def imza = file('atlas-imza.keystore')
     signingConfigs {
         atlas {
             storeFile imza
-            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'atlasmatematik'
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
             keyAlias 'atlas'
-            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: 'atlasmatematik'
+            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
         }
     }
     buildTypes {
