@@ -1,0 +1,12 @@
+# Android derleme çıktıları ve imza anahtarları
+virak-app/android/.gradle/
+virak-app/android/build/
+virak-app/android/app/build/
+virak-app/android/local.properties
+*.jks
+*.keystore
+!matematik-app/android/app/atlas-imza.keystore
+*.idsig
+Ada.apk
+ada/*.apk
+.ada-signing.keystore

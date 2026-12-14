@@ -3,7 +3,7 @@ name: Android paketi
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["virak/**", "android/**", ".github/workflows/android.yml"]
+    paths: ["virak/**", "virak-app/**", ".github/workflows/virak-android.yml"]
   workflow_dispatch:
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
           fi
 
       - name: Derle (AAB + APK)
-        working-directory: android
+        working-directory: virak-app/android
         env:
           VIRAK_KEYSTORE_PASSWORD: ${{ secrets.VIRAK_KEYSTORE_PASSWORD }}
           VIRAK_VERSION_CODE: ${{ github.run_number }}
@@ -44,8 +44,8 @@ jobs:
       - name: Dosyaları topla
         run: |
           mkdir out
-          cp android/app/build/outputs/bundle/release/app-release.aab "out/virak-${{ github.run_number }}.aab"
-          cp android/app/build/outputs/apk/release/app-release.apk "out/virak-${{ github.run_number }}.apk"
+          cp virak-app/android/app/build/outputs/bundle/release/app-release.aab "out/virak-${{ github.run_number }}.aab"
+          cp virak-app/android/app/build/outputs/apk/release/app-release.apk "out/virak-${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:

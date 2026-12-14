@@ -39,8 +39,8 @@ android {
     }
 
     sourceSets {
-        // The game itself lives in ../../virak and is shipped as app assets.
-        main.assets.srcDirs = ["../../virak"]
+        // The game itself lives in ../../../virak and is shipped as app assets.
+        main.assets.srcDirs = ["../../../virak"]
     }
 
     compileOptions {
