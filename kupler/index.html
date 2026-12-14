@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Küp Atölyesi</title>
+<meta name="claude:search" content="Küp sayma sorularını üç boyutlu inceleme aracı. Küplerden yapılmış şekli fareyle döndürür, önden, üstten ve yandan bakar, küpleri birbirinden ayırır, katları tek tek gösterir ve resimde saklı kalan küpleri görürsün. Küpleri tıklayarak sayabilir, kendi şeklini kurabilirsin. Kareli kağıt zeminli, kırmızı, yeşil ve sarı küplü, çocuklar için bir matematik oyuncağı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a patient math table-top, friendly to a child, calm and clear.
+IDEA: the wooden tray of unit cubes on graph paper that teachers hand out.
+PICTURE: the cube structure itself, large, turnable, on a squared floor.
+COLOUR and TYPE: book colours (red front, green top, yellow side) on graph-paper white; Baloo 2.
+LAYOUT: stage left, a single column of tools right; stacks under 900px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f9fc,#10161f);--paper:light-dark(#ffffff,#182230);--line:light-dark(#dbe6f3,#26354a);
+--ink:light-dark(#1d2633,#eaf0f7);--soft:light-dark(#5b6b80,#9fb0c6);
+--red:#e5484d;--green:#2f9e57;--yellow:#f2c230;--blue:#1c8fd6;--violet:#6f4bd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:14px max(2.5vw,14px) 6px}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
+h1 i{font-style:normal;color:var(--red)}h1 b{color:var(--green)}h1 u{text-decoration:none;color:var(--yellow)}
+header p{margin:0;color:var(--soft)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:8px max(2.5vw,14px) 20px}
+.stage{position:relative;min-height:min(78vh,760px);border-radius:18px;overflow:hidden;border:2px solid var(--line);
+background-color:var(--paper);
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas.drag{cursor:grabbing}
+.badge{position:absolute;left:14px;top:12px;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:4px 12px;font-weight:700;pointer-events:none}
+.tip{position:absolute;left:14px;bottom:10px;right:14px;color:var(--soft);font-size:14px;pointer-events:none}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+aside{display:grid;gap:12px;align-content:start}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:19px;line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+button{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:4px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.go{background:var(--green);color:#fff;border-color:var(--green)}
+.zoom button{width:44px;padding:0;font-size:22px;background:var(--paper)}
+label.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:8px;margin:4px 0}
+label.sl output{text-align:right;color:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+label.sw{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+label.sw input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.big{font-size:28px;font-weight:800;line-height:1}
+.note{color:var(--soft);font-size:15px;margin:6px 0 0}
+.info{margin:6px 0 0;font-weight:700}
+.ans{display:flex;gap:6px;align-items:center}
+.ans input{font:inherit;font-size:20px;width:5em;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:2px 10px;background:var(--bg);color:var(--ink)}
+button:disabled,input:disabled{opacity:.4;cursor:not-allowed}
+label.sw:has(input:disabled),label.sl:has(input:disabled){opacity:.5}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{font-size:22px;min-height:56px;text-align:left;padding-left:16px}
+.opts button:disabled{opacity:1;cursor:default}
+.opts button.right{background:var(--green);border-color:var(--green);color:#fff}
+.opts button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.gen{width:100%;font-size:19px;min-height:52px}
+.score{margin:8px 0 0;color:var(--soft)}
+.ok{color:var(--green)}.no{color:var(--red)}
+ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{min-height:62vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1><i>Küp</i> <b>Atöl</b><u>yesi</u></h1>
+  <p>Şekli çevir, küpleri ayır, saklanan küpleri bul.</p>
+</header>
+
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Küplerden yapılmış şeklin üç boyutlu görünümü"></canvas>
+    <div class="badge" id="badge">Soru 15</div>
+    <div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <aside>
+    <section class="card">
+      <h2>Yeni soru üret</h2>
+      <div class="lvl" id="lvl"><button data-l="kolay">Kolay</button><button data-l="orta" class="on">Orta</button><button data-l="zor">Zor</button></div>
+      <button class="go gen" id="gen">Yeni soru</button>
+      <label class="sw"><input type="checkbox" id="lockopt" checked> Önce cevapla, sonra incele</label>
+      <p class="score" id="score">Henüz soru çözülmedi.</p>
+    </section>
+
+    <section class="card">
+      <h2>Hazır şekiller</h2>
+      <div class="row" id="presets"></div>
+      <p class="note" id="pnote"></p>
+    </section>
+
+    <section class="card">
+      <h2>Nereden bakalım?</h2>
+      <div class="grid3" id="views"></div>
+    </section>
+
+    <section class="card">
+      <h2>İncele</h2>
+      <label class="sl">Ayır <input type="range" id="gap" min="0" max="100" value="0"><output id="gapo">0</output></label>
+      <label class="sl">Katlar <input type="range" id="lay" min="1" max="4" value="4"><output id="layo">Tümü</output></label>
+      <label class="sw"><input type="checkbox" id="hid"> Resimde saklı kalan küpler</label>
+      <label class="sw"><input type="checkbox" id="cols"> Sütun sayıları (üstten say)</label>
+      <label class="sw"><input type="checkbox" id="rain"> Her küp ayrı renk</label>
+      <p class="info" id="colf"></p>
+      <p class="info" id="hinfo" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Tıkla, say, değiştir</h2>
+      <div class="row" id="tools">
+        <button data-t="count" class="on">Say</button><button data-t="add">Küp ekle</button><button data-t="del">Küp sil</button>
+      </div>
+      <p class="note" id="tnote"></p>
+      <div class="row" style="align-items:center;margin-top:6px">
+        <span>Saydığın: <span class="big" id="cnt">0</span></span>
+        <button id="clr">Sayımı sıfırla</button><button id="undo">Geri al</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Kaç küp var?</h2>
+      <div class="opts" id="opts" hidden></div>
+      <form class="ans" id="ansf"><input id="guess" inputmode="numeric" autocomplete="off" aria-label="Tahminin"><button class="go">Kontrol et</button><button type="button" id="show">Cevap</button></form>
+      <p class="info" id="fb"></p>
+    </section>
+
+    <section class="card">
+      <h2>Saymanın yolu</h2>
+      <ol>
+        <li>Üstten bak, her sütunun kaç katlı olduğunu bul.</li>
+        <li>Arkadaki yüksek küpler havada duramaz: altlarında küp vardır, resimde görünmese de.</li>
+        <li>Sütunları topla.</li>
+      </ol>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+// Rows go back → front; each digit is the height of that column.
+const PRESETS = [
+  {id:'soru15', name:'Soru 15', note:'Deneme 1, soru 15: "Yukarıdaki şekil kaç adet küpten oluşmaktadır?"', rows:['0004','4231'], opts:[13,12,14,15]},
+  {id:'merdiven', name:'Merdiven', note:'Arkaya doğru yükselen iki sıra merdiven.', rows:['2345','1234']},
+  {id:'kale', name:'Kale', note:'Köşelerinde kuleler olan küçük bir kale.', rows:['313','101','313']},
+  {id:'cukur', name:'Çukur', note:'Ortası çukur. Ortada kaç küp var?', rows:['333','313','333']},
+  {id:'bos', name:'Boş: kendin kur', note:'"Küp ekle" ile zemine tıklayarak kendi şeklini kur.', rows:[]},
+];
+const VIEWS = [
+  {n:'Kitaptaki gibi', a:0.55, e:0.5}, {n:'Önden', a:0, e:0.001}, {n:'Üstten', a:0, e:1.5699},
+  {n:'Soldan', a:Math.PI/2, e:0.001}, {n:'Sağdan', a:-Math.PI/2, e:0.001}, {n:'Arkadan', a:Math.PI, e:0.001},
+];
+const FACE = {top:0x2f9e57, front:0xe5484d, side:0xf2c230};
+const RAIN = [0xe5484d,0x1c8fd6,0xf2c230,0x2f9e57,0xf08c2e,0x6f4bd8,0x16b3a8,0xd6408f,0x8bc34a,0x3f51b5,0xa0522d,0x00acc1,0xc0ca33,0x7e57c2,0xef5350,0x26a69a];
+const MARK = 0x6f4bd8, HID = 0x1c8fd6;
+
+const cv = $('#cv'), stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 500);
+const amb = new THREE.AmbientLight(0xffffff, 0.8); scene.add(amb);
+const sun = new THREE.DirectionalLight(0xffffff, 0.3); sun.position.set(-4, 9, 6); scene.add(sun);
+const grid = new THREE.GridHelper(14, 14, 0x9fb3c8, 0xc9d6e4); scene.add(grid);
+const box = new THREE.BoxGeometry(1, 1, 1), edgeGeo = new THREE.EdgesGeometry(box);
+const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+const labelCache = {};
+
+let cubes = new Map();      // "x,y,z" -> {x,y,z,mesh,edges,mats}
+let marks = [];             // keys in the order they were counted
+let history = [];
+let tool = 'count', gap = 0, layers = 99, preset = PRESETS[0];
+let hiddenSet = new Set(), colLabels = [], frontLabel = null;
+let quiz = null, locked = false, level = 'orta';
+const score = {c:0, t:0};
+const TIP = 'Fareyle sürükle: döndür · Tekerlek: yakınlaştır · Ok tuşları da çevirir';
+const view = {a:0.55, e:0.5, r:20, ta:0.55, te:0.5, tr:20};
+const key = (x,y,z) => x+','+y+','+z;
+
+function label(text, bg, fg, w=128){
+  const id = text+bg+fg+w;
+  if (!labelCache[id]){
+    const c = document.createElement('canvas'); c.width = w; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = bg; g.beginPath();
+    if (g.roundRect) g.roundRect(4, 4, w-8, 120, 60); else g.rect(4, 4, w-8, 120);
+    g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = fg; g.font = '800 76px "Baloo 2", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w/2, 72);
+    const t = new THREE.CanvasTexture(c);
+    labelCache[id] = new THREE.SpriteMaterial({map:t, depthTest:false, transparent:true});
+  }
+  const s = new THREE.Sprite(labelCache[id]); s.renderOrder = 10; s.scale.set(0.5*w/128, 0.5, 1);
+  return s;
+}
+
+function addCube(x,y,z){
+  const k = key(x,y,z); if (cubes.has(k) || y < 0) return;
+  const mats = Array.from({length:6}, () => new THREE.MeshLambertMaterial());
+  const mesh = new THREE.Mesh(box, mats);
+  const edges = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({color:0x1a1a1a, transparent:true}));
+  mesh.add(edges); mesh.userData.k = k; scene.add(mesh);
+  cubes.set(k, {x,y,z,mesh,edges,mats,tag:null});
+}
+function removeCube(k){
+  const c = cubes.get(k); if (!c) return;
+  scene.remove(c.mesh); c.mats.forEach(m => m.dispose()); c.edges.material.dispose();
+  if (c.tag) scene.remove(c.tag);
+  cubes.delete(k); marks = marks.filter(m => m !== k);
+}
+function snapshot(){ history.push([...cubes.keys()]); if (history.length > 60) history.shift(); }
+function restore(keys){
+  [...cubes.keys()].forEach(removeCube);
+  keys.forEach(k => { const [x,y,z] = k.split(',').map(Number); addCube(x,y,z); });
+}
+function build(rows){
+  history = []; marks = [];
+  [...cubes.keys()].forEach(removeCube);
+  const n = rows.length;
+  rows.forEach((row, i) => [...row].forEach((d, x) => { for (let y = 0; y < +d; y++) addCube(x, y, i-(n-1)); }));
+}
+function loadPreset(p){
+  preset = p; build(p.rows);
+  $('#badge').textContent = p.name; $('#pnote').textContent = p.note;
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.id === p.id));
+  if (p.id === 'bos') setTool('add');
+  startQuiz(p.opts);
+}
+
+// ---------- generated questions ----------
+const LEVELS = {
+  kolay:{rows:[1,2], cols:[3,4], h:3, min:5,  max:10, hid:[0,0]},
+  orta: {rows:[2,2], cols:[3,4], h:4, min:8,  max:14, hid:[1,2]},
+  zor:  {rows:[2,3], cols:[3,4], h:4, min:11, max:18, hid:[2,6]},
+};
+const rnd = (a, b) => a + Math.floor(Math.random()*(b-a+1));
+function randomRows(L){
+  const R = rnd(...L.rows), C = rnd(...L.cols);
+  // back rows a bit taller, like the book's pictures: that is what hides cubes
+  const g = Array.from({length:R}, (_, i) => Array.from({length:C}, () => {
+    const back = R - 1 - i;
+    return Math.min(L.h, Math.max(0, rnd(0, L.h) + (back && Math.random() < 0.5 ? 1 : 0)));
+  }));
+  const total = g.flat().reduce((a, b) => a + b, 0);
+  if (total < L.min || total > L.max) return null;
+  if (g.some(r => r.every(h => !h))) return null;                       // no empty row
+  for (let x = 0; x < C; x++) if (g.every(r => !r[x])) return null;     // no empty column
+  // all columns must touch each other (one piece)
+  const cells = []; g.forEach((r, i) => r.forEach((h, x) => h && cells.push(i+','+x)));
+  const seen = new Set([cells[0]]), todo = [cells[0]];
+  while (todo.length){
+    const [i, x] = todo.pop().split(',').map(Number);
+    for (const [a, b] of [[i+1,x],[i-1,x],[i,x+1],[i,x-1]]){
+      const k = a+','+b; if (g[a]?.[b] && !seen.has(k)){ seen.add(k); todo.push(k); }
+    }
+  }
+  if (seen.size !== cells.length) return null;
+  return g.map(r => r.join(''));
+}
+function generate(){
+  const L = LEVELS[level];
+  let rows = null;
+  for (let t = 0; t < 400; t++){
+    const r = randomRows(L); if (!r) continue;
+    build(r); computeHidden();
+    if (hiddenSet.size >= L.hid[0] && hiddenSet.size <= L.hid[1]){ rows = r; break; }
+  }
+  if (!rows){ rows = L.hid[1] ? ['0003','3121'] : ['123']; build(rows); }
+  preset = {id:'gen', rows};
+  const name = {kolay:'Kolay', orta:'Orta', zor:'Zor'}[level];
+  $('#badge').textContent = 'Yeni soru · ' + name;
+  $('#pnote').textContent = 'Yukarıdaki şekil kaç adet küpten oluşmaktadır?';
+  document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on'));
+  startQuiz(null, true);
+}
+function makeOptions(n, h){
+  const pool = [...new Set([h ? n-h : null, n-1, n+1, n+2, n-2, n+3].filter(v => v && v > 0 && v !== n))];
+  const first = h ? [pool.shift()] : [];
+  const rest = pool.sort(() => Math.random() - 0.5).slice(0, 3 - first.length);
+  return [n, ...first, ...rest].sort(() => Math.random() - 0.5);
+}
+function startQuiz(opts, generated){
+  $('#hid').checked = false; $('#cols').checked = false;
+  gap = 0; $('#gap').value = 0; $('#gapo').textContent = '0';
+  $('#guess').value = ''; $('#fb').textContent = ''; $('#fb').className = 'info';
+  if (tool !== 'count' && preset.id !== 'bos') setTool('count');
+  changed(true); setView(VIEWS[0], true);
+  const n = cubes.size;
+  quiz = (opts || generated) && n ? {n, opts: opts || makeOptions(n, hiddenSet.size), answered:false} : null;
+  $('#opts').hidden = !quiz; $('#ansf').hidden = !!quiz;
+  if (quiz) $('#opts').innerHTML = quiz.opts.map((v, i) => `<button data-i="${i}">${'ABCD'[i]}) ${v}</button>`).join('');
+  setLock(!!quiz && $('#lockopt').checked);
+}
+function setLock(on){
+  locked = on;
+  document.querySelectorAll('#gap,#lay,#hid,#cols,#rain,#show,#undo,#views button,#tools [data-t=add],#tools [data-t=del]').forEach(el => el.disabled = on);
+  $('#tip').textContent = on ? 'Önce cevabını seç. Küplere tıklayarak sayabilirsin. Cevaptan sonra şekli çevirip bakarsın.' : TIP;
+}
+function answer(i){
+  if (!quiz || quiz.answered) return;
+  quiz.answered = true;
+  const g = quiz.opts[i], n = quiz.n, ok = g === n, h = hiddenSet.size, f = $('#fb');
+  score.t++; if (ok) score.c++;
+  document.querySelectorAll('#opts button').forEach((b, j) => {
+    b.disabled = true;
+    if (quiz.opts[j] === n) b.classList.add('right'); else if (j === i) b.classList.add('wrong');
+  });
+  setLock(false);
+  if (ok) f.textContent = `Doğru! Bu şekil ${n} küpten oluşuyor.` + (h ? ` Saklı ${h === 1 ? 'küpü' : h + ' küpü'} de saydın.` : '');
+  else if (h && g === n - h) f.textContent = `Doğru cevap ${n}. Resimde görünen ${g} küpü saydın, ama ${h} küp saklanıyor. Mavi olanlara bak, şekli çevir.`;
+  else f.textContent = `Doğru cevap ${n}.` + (h ? ` Resimde ${h} küp saklanıyor, mavi olanlara bak.` : ' Küplere tıklayarak birlikte say.');
+  f.className = 'info ' + (ok ? 'ok' : 'no');
+  if (!ok && h){ $('#hid').checked = true; computeHidden(); colorize(); }
+  $('#score').textContent = `${score.t} sorunun ${score.c} tanesini doğru bildin.`;
+}
+
+function bounds(){
+  if (!cubes.size) return {cx:0, cz:0, cy:0, size:3, maxH:1, maxZ:0};
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y1=0;
+  cubes.forEach(c => { x0=Math.min(x0,c.x); x1=Math.max(x1,c.x); z0=Math.min(z0,c.z); z1=Math.max(z1,c.z); y1=Math.max(y1,c.y); });
+  return {cx:(x0+x1)/2, cz:(z0+z1)/2, cy:(y1+1)/2, size:Math.max(x1-x0, z1-z0, y1)+1, maxH:y1+1, maxZ:z1};
+}
+
+function layout(){
+  const s = 1 + gap;
+  cubes.forEach(c => { c.mesh.position.set(c.x*s, c.y*s+0.5, c.z*s); c.mesh.visible = c.y < layers; });
+  const b = bounds();
+  grid.position.set(Math.round(b.cx)+0.5, 0, Math.round(b.cz)+0.5);
+  if (!frontLabel){ frontLabel = label('ÖN', '#1d2633', '#fff', 180); scene.add(frontLabel); }
+  frontLabel.position.set(b.cx*s, 0.3, b.maxZ*s + 1.6);
+  cubes.forEach(c => { if (c.tag) c.tag.position.copy(c.mesh.position); });
+  colLabels.forEach(l => { l.position.set(l.userData.x*s, l.userData.top*s + 1.25, l.userData.z*s); l.visible = true; });
+}
+
+function colorize(){
+  const rain = $('#rain').checked, hid = $('#hid').checked;
+  amb.intensity = rain ? 0.6 : 0.8; sun.intensity = rain ? 0.6 : 0.3;
+  const order = [...cubes.keys()].sort();
+  cubes.forEach((c, k) => {
+    const isMark = marks.includes(k), isHid = hidden(k);
+    let cols;
+    if (isMark) cols = Array(6).fill(MARK);
+    else if (hid && isHid) cols = Array(6).fill(HID);
+    else if (rain) cols = Array(6).fill(RAIN[order.indexOf(k) % RAIN.length]);
+    else cols = [FACE.side, FACE.side, FACE.top, FACE.top, FACE.front, FACE.front]; // +x -x +y -y +z -z
+    const ghost = hid && !isHid;
+    c.mats.forEach((m, i) => { m.color.setHex(cols[i]); m.transparent = ghost; m.opacity = ghost ? 0.14 : 1; m.depthWrite = !ghost; });
+    c.edges.material.opacity = ghost ? 0.25 : 1;
+    if (c.tag){ scene.remove(c.tag); c.tag = null; }
+    if (isMark){ c.tag = label(String(marks.indexOf(k)+1), '#6f4bd8', '#fff'); c.tag.position.copy(c.mesh.position); scene.add(c.tag); }
+  });
+  $('#cnt').textContent = marks.length;
+}
+const hidden = k => hiddenSet.has(k);
+
+// Which cubes can't be seen from the book's angle? Cast rays at sample points on every face facing the camera.
+function computeHidden(){
+  hiddenSet = new Set();
+  const b = bounds(), V = VIEWS[0], d = 60;
+  const target = new THREE.Vector3(b.cx, b.cy, b.cz);
+  const eye = new THREE.Vector3(-Math.sin(V.a)*Math.cos(V.e), Math.sin(V.e), Math.cos(V.a)*Math.cos(V.e)).multiplyScalar(d).add(target);
+  const meshes = [];
+  cubes.forEach(c => { c.mesh.position.set(c.x, c.y+0.5, c.z); c.mesh.updateMatrixWorld(); meshes.push(c.mesh); });
+  const N = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(a => new THREE.Vector3(...a));
+  const steps = [-0.4,-0.2,0,0.2,0.4];
+  cubes.forEach((c, k) => {
+    const ctr = c.mesh.position.clone(); let seen = false;
+    for (const n of N){
+      const fc = ctr.clone().addScaledVector(n, 0.5);
+      if (n.dot(eye.clone().sub(fc)) <= 0) continue;
+      const t1 = Math.abs(n.y) ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,1,0);
+      const t2 = n.clone().cross(t1);
+      for (const u of steps){ for (const v of steps){
+        const p = fc.clone().addScaledVector(t1, u).addScaledVector(t2, v);
+        ray.set(eye, p.clone().sub(eye).normalize());
+        const hit = ray.intersectObjects(meshes, false)[0];
+        if (hit && hit.object === c.mesh){ seen = true; break; }
+      } if (seen) break; }
+      if (seen) break;
+    }
+    if (!seen) hiddenSet.add(k);
+  });
+  layout();
+  const info = $('#hinfo');
+  info.hidden = !$('#hid').checked;
+  const h = hiddenSet.size, v = cubes.size - h;
+  info.innerHTML = h
+    ? `Kitaptaki açıdan <span class="ok">${v} küp görünüyor</span>, <span style="color:var(--blue)">${h} küp saklanıyor</span> (mavi olanlar).`
+    : `Kitaptaki açıdan bütün küpler görünüyor (${v} küp).`;
+}
+
+function updateCols(){
+  colLabels.forEach(l => scene.remove(l)); colLabels = [];
+  const f = $('#colf');
+  f.textContent = '';
+  if (!$('#cols').checked){ return; }
+  const colMap = new Map();
+  cubes.forEach(c => { const k = c.x+','+c.z; const o = colMap.get(k) || {x:c.x, z:c.z, n:0, top:0}; o.n++; o.top = Math.max(o.top, c.y); colMap.set(k, o); });
+  [...colMap.values()].forEach(o => {
+    const l = label(String(o.n), '#1d2633', '#fff'); l.userData = o; scene.add(l); colLabels.push(l);
+  });
+  const parts = [...colMap.values()].sort((a,b) => a.z-b.z || a.x-b.x).map(o => o.n);
+  f.textContent = parts.length ? `Üstten say: ${parts.join(' + ')} = ${parts.reduce((a,b)=>a+b,0)}` : '';
+}
+
+function changed(fresh){
+  const b = bounds(), lay = $('#lay');
+  lay.max = Math.max(1, b.maxH);
+  if (fresh || +lay.value > b.maxH || layers >= 99){ lay.value = lay.max; layers = 99; }
+  $('#layo').textContent = layers >= 99 ? 'Tümü' : '1–'+layers;
+  computeHidden(); updateCols(); colorize(); layout();
+}
+
+function setView(v, jump){
+  const b = bounds();
+  view.ta = view.a + (((v.a - view.a) % (2*Math.PI)) + 3*Math.PI) % (2*Math.PI) - Math.PI;
+  view.te = v.e; view.tr = b.size*3.1 + 7;
+  if (jump){ view.a = view.ta; view.e = view.te; view.r = view.tr; }
+  document.querySelectorAll('#views button').forEach(x => x.classList.toggle('on', x.textContent === v.n));
+}
+
+function setTool(t){
+  tool = t;
+  document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#tnote').textContent = {count:'Bir küpe tıkla: mor olur ve numara alır. Tekrar tıklarsan geri alır.',
+    add:'Bir küpün yüzüne tıkla: o yüzün yanına yeni küp gelir. Zemine tıklarsan oraya koyar.',
+    del:'Silmek istediğin küpe tıkla.'}[t];
+}
+
+// ---------- pointer: drag rotates, click acts ----------
+let down = null;
+cv.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY, moved:false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (!down.moved && Math.hypot(dx, dy) < 5) return;
+  if (locked){ down.moved = true; return; }
+  down.moved = true; cv.classList.add('drag');
+  view.ta = view.a = view.a - dx*0.008;
+  view.te = view.e = Math.min(1.5699, Math.max(0.001, view.e + dy*0.008));
+  down.x = e.clientX; down.y = e.clientY;
+  document.querySelectorAll('#views button').forEach(x => x.classList.remove('on'));
+});
+cv.addEventListener('pointerup', e => {
+  cv.classList.remove('drag');
+  if (down && !down.moved) click(e);
+  down = null;
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); view.tr = Math.min(80, Math.max(4, view.tr * (e.deltaY > 0 ? 1.1 : 0.9))); }, {passive:false});
+$('#zin').onclick = () => view.tr = Math.max(4, view.tr*0.85);
+$('#zout').onclick = () => view.tr = Math.min(80, view.tr*1.15);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const m = {ArrowLeft:[0.15,0], ArrowRight:[-0.15,0], ArrowUp:[0,0.12], ArrowDown:[0,-0.12]}[e.key];
+  if (!m || locked) return; e.preventDefault();
+  view.ta += m[0]; view.te = Math.min(1.5699, Math.max(0.001, view.te + m[1]));
+});
+
+function click(e){
+  const r = cv.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1, y:-(e.clientY-r.top)/r.height*2+1}, camera);
+  const vis = [...cubes.values()].filter(c => c.mesh.visible).map(c => c.mesh);
+  const hit = ray.intersectObjects(vis, false)[0];
+  const s = 1 + gap;
+  if (tool === 'count'){
+    if (!hit) return;
+    const k = hit.object.userData.k;
+    marks = marks.includes(k) ? marks.filter(m => m !== k) : [...marks, k];
+    colorize();
+  } else if (tool === 'del'){
+    if (!hit) return;
+    snapshot(); removeCube(hit.object.userData.k); changed();
+  } else {
+    let x, y, z;
+    if (hit){ const c = cubes.get(hit.object.userData.k), n = hit.face.normal; x = c.x+Math.round(n.x); y = c.y+Math.round(n.y); z = c.z+Math.round(n.z); }
+    else { const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(floor, p)) return; x = Math.round(p.x/s); y = 0; z = Math.round(p.z/s); }
+    if (y < 0 || cubes.has(key(x,y,z))) return;
+    snapshot(); addCube(x,y,z); changed();
+  }
+}
+
+// ---------- controls ----------
+$('#presets').innerHTML = PRESETS.map(p => `<button data-id="${p.id}">${p.name}</button>`).join('');
+$('#presets').onclick = e => { const b = e.target.closest('button'); if (b) loadPreset(PRESETS.find(p => p.id === b.dataset.id)); };
+$('#views').innerHTML = VIEWS.map((v,i) => `<button data-i="${i}">${v.n}</button>`).join('');
+$('#views').onclick = e => { const b = e.target.closest('button'); if (b) setView(VIEWS[b.dataset.i]); };
+$('#tools').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) setTool(b.dataset.t); };
+$('#opts').onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
+$('#lvl').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  level = b.dataset.l; document.querySelectorAll('#lvl button').forEach(x => x.classList.toggle('on', x === b));
+};
+$('#gen').onclick = generate;
+$('#lockopt').onchange = () => setLock(!!quiz && !quiz.answered && $('#lockopt').checked);
+$('#gap').oninput = e => { gap = e.target.value/100; $('#gapo').textContent = e.target.value == 0 ? '0' : '%'+e.target.value; layout(); };
+$('#lay').oninput = e => { const v = +e.target.value; layers = v >= bounds().maxH ? 99 : v; $('#layo').textContent = layers >= 99 ? 'Tümü' : '1–'+v; layout(); };
+$('#hid').onchange = () => { computeHidden(); colorize(); if ($('#hid').checked) setView(VIEWS[0]); };
+$('#rain').onchange = colorize;
+$('#cols').onchange = () => { updateCols(); layout(); if ($('#cols').checked) setView(VIEWS[2]); };
+$('#clr').onclick = () => { marks = []; colorize(); };
+$('#undo').onclick = () => { if (history.length){ restore(history.pop()); changed(); } };
+$('#ansf').onsubmit = e => {
+  e.preventDefault();
+  const g = parseInt($('#guess').value, 10), n = cubes.size, f = $('#fb');
+  if (isNaN(g)) { f.textContent = 'Önce bir sayı yaz.'; f.className = 'info'; return; }
+  if (g === n){ f.textContent = `Doğru! Bu şekil ${n} küpten oluşuyor.`; f.className = 'info ok'; }
+  else { f.textContent = (g < n ? 'Az saydın. ' : 'Fazla saydın. ') + 'İpucu: "Resimde saklı kalan küpler"i aç ya da şekli ayır.'; f.className = 'info no'; }
+};
+$('#show').onclick = () => {
+  $('#cols').checked = true; updateCols(); layout(); setView(VIEWS[2]);
+  $('#fb').textContent = `Cevap: ${cubes.size} küp. Sayı her sütunun kaç katlı olduğunu gösteriyor.`; $('#fb').className = 'info';
+};
+
+// ---------- render loop ----------
+const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); };
+const rs = new ResizeObserver(size); rs.observe(stage);
+function frame(){
+  view.a += (view.ta - view.a)*0.15; view.e += (view.te - view.e)*0.15; view.r += (view.tr - view.r)*0.15;
+  const b = bounds(), s = 1 + gap;
+  const t = new THREE.Vector3(b.cx*s, b.cy*s, b.cz*s);
+  camera.position.set(-Math.sin(view.a)*Math.cos(view.e), Math.sin(view.e), Math.cos(view.a)*Math.cos(view.e)).multiplyScalar(view.r*(1+gap*0.6)).add(t);
+  camera.up.set(0,1,0);
+  if (view.e > 1.55) camera.up.set(-Math.sin(view.a), 0, -Math.cos(view.a));
+  camera.lookAt(t);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+setTool('count');
+loadPreset(PRESETS[0]);
+size(); frame();
+}
+</script>
+</body>
+</html>
