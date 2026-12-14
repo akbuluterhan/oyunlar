@@ -253,7 +253,6 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .pp-e { font-size: 2rem; } .pp-t { flex: 1; display: flex; flex-direction: column; line-height: 1.2; } .pp-t b { font-size: 1rem; } .pp-t small { font-weight: 700; opacity: .75; font-size: .8rem; } .pp-n { color: #e0a100; letter-spacing: 2px; }
 .pw-big { font-size: 4.2rem; width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, #fff) 0%, transparent 70%); animation: badgeIn .7s cubic-bezier(.2,1.6,.4,1); }
 .flame { position: absolute; z-index: 7; pointer-events: none; line-height: 1; }
-.zap { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 6px #4cc9f0); }
 .mon.shock .idle { animation: shockM .11s steps(2) infinite; filter: brightness(1.8) drop-shadow(0 0 10px #fff6a0); }
 @keyframes shockM { 50% { transform: translateX(3px); } }
 .mon.frozen .idle { filter: hue-rotate(150deg) saturate(.5) brightness(1.4) drop-shadow(0 0 8px #a0e7ff); }
@@ -308,8 +307,45 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 @keyframes laugh { 0%,100% { transform: none; } 25% { transform: translateY(-14px) rotate(-6deg); } 50% { transform: translateY(0); } 75% { transform: translateY(-8px) rotate(6deg); } }
 .mon.enter { animation: enter .5s; }
 @keyframes enter { from { transform: translateX(120%); } to { transform: none; } }
-.idle { animation: idle 2.4s ease-in-out infinite; }
-@keyframes idle { 50% { transform: translateY(-4px); } }
+.idle { animation: idle 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+/* Canavar artık tek parça sallanmıyor: her parça kendi ritmiyle oynar */
+.mon > .idle { animation: none; }
+.mon .mbody { transform-box: view-box; transform-origin: 65px 121px; animation: mbreath 2.3s ease-in-out infinite; }
+@keyframes mbreath { 0%, 100% { transform: none; } 35% { transform: scale(.975, 1.04) rotate(-.6deg); } 70% { transform: scale(1.03, .975) rotate(.5deg); } }
+.mon .msh { transform-box: fill-box; transform-origin: center; animation: msh 2.3s ease-in-out infinite; }
+@keyframes msh { 35% { transform: scaleX(.95); } 70% { transform: scaleX(1.04); } }
+.mon .mtop { transform-box: view-box; transform-origin: 65px 44px; animation: mtop 2.3s ease-in-out -.35s infinite; }
+@keyframes mtop { 0%, 100% { transform: none; } 40% { transform: rotate(3.5deg); } 75% { transform: rotate(-3deg) translateY(1px); } }
+.mon .marm { transform-box: view-box; animation: marmL 1.9s ease-in-out infinite alternate; }
+.mon .marm.l { transform-origin: 26px 80px; }
+.mon .marm.r { transform-origin: 104px 80px; animation-name: marmR; animation-delay: -.6s; }
+@keyframes marmL { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes marmR { from { transform: rotate(10deg); } to { transform: rotate(-12deg); } }
+.mon .mw { transform-box: view-box; animation: mwL .32s ease-in-out infinite alternate; }
+.mon .mw.l { transform-origin: 32px 66px; }
+.mon .mw.r { transform-origin: 98px 66px; animation-name: mwR; }
+@keyframes mwL { from { transform: rotate(-16deg); } to { transform: rotate(10deg) scaleY(.9); } }
+@keyframes mwR { from { transform: rotate(16deg); } to { transform: rotate(-10deg) scaleY(.9); } }
+.mon .mleg { transform-box: view-box; animation: mleg 1.1s ease-in-out infinite alternate; }
+@keyframes mleg { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.mon .fur { transform-box: view-box; animation: fur 1.7s ease-in-out infinite alternate; }
+.mon .fur.fb { animation-duration: 2.1s; }
+@keyframes fur { from { transform: rotate(-7deg); } to { transform: rotate(8deg) scale(1.04); } }
+.mon .pup { animation: look 5.5s ease-in-out infinite; }
+@keyframes look { 0%, 18%, 100% { transform: none; } 24%, 44% { transform: translateX(calc(var(--px) * -1)); } 52%, 70% { transform: translate(var(--px), calc(var(--px) * -.4)); } 78% { transform: none; } }
+.mon.hit .fur { animation-duration: .13s; }
+.mon.shock .fur { animation-duration: .05s; }
+.mon.ko .mbody, .mon.ko .fur, .mon.ko .marm, .mon.ko .mw, .mon.ko .mtop, .mon.ko .mleg { animation-play-state: paused; }
+.mon.frozen .mbody, .mon.frozen .fur, .mon.frozen .marm, .mon.frozen .mw, .mon.frozen .mtop, .mon.frozen .mleg, .mon.frozen .pup { animation-play-state: paused; }
+/* Atlas: nefes alır, başı hafifçe eğilir, pelerin dalgalanır, boştaki kolu sallanır */
+.hero.idle .hhead { transform-box: view-box; transform-origin: 60px 70px; animation: htilt 3.8s ease-in-out infinite; }
+@keyframes htilt { 0%, 100% { transform: none; } 30% { transform: rotate(-2.5deg); } 62% { transform: rotate(2deg) translateY(.8px); } }
+.hero.idle .hcape { transform-box: view-box; transform-origin: 60px 66px; animation: hcape 2.6s ease-in-out infinite; }
+@keyframes hcape { 0%, 100% { transform: none; } 50% { transform: skewX(-5deg) scaleX(1.05); } }
+.hero.idle .harm { transform-box: view-box; transform-origin: 44px 76px; animation: harm 2.4s ease-in-out infinite; }
+@keyframes harm { 50% { transform: rotate(6deg); } }
+.fxc { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+@keyframes idle { 50% { transform: translateY(-1.5px) scale(.985, 1.018); } }
 
 /* Soru kartı */
 .qcard { background: var(--card); border-radius: 22px; padding: 14px; border: 2px solid var(--line); }
@@ -628,7 +664,7 @@ body.land .hero-big .hb-st { grid-column: 2; grid-row: 1; }
 body.land .hero-big .hb-pet { grid-column: 1; grid-row: 1; margin: 0 0 6px; }
 body.land .hero-big .pname { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
 body.land .inv.open .grid { grid-template-columns: repeat(6, 1fr); }
-@media (prefers-reduced-motion: reduce) { .idle, .mon.enter, .pet, .pet .pi { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .idle, .mon.enter, .pet, .pet .pi, .mon .mbody, .mon .msh, .mon .mtop, .mon .marm, .mon .mw, .mon .mleg, .mon .fur, .mon .pup, .hero .hhead, .hero .hcape, .hero .harm { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -1916,9 +1952,10 @@ function topSVG(it, pid = '') {
 function armsSVG(top, wand) {
   const R = 'M76 76 Q92 80 98 66', L = 'M44 76 Q32 88 36 100', skin = '#e6b48a';
   const long = ['hood', 'dino', 'space'].includes(top.pat) ? top.c : null;
-  let s = `<path d="${L}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  let s = `<g class="harm"><path d="${L}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
   if (!long) s += `<path d="M44 76 Q40 80 39 84" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
   if (long) s += `<circle cx="36" cy="100" r="4.6" fill="${skin}"/>`;
+  s += '</g>';
   // Sağ kol + asa: saldırıda omuzdan öne doğru uzanır
   s += `<g class="warm"><circle cx="76" cy="76" r="0.1" fill="none"/><path d="${R}" stroke="${long || skin}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
   if (!long) s += `<path d="M76 76 Q82 79 86 78" stroke="${top.c}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
@@ -1932,12 +1969,12 @@ function heroSVG(eq = store.eq, w = 104, h = 128, avatar = AVATAR.ok, vb = '-8 -
   return `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff595e"/><stop offset=".25" stop-color="#ffca3a"/><stop offset=".5" stop-color="#8ac926"/><stop offset=".75" stop-color="#1982c4"/><stop offset="1" stop-color="#6a4c93"/></linearGradient></defs>
     <ellipse cx="60" cy="146" rx="34" ry="5" fill="rgba(0,0,0,.18)"/>
-    <path d="M42 66 L24 138 Q60 146 96 138 L78 66 Z" fill="${cape.c}" stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"/>
+    <g class="hcape"><path d="M42 66 L24 138 Q60 146 96 138 L78 66 Z" fill="${cape.c}" stroke="#23304a" stroke-width="2.5" stroke-linejoin="round"/></g>
     ${boardSVG(shopItem('board', eq.board || ''))}
     ${pantsSVG(eqItem('pants', eq))}${shoesSVG(eqItem('shoes', eq))}
     ${topSVG(eqItem('top', eq), PETS[eq.pet] ? eq.pet : '')}
     ${armsSVG(eqItem('top', eq), wand)}
-    ${avatar ? `<image href="${AVATAR.head}" x="29" y="0.4" width="61.1" height="74.4"/><g transform="translate(60 4) scale(1.05) translate(-60 -16)">${hatSVG(eq.hat)}</g>` : `<circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
+    <g class="hhead">${avatar ? `<image href="${AVATAR.head}" x="29" y="0.4" width="61.1" height="74.4"/><g transform="translate(60 4) scale(1.05) translate(-60 -16)">${hatSVG(eq.hat)}</g>` : `<circle cx="35.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/><circle cx="84.5" cy="50" r="5" fill="#ecbb92" stroke="#23304a" stroke-width="2"/>
     <circle cx="60" cy="44" r="25" fill="#f0c49c" stroke="#23304a" stroke-width="2.5"/>
     <path d="M33 50 Q27 24 43 13 Q60 3 79 12 Q94 22 87 50 Q85 41 82 37 Q80 43 77 45 Q76 35 70 31 Q66 38 60 37 Q55 31 49 36 Q46 40 41 38 Q39 43 36 42 Q35 46 33 50Z" fill="#2a1a12" stroke="#23304a" stroke-width="2" stroke-linejoin="round"/>
     <path d="M46 19 Q58 13 72 18" stroke="#4a3022" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -1947,7 +1984,7 @@ function heroSVG(eq = store.eq, w = 104, h = 128, avatar = AVATAR.ok, vb = '-8 -
     <circle cx="52.7" cy="46.6" r="1.3" fill="#fff"/><circle cx="70.7" cy="46.6" r="1.3" fill="#fff"/>
     <circle cx="45" cy="54" r="4" fill="#ff9e9e" opacity=".6"/><circle cx="75" cy="54" r="4" fill="#ff9e9e" opacity=".6"/>
     <path d="M52 56 Q60 63 68 56" stroke="#23304a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    ${hatSVG(eq.hat)}`}
+    ${hatSVG(eq.hat)}`}</g>
   </svg>`;
 }
 
@@ -2076,6 +2113,59 @@ function shade(hex, amt) {
   const f = c => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
   return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(c => c.toString(16).padStart(2, '0')).join('');
 }
+// Gövde şeklinin dış kenarı: [x, y, dışa normal x, dışa normal y] noktaları (şekil başına bir kez ölçülür)
+const OUTLINE = {};
+function bodyEdge(key, shapes) {
+  if (OUTLINE[key]) return OUTLINE[key];
+  let res = [];
+  try {
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    s.setAttribute('style', 'position:absolute;left:-999px;top:0;width:1px;height:1px;visibility:hidden');
+    s.innerHTML = shapes.join(''); document.body.appendChild(s);
+    const els = [...s.children], pt = s.createSVGPoint();
+    const inside = (x, y, skip) => els.some(e => { if (e === skip) return false; pt.x = x; pt.y = y; return e.isPointInFill(pt); });
+    els.forEach(e => {
+      const L = e.getTotalLength(), n = Math.max(10, Math.round(L / 6.5));
+      for (let i = 0; i < n; i++) {
+        const l = i / n * L, p = e.getPointAtLength(l), a = e.getPointAtLength((l + 1.5) % L), b = e.getPointAtLength((l - 1.5 + L) % L);
+        let tx = a.x - b.x, ty = a.y - b.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+        let nx = ty, ny = -tx;
+        if (inside(p.x + nx * 3, p.y + ny * 3)) { nx = -nx; ny = -ny; }
+        if (inside(p.x + nx * 3, p.y + ny * 3) || (els.length > 1 && inside(p.x, p.y, e))) continue; // içte kalan kenar
+        if (p.y > 106 && ny > .55) continue; // yere değen alt kenar temiz kalsın
+        res.push([p.x, p.y, nx, ny]);
+      }
+    });
+    s.remove();
+  } catch (e) { res = []; }
+  return OUTLINE[key] = res;
+}
+// Tüy tutamları: arka katman koyu ve uzun (alt tüy), ön katman gövde renginde; her tutam kökünden sallanır.
+// Uçlar yer çekimiyle hafifçe aşağı kıvrılır; dalga gibi gitsin diye gecikme x konumuna bağlı.
+function monFur(seed, key, shapes, color, dark, boss) {
+  const r = seeded(seed + '~tuy'), out = { back: '', front: '', tex: '' };
+  if (!boss && r() < .2) return out; // bazı canavarlar tüysüz (pürüzsüz deri)
+  const len = boss ? 10 + r() * 3 : 6 + r() * 6, wid = 8 + r() * 3, ink = '#23304a', mid = shade(color, -.18);
+  const tuft = (x, y, nx, ny, L, w, fill, cls) => {
+    const tx = -ny, ty = nx, c = ty * L * .45 + (r() - .5) * L * .3, bx = x - nx * 3, by = y - ny * 3;
+    const f = v => v.toFixed(1);
+    const d = `M${f(bx - tx * w / 2)} ${f(by - ty * w / 2)} Q${f(x + nx * L * .5 - tx * w * .45)} ${f(y + ny * L * .5 - ty * w * .45)} ${f(x + nx * L + tx * c)} ${f(y + ny * L + ty * c)} Q${f(x + nx * L * .45 + tx * w * .55)} ${f(y + ny * L * .45 + ty * w * .55)} ${f(bx + tx * w / 2)} ${f(by + ty * w / 2)}Z`;
+    return `<path class="${cls}" style="transform-origin:${f(x)}px ${f(y)}px;animation-delay:-${(x / 130 * 1.3 + r() * .25).toFixed(2)}s" d="${d}" fill="${fill}" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/>`;
+  };
+  const edge = bodyEdge(key, shapes);
+  edge.forEach(([x, y, nx, ny], i) => {
+    // Alt tüy: biraz döndürülmüş, koyu
+    const a = .35 * (i % 2 ? 1 : -1), cx = nx * Math.cos(a) - ny * Math.sin(a), cy = nx * Math.sin(a) + ny * Math.cos(a);
+    out.back += tuft(x, y, cx, cy, len * (.85 + r() * .3), wid * 1.15, dark, 'fur fb');
+    out.front += tuft(x, y, nx, ny, len * (.6 + r() * .55), wid, i % 3 ? color : mid, 'fur');
+  });
+  // Gövde üstünde kısa kıl dokusu (gövdeye kırpılır, sabit)
+  for (let i = 0; i < 26; i++) {
+    const x = 18 + r() * 94, y = 30 + r() * 86, a = -1.2 + r() * .9, l = 4 + r() * 4;
+    out.tex += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a) * l * .5 + 1.5).toFixed(1)} ${(Math.sin(a) * l * .5).toFixed(1)} ${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}" stroke="${dark}" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".45"/>`;
+  }
+  return out;
+}
 // Her bölümün canavarı aynı "tohum"dan çizilir, böylece hep aynı görünür.
 function monster(seed, island, boss = false) {
   const r = seeded(seed), p = arr => arr[Math.floor(r() * arr.length)], ch = x => r() < x;
@@ -2106,40 +2196,42 @@ function monster(seed, island, boss = false) {
   const bodyOutline = `<g fill="${dark}" stroke="${ink}" stroke-width="7" stroke-linejoin="round">${shapes.join('')}</g>`;
   const bodyFill = `<g fill="${color}">${shapes.join('')}</g>`;
 
-  let back = '', front = '';
-  back += '<ellipse cx="65" cy="124" rx="42" ry="5" fill="rgba(0,0,0,.18)"/>';
+  let front = '', wingS = '', topS = '', feet = '', armS = '';
+  const shadow = '<ellipse class="msh" cx="65" cy="124" rx="42" ry="5" fill="rgba(0,0,0,.18)"/>';
   // Kanatlar
   if (wings) {
     const w = `M32 62 Q-2 26 2 74 Q12 64 16 80 Q22 68 30 82Z`;
-    back += `<path d="${w}" fill="${shade(color, -.25)}" ${S}/><path d="${w}" transform="translate(130 0) scale(-1 1)" fill="${shade(color, -.25)}" ${S}/>`;
+    wingS += `<g class="mw l"><path d="${w}" fill="${shade(color, -.25)}" ${S}/></g><g class="mw r"><path d="${w}" transform="translate(130 0) scale(-1 1)" fill="${shade(color, -.25)}" ${S}/></g>`;
   }
   // Ada süsü (arkada kalanlar)
-  if (island === 't5' && !wings) back += `<path d="M24 70 L4 58 L10 84Z" fill="${light}" ${S}/><path d="M106 70 L126 58 L120 84Z" fill="${light}" ${S}/>`;
+  if (island === 't5' && !wings) wingS += `<path d="M24 70 L4 58 L10 84Z" fill="${light}" ${S}/><path d="M106 70 L126 58 L120 84Z" fill="${light}" ${S}/>`;
   // Kafa üstü (gövdenin arkasında)
   switch (topT) {
-    case 0: back += `<path d="M40 44 L30 8 L56 34Z M90 44 L100 8 L74 34Z" fill="#fff3c4" ${S}/>`; break;
-    case 1: back += `<path d="M44 38 Q22 30 26 12 Q36 22 46 20 M86 38 Q108 30 104 12 Q94 22 84 20" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M44 38 Q22 30 26 12 Q36 22 46 20 M86 38 Q108 30 104 12 Q94 22 84 20" fill="none" stroke="#e9d8a6" stroke-width="5" stroke-linecap="round"/>`; break;
-    case 2: back += `<path d="M50 36 Q42 18 34 8 M80 36 Q88 18 96 8" stroke="${ink}" stroke-width="3" fill="none"/><circle cx="34" cy="8" r="6" fill="#ffd166" ${S}/><circle cx="96" cy="8" r="6" fill="#ffd166" ${S}/>`; break;
-    case 3: back += `<path d="M30 46 L34 14 L54 36Z M100 46 L96 14 L76 36Z" fill="${color}" ${S}/><path d="M36 38 L37 24 L46 34Z M94 38 L93 24 L84 34Z" fill="#ffb3c7"/>`; break;
-    case 4: back += `<circle cx="32" cy="38" r="13" fill="${color}" ${S}/><circle cx="98" cy="38" r="13" fill="${color}" ${S}/><circle cx="32" cy="38" r="6" fill="${light}"/><circle cx="98" cy="38" r="6" fill="${light}"/>`; break;
-    case 5: back += `<path d="M44 36 L48 10 L56 30 L62 4 L68 30 L76 8 L80 32 L88 14 L86 38Z" fill="${p(['#ff6b35', '#ffd166', '#2a9d4b', '#e63985'])}" ${S}/>`; break;
+    case 0: topS += `<path d="M40 44 L30 8 L56 34Z M90 44 L100 8 L74 34Z" fill="#fff3c4" ${S}/>`; break;
+    case 1: topS += `<path d="M44 38 Q22 30 26 12 Q36 22 46 20 M86 38 Q108 30 104 12 Q94 22 84 20" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M44 38 Q22 30 26 12 Q36 22 46 20 M86 38 Q108 30 104 12 Q94 22 84 20" fill="none" stroke="#e9d8a6" stroke-width="5" stroke-linecap="round"/>`; break;
+    case 2: topS += `<path d="M50 36 Q42 18 34 8 M80 36 Q88 18 96 8" stroke="${ink}" stroke-width="3" fill="none"/><circle cx="34" cy="8" r="6" fill="#ffd166" ${S}/><circle cx="96" cy="8" r="6" fill="#ffd166" ${S}/>`; break;
+    case 3: topS += `<path d="M30 46 L34 14 L54 36Z M100 46 L96 14 L76 36Z" fill="${color}" ${S}/><path d="M36 38 L37 24 L46 34Z M94 38 L93 24 L84 34Z" fill="#ffb3c7"/>`; break;
+    case 4: topS += `<circle cx="32" cy="38" r="13" fill="${color}" ${S}/><circle cx="98" cy="38" r="13" fill="${color}" ${S}/><circle cx="32" cy="38" r="6" fill="${light}"/><circle cx="98" cy="38" r="6" fill="${light}"/>`; break;
+    case 5: topS += `<path d="M44 36 L48 10 L56 30 L62 4 L68 30 L76 8 L80 32 L88 14 L86 38Z" fill="${p(['#ff6b35', '#ffd166', '#2a9d4b', '#e63985'])}" ${S}/>`; break;
   }
   // Ayaklar / dokunaçlar / bacaklar
   if (!noFeet) {
-    if (limbs === 0) back += `<ellipse cx="44" cy="116" rx="14" ry="8" fill="${dark}" ${S}/><ellipse cx="86" cy="116" rx="14" ry="8" fill="${dark}" ${S}/>`;
-    else if (limbs === 1) back += [34, 52, 78, 96].map((x, i) => `<path d="M${x} 100 Q${x + (i < 2 ? -8 : 8)} 112 ${x + (i < 2 ? 2 : -2)} 122" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x} 100 Q${x + (i < 2 ? -8 : 8)} 112 ${x + (i < 2 ? 2 : -2)} 122" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('');
-    else back += `<rect x="44" y="100" width="8" height="20" fill="${dark}" ${S}/><rect x="78" y="100" width="8" height="20" fill="${dark}" ${S}/><ellipse cx="46" cy="121" rx="11" ry="5" fill="${ink}"/><ellipse cx="84" cy="121" rx="11" ry="5" fill="${ink}"/>`;
+    if (limbs === 0) feet += `<ellipse cx="44" cy="116" rx="14" ry="8" fill="${dark}" ${S}/><ellipse cx="86" cy="116" rx="14" ry="8" fill="${dark}" ${S}/>`;
+    else if (limbs === 1) feet += [34, 52, 78, 96].map((x, i) => `<g class="mleg" style="transform-origin:${x}px 100px;animation-delay:-${(i * .37).toFixed(2)}s"><path d="M${x} 100 Q${x + (i < 2 ? -8 : 8)} 112 ${x + (i < 2 ? 2 : -2)} 122" stroke="${ink}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x} 100 Q${x + (i < 2 ? -8 : 8)} 112 ${x + (i < 2 ? 2 : -2)} 122" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`).join('');
+    else feet += `<rect x="44" y="100" width="8" height="20" fill="${dark}" ${S}/><rect x="78" y="100" width="8" height="20" fill="${dark}" ${S}/><ellipse cx="46" cy="121" rx="11" ry="5" fill="${ink}"/><ellipse cx="84" cy="121" rx="11" ry="5" fill="${ink}"/>`;
   }
   // Kollar
-  if (arms) back += `<path d="M26 80 Q10 74 8 56" stroke="${ink}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M26 80 Q10 74 8 56" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="8" cy="54" r="7" fill="${light}" ${S}/>
-    <path d="M104 80 Q120 74 122 56" stroke="${ink}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M104 80 Q120 74 122 56" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="122" cy="54" r="7" fill="${light}" ${S}/>`;
+  if (arms) armS += `<g class="marm l"><path d="M26 80 Q10 74 8 56" stroke="${ink}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M26 80 Q10 74 8 56" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="8" cy="54" r="7" fill="${light}" ${S}/></g>
+    <g class="marm r"><path d="M104 80 Q120 74 122 56" stroke="${ink}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M104 80 Q120 74 122 56" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="122" cy="54" r="7" fill="${light}" ${S}/></g>`;
 
   // Desen (gövdeye kırpılmış)
   let pat = '';
   if (pattern === 1) pat = Array.from({ length: 6 }, () => `<circle cx="${20 + r() * 90}" cy="${36 + r() * 76}" r="${3 + r() * 6}" fill="${light}" opacity=".55"/>`).join('');
   if (pattern === 2) pat = [0, 1, 2, 3].map(i => `<rect x="0" y="${44 + i * 20}" width="130" height="8" fill="${dark}" opacity=".35"/>`).join('');
   if (pattern === 3) pat = `<ellipse cx="65" cy="98" rx="28" ry="22" fill="${light}" opacity=".8"/>`;
-  front += `<defs><clipPath id="${uid}">${shapes.join('')}</clipPath></defs><g clip-path="url(#${uid})">${pat}</g>`;
+    // Tüyler: gövde kenarından dışa taşan, ayrı ayrı sallanan tutamlar (ayrı tohum: eski görünüm bozulmaz)
+  const fz = monFur(seed, body, shapes, color, dark, boss);
+  front += `<defs><clipPath id="${uid}">${shapes.join('')}</clipPath></defs><g clip-path="url(#${uid})">${pat}${fz.tex}</g>`;
 
   // Gözler: normal (kırpar) ve acıyan (✕) iki katman
   let eyes;
@@ -2153,7 +2245,7 @@ function monster(seed, island, boss = false) {
   if (eyesT === 4) front += `<path d="M52 40 L46 24 M78 40 L84 24" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M52 40 L46 24 M78 40 L84 24" stroke="${color}" stroke-width="5" stroke-linecap="round"/>`;
   let en = '', eh = '';
   eyes.forEach(([x, y, er]) => {
-    en += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${S}/><circle cx="${x - er * .25}" cy="${y + er * .1}" r="${er * .5}" fill="${ink}"/><circle cx="${x - er * .4}" cy="${y - er * .15}" r="${er * .17}" fill="#fff"/>`;
+    en += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${S}/><g class="pup" style="--px:${(er * .28).toFixed(1)}px"><circle cx="${x - er * .25}" cy="${y + er * .1}" r="${er * .5}" fill="${ink}"/><circle cx="${x - er * .4}" cy="${y - er * .15}" r="${er * .17}" fill="#fff"/></g>`;
     const k = er * .55;
     eh += `<circle cx="${x}" cy="${y}" r="${er}" fill="#fff" ${S}/><path d="M${x - k} ${y - k} L${x + k} ${y + k} M${x + k} ${y - k} L${x - k} ${y + k}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
   });
@@ -2177,7 +2269,8 @@ function monster(seed, island, boss = false) {
   if (island === 't4' && topT === 6) front += `<path d="M40 40 Q40 18 65 18 Q90 18 90 40Z" fill="#aeb4bf" ${S}/><path d="M65 18 L65 6" stroke="#e63985" stroke-width="6" stroke-linecap="round"/>`;
   if (boss) front += `<path d="M42 30 L42 10 L52 20 L65 0 L78 20 L88 10 L88 30 Z" fill="#ffd166" stroke="#a67c00" stroke-width="3" stroke-linejoin="round"/><circle cx="65" cy="20" r="4" fill="#e63985"/><circle cx="50" cy="26" r="2.5" fill="#3a86ff"/><circle cx="80" cy="26" r="2.5" fill="#2a9d4b"/>`;
 
-  return { name, boss, svg: `<svg viewBox="-4 -8 138 138" width="128" height="128" xmlns="http://www.w3.org/2000/svg">${back}${bodyOutline}${bodyFill}${front}</svg>` };
+  // Parçalar ayrı gruplarda: gövde nefes alır, kollar/kanatlar/boynuzlar kendi ritmiyle oynar
+  return { name, boss, svg: `<svg viewBox="-4 -8 138 138" width="128" height="128" overflow="visible" xmlns="http://www.w3.org/2000/svg">${shadow}${feet}<g class="mbody">${wingS}<g class="mtop">${topS}</g>${armS}${bodyOutline}${fz.back}${fz.front}${bodyFill}${front}</g></svg>` };
 }
 
 /* =========================================================
@@ -3346,28 +3439,195 @@ async function attack(dmg = 1, final = false, boost = null) {
   mon.classList.remove('hit'); hero.classList.remove('hop');
 }
 
+/* =========================================================
+   Efekt motoru (canvas): gerçekçi alev, şimşek, kıvılcım, duman
+   Toplamalı karışım (lighter) ile ışık üst üste binince parlar.
+   ========================================================= */
+const FXE = (() => {
+  let cv = null, ctx = null, W = 0, H = 0, dpr = 1, raf = 0, last = 0, flashA = 0;
+  const parts = [], bolts = [], lights = [];
+  const fr = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t;
+  const SPR = {};
+  const sprite = (r, g, b, hard = .3) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(hard, `rgba(${r},${g},${b},.7)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
+  };
+  function sprites() {
+    if (SPR.fire) return;
+    // Alevin ömür boyu renk rampası: beyaz-sarı çekirdek, turuncu, kızıl, koyu kırmızı
+    const ramp = [[255, 255, 230], [255, 236, 140], [255, 196, 64], [255, 136, 28], [236, 78, 18], [190, 38, 16], [110, 24, 14]];
+    SPR.fire = Array.from({ length: 24 }, (_, i) => { const t = i / 23 * (ramp.length - 1), k = Math.floor(t), f = t - k, a = ramp[k], b = ramp[Math.min(k + 1, ramp.length - 1)];
+      return sprite(...a.map((v, j) => Math.round(lerp(v, b[j], f)))); });
+    SPR.smoke = sprite(70, 64, 60, .45); SPR.spark = sprite(255, 240, 190, .15); SPR.blue = sprite(110, 190, 255, .2);
+    SPR.white = sprite(235, 248, 255, .15); SPR.orange = sprite(255, 150, 50, .2);
+  }
+  function ensure() {
+    const sc = $('.scene'); if (!sc) return false; sprites();
+    if (!cv || !sc.contains(cv)) { cv = document.createElement('canvas'); cv.className = 'fxc'; sc.appendChild(cv); ctx = cv.getContext('2d'); parts.length = bolts.length = lights.length = 0; }
+    const r = sc.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (w !== cv.width || h !== cv.height) { cv.width = w; cv.height = h; }
+    W = r.width; H = r.height; return true;
+  }
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  // Şimşek yolu: orta nokta kaydırma (her turda sapma yarıya iner) — doğadaki zikzağa benzer
+  function jag(x1, y1, x2, y2, disp, depth = 6) {
+    let pts = [[x1, y1], [x2, y2]], d = disp;
+    for (let it = 0; it < depth; it++) {
+      const np = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, o = fr(-1, 1) * d;
+        np.push([(a[0] + b[0]) / 2 - dy / L * o, (a[1] + b[1]) / 2 + dx / L * o], b);
+      }
+      pts = np; d *= .52;
+    }
+    return pts;
+  }
+  function shape(b) {
+    const L = Math.hypot(b.x2 - b.x1, b.y2 - b.y1), main = jag(b.x1, b.y1, b.x2, b.y2, L * b.disp);
+    const paths = [{ p: main, w: 1 }];
+    for (let k = 0; k < b.branches; k++) {
+      const i = Math.floor(fr(.15, .8) * main.length), [x, y] = main[i];
+      const ang = Math.atan2(b.y2 - b.y1, b.x2 - b.x1) + fr(.35, .95) * (Math.random() < .5 ? -1 : 1), bl = L * fr(.15, .4);
+      const br = jag(x, y, x + Math.cos(ang) * bl, y + Math.sin(ang) * bl, bl * .3, 4);
+      paths.push({ p: br, w: .55 });
+      if (Math.random() < .4) { const j = Math.floor(br.length * fr(.3, .7)), q = br[j], a2 = ang + fr(-.8, .8), l2 = bl * .5;
+        paths.push({ p: jag(q[0], q[1], q[0] + Math.cos(a2) * l2, q[1] + Math.sin(a2) * l2, l2 * .3, 3), w: .35 }); }
+    }
+    b.paths = paths;
+  }
+  function stroke(p, w, col, a) {
+    ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.stroke();
+  }
+  function step(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (!cv || !document.contains(cv)) { raf = 0; parts.length = bolts.length = lights.length = 0; return; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    // Duman: normal karışım, alevlerin arkasında
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.age += dt;
+      if (p.age >= p.life) { parts.splice(i, 1); continue; }
+      p.vx += (p.ax + Math.sin(p.age * p.wf + p.ph) * p.turb) * dt; p.vy += p.ay * dt;
+      if (p.drag) { p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt; }
+      p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.gy && p.y > p.gy && p.vy > 0) { p.y = p.gy; p.vy *= -.42; p.vx *= .7; }
+      if (p.t !== 'smoke') continue;
+      const t = p.age / p.life, s = p.size * (.6 + t * 1.6);
+      ctx.globalAlpha = p.a * Math.min(1, t * 5) * (1 - t); ctx.drawImage(SPR.smoke, p.x - s / 2, p.y - s / 2, s, s);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const l of lights) {
+      l.age += dt; const k = 1 - l.age / l.life; if (k <= 0) continue;
+      ctx.globalAlpha = Math.max(0, k * l.a * (.75 + Math.random() * .25)); ctx.drawImage(SPR[l.spr], l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+    }
+    for (let i = lights.length - 1; i >= 0; i--) if (lights[i].age >= lights[i].life) lights.splice(i, 1);
+    for (const p of parts) {
+      const t = p.age / p.life;
+      if (p.t === 'fire') {
+        const idx = Math.min(23, Math.floor((.1 + t * .9) * 24)), s = p.size * (t < .18 ? .45 + t / .18 * .55 : 1 - (t - .18) * .85);
+        ctx.globalAlpha = p.a * (t < .08 ? t / .08 : 1) * (1 - t * t);
+        ctx.drawImage(SPR.fire[idx], p.x - s / 2, p.y - s * .75, s, s * 1.5); // dikine uzun: alev dili
+      } else if (p.t === 'spark') {
+        ctx.globalAlpha = 1 - t; ctx.strokeStyle = p.col; ctx.lineWidth = p.size * (1 - t * .6);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); ctx.stroke();
+        const s = p.size * 4; ctx.globalAlpha = (1 - t) * .7; ctx.drawImage(SPR[p.spr], p.x - s / 2, p.y - s / 2, s, s);
+      } else if (p.t === 'ember') {
+        const s = p.size * (.7 + Math.random() * .5); ctx.globalAlpha = (1 - t) * p.a; ctx.drawImage(SPR.fire[Math.min(23, 6 + Math.floor(t * 14))], p.x - s / 2, p.y - s / 2, s, s);
+      }
+    }
+    // Şimşekler: geniş mavi hale, camgöbeği gövde, beyaz çekirdek
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i]; b.age += dt;
+      if (b.age >= b.life) { bolts.splice(i, 1); continue; }
+      b.next -= dt; if (b.next <= 0 || !b.paths) { shape(b); b.next = b.regen; }
+      const fl = Math.random() < .18 ? .35 : 1, fade = Math.min(1, (b.life - b.age) / .08);
+      for (const { p, w } of b.paths) {
+        stroke(p, b.w * w * 7, 'rgba(70,140,255,1)', .16 * fl * fade);
+        stroke(p, b.w * w * 3.2, 'rgba(130,215,255,1)', .55 * fl * fade);
+        stroke(p, b.w * w * 1.2, '#ffffff', fl * fade);
+      }
+    }
+    if (flashA > .01) { ctx.globalAlpha = flashA; ctx.fillStyle = '#cfe9ff'; ctx.fillRect(0, 0, W, H); flashA *= Math.pow(.00004, dt); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (parts.length || bolts.length || lights.length || flashA > .01) raf = requestAnimationFrame(step);
+    else { raf = 0; ctx.clearRect(0, 0, W, H); }
+  }
+  const P = o => Object.assign({ age: 0, ax: 0, ay: 0, turb: 0, wf: 8, ph: fr(0, 6.28), a: 1, drag: 0, gy: 0 }, o);
+  const api = {
+    ok: ensure,
+    // Alev parçacıkları: yukarı kaldırma kuvveti + yanal türbülans
+    fire(x, y, { n = 6, size = 26, spread = 6, up = 90, life = .6, a = 1 } = {}) {
+      if (!ensure()) return;
+      for (let i = 0; i < n; i++) parts.push(P({ t: 'fire', x: x + fr(-spread, spread), y: y + fr(-3, 3), vx: fr(-12, 12), vy: -up * fr(.5, 1), ay: -up * 1.1,
+        turb: fr(60, 140), wf: fr(7, 13), size: size * fr(.7, 1.25), life: life * fr(.7, 1.2), a, drag: 1.2 }));
+      kick();
+    },
+    smoke(x, y, n = 2, size = 34) {
+      if (!ensure()) return;
+      for (let i = 0; i < n; i++) parts.push(P({ t: 'smoke', x: x + fr(-8, 8), y, vx: fr(-12, 12), vy: fr(-50, -30), ay: -20, turb: 30, size: size * fr(.8, 1.3), life: fr(1, 1.6), a: .4 }));
+      kick();
+    },
+    embers(x, y, n = 3) {
+      if (!ensure()) return;
+      for (let i = 0; i < n; i++) parts.push(P({ t: 'ember', x: x + fr(-10, 10), y, vx: fr(-40, 40), vy: fr(-160, -70), ay: -30, turb: 200, wf: fr(4, 9), size: fr(4, 7), life: fr(.6, 1.2), a: 1 }));
+      kick();
+    },
+    sparks(x, y, n = 12, { speed = 220, gy = 0, col = 'rgba(255,245,200,1)', spr = 'spark', up = .5 } = {}) {
+      if (!ensure()) return;
+      for (let i = 0; i < n; i++) { const a = fr(0, Math.PI * 2), v = speed * fr(.35, 1);
+        parts.push(P({ t: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * up, ay: 520, gy, size: fr(1.2, 2.4), life: fr(.35, .8), col, spr, drag: .8 })); }
+      kick();
+    },
+    light(x, y, r, a = .5, life = .1, spr = 'orange') { if (!ensure()) return; lights.push({ x, y, r, a, life, spr, age: 0 }); kick(); },
+    bolt(x1, y1, x2, y2, { life = .5, w = 2, branches = 3, regen = .05, disp = .22 } = {}) {
+      if (!ensure()) return; const b = { x1, y1, x2, y2, life, w, branches, regen, disp, age: 0, next: 0 }; bolts.push(b); kick(); return b;
+    },
+    flash(a = .5) { if (!ensure()) return; flashA = Math.max(flashA, a); kick(); },
+    // Belli bir süre boyunca her karede fn(k) çağırır (k: 0 → 1)
+    run(ms, fn, gone) {
+      return new Promise(res => { const t0 = performance.now();
+        const f = now => { if (gone && gone()) return res(); const k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(f); else res(); };
+        requestAnimationFrame(f); });
+    },
+  };
+  return api;
+})();
+
 // Saldırı güçlerinin özel animasyonları
 const SPECIAL = {
-  // Yürüyen Ateş: asadan yere inen alev, yerde ilerleyerek canavara gider
+  // Yürüyen Ateş: asadan düşen ateş topu yere çarpar, alev duvarı yerde ilerler, canavarı alev sütunu sarar
   async ates({ sx, sy, mr, sr, mon, gone }) {
-    const gy = groundY(), x0 = sx, x1 = mr.left - sr.left + mr.width * .5;
-    const drop = fx('proj', sx, sy); drop.textContent = '🔥';
-    await new Promise(r => { const a = drop.animate([{ transform: 'translate(-50%,-50%) scale(.6)' }, { transform: `translate(-50%,-50%) translate(${18}px,${gy - sy - 14}px) scale(1.1)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = r; });
-    drop.remove(); if (gone()) return;
+    if (!FXE.ok()) return;
+    const gy = groundY(), x1 = mr.left - sr.left + mr.width * .5, x0 = sx + 22, mw = mr.width;
+    await FXE.run(240, k => { const x = sx + (x0 - sx) * k, y = sy + (gy - 8 - sy) * k * k;
+      FXE.fire(x, y, { n: 5, size: 20, spread: 3, up: 40, life: .3 }); FXE.light(x, y, 46, .35, .1); }, gone);
+    if (gone()) return;
+    FXE.sparks(x0, gy - 4, 14, { speed: 200, gy, col: 'rgba(255,200,90,1)', spr: 'orange' }); FXE.light(x0, gy - 10, 90, .8, .35);
+    dust(x0, gy, 4, 16, 22, 10, 500);
     tone([180, 240, 320, 420], .06, 'sawtooth', .03);
-    const steps = 16, ms = 760;
-    for (let i = 0; i <= steps; i++) {
-      if (gone()) return;
-      const x = x0 + 18 + (x1 - x0 - 18) * i / steps, sz = 26 + i * 1.6;
-      const f = fx('flame', x, gy, `font-size:${sz}px`); f.textContent = '🔥';
-      anim(f, [{ transform: 'translate(-50%,-90%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1.15)', opacity: 1, offset: .25 },
-        { transform: 'translate(-50%,-115%) scale(.9)', opacity: .9, offset: .6 }, { transform: 'translate(-50%,-150%) scale(.3)', opacity: 0 }], 620, 'ease-out');
-      if (i % 3 === 0) dust(x, gy, 2, 12, 14, 8, 400);
-      await wait(ms / steps);
-    }
-    mon.classList.add('burn');
-    for (let k = 0; k < 6; k++) { const f = fx('flame', x1 + rnd(-mr.width * .35, mr.width * .35), gy, `font-size:${rnd(30, 46)}px`); f.textContent = '🔥';
-      anim(f, [{ transform: 'translate(-50%,-90%) scale(.3)', opacity: 0 }, { transform: `translate(-50%,-${rnd(140, 220)}%) scale(1.2)`, opacity: 1, offset: .4 }, { transform: 'translate(-50%,-260%) scale(.4)', opacity: 0 }], 700); }
+    let tick = 0;
+    await FXE.run(820, k => {
+      const x = x0 + (x1 - x0) * k, h = 1 + k * .8;
+      FXE.fire(x + 6, gy - 2, { n: 4, size: 22 * h, spread: 10, up: 190 * h, life: .6, a: .55 }); // ön cephe
+      FXE.fire(x0 + (x - x0) * Math.random(), gy - 2, { n: 2, size: 16, spread: 4, up: 110, life: .5, a: .5 }); // arkada kalan yanan iz
+      FXE.light(x, gy - 18 * h, 70 * h, .45, .08);
+      if (++tick % 4 === 0) FXE.embers(x, gy - 10, 2);
+      if (tick % 9 === 0) FXE.smoke(x - 14, gy - 50 * h, 1, 26);
+    }, gone);
+    if (gone()) return;
+    mon.classList.add('burn'); FXE.light(x1, gy - mr.height * .4, 160, .9, .5);
+    tone([300, 220, 160], .1, 'sawtooth', .05);
+    await FXE.run(700, k => {
+      for (let i = 0; i < 3; i++) FXE.fire(x1 + (Math.random() - .5) * mw * .8, gy - Math.random() * mr.height * .2, { n: 2, size: 28 + 18 * (1 - k), spread: 6, up: 260, life: .75, a: .6 });
+      FXE.light(x1, gy - mr.height * .5, 130, .4, .08);
+      if (Math.random() < .35) FXE.embers(x1, gy - mr.height * .5, 2);
+      if (Math.random() < .25) FXE.smoke(x1 + (Math.random() - .5) * mw * .5, gy - mr.height * .9, 1, 40);
+    }, gone);
   },
   // Kar Fırtınası: canavarın tepesinde bulut, üstüne buz kristalleri yağar
   async buz({ mr, sr, mon, gone }) {
@@ -3387,29 +3647,36 @@ const SPECIAL = {
     }
     await wait(420);
   },
-  // Elektro Şok: asanın ucundan canavara titreşen şimşek
-  async yildirim({ sx, sy, tx, ty, mon, gone }) {
-    const sc = $('.scene'), NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'zap');
-    sc.appendChild(svg);
-    const bolt = () => { const n = 9, pts = [[sx, sy]];
-      for (let i = 1; i < n; i++) { const t = i / n; pts.push([sx + (tx - sx) * t + rnd(-8, 8), sy + (ty - sy) * t + rnd(-22, 22)]); }
-      pts.push([tx, ty]); return pts.map(p => p.join(',')).join(' '); };
-    const lines = [['#4cc9f0', 12, .45], ['#fff6a0', 5, 1], ['#ffffff', 2, 1]].map(([c, w, o]) => { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('fill', 'none'); l.setAttribute('stroke', c); l.setAttribute('stroke-width', w); l.setAttribute('stroke-linejoin', 'round'); l.setAttribute('opacity', o); svg.appendChild(l); return l; });
-    const br = document.createElementNS(NS, 'polyline'); br.setAttribute('fill', 'none'); br.setAttribute('stroke', '#fff6a0'); br.setAttribute('stroke-width', 2); svg.appendChild(br);
-    mon.classList.add('shock');
-    for (let k = 0; k < 12; k++) {
-      if (gone()) { svg.remove(); return; }
-      const p = bolt(); lines.forEach(l => l.setAttribute('points', p));
-      const q = p.split(' '), j = q[rnd(3, 6)].split(',').map(Number);
-      br.setAttribute('points', `${j[0]},${j[1]} ${j[0] + rnd(10, 30)},${j[1] + rnd(-30, 30)} ${j[0] + rnd(20, 50)},${j[1] + rnd(-40, 40)}`);
-      svg.style.opacity = k % 3 === 2 ? .35 : 1;
-      if (k % 2 === 0) tone([rnd(90, 140), rnd(1200, 1800)], .025, 'square', .01);
-      if (k % 3 === 0) { const sp = fx('pt star', tx + rnd(-20, 20), ty + rnd(-20, 20), 'color:#fff6a0'); sp.textContent = '⚡';
-        anim(sp, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(-50%,-50%) translate(${rnd(-40, 40)}px,${rnd(-40, 40)}px) scale(.3)`, opacity: 0 }], 400); }
-      await wait(55);
-    }
-    svg.remove();
+  // Elektro Şok: asa ucunda elektrik birikir, dallanan şimşek canavara saplanır, gövdesinde arklar dolaşır
+  async yildirim({ sx, sy, tx, ty, mr, sr, mon, gone }) {
+    if (!FXE.ok()) return;
+    const gy = groundY(), cx = mr.left - sr.left + mr.width / 2, cy = mr.top - sr.top + mr.height * .55, rx = mr.width * .36, ry = mr.height * .36;
+    const onBody = () => { const a = Math.random() * Math.PI * 2, k = Math.sqrt(Math.random()); return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]; };
+    // 1) Birikme: asa ucunda küçük çatırdayan arklar
+    await FXE.run(260, k => {
+      if (Math.random() < .7) { const a = Math.random() * 6.28, l = 10 + k * 18; FXE.bolt(sx, sy, sx + Math.cos(a) * l, sy + Math.sin(a) * l, { life: .06, w: .8, branches: 0, disp: .35 }); }
+      FXE.light(sx, sy, 24 + k * 40, .7, .06, 'blue');
+      if (Math.random() < .3) tone([rnd(1800, 2600)], .015, 'square', .006);
+    }, gone);
+    if (gone()) return;
+    // 2) Çakış: ana şimşek + ekran parlaması
+    mon.classList.add('shock'); FXE.flash(.45);
+    FXE.bolt(sx, sy, tx, ty, { life: .8, w: 2.4, branches: 4, regen: .045, disp: .2 });
+    FXE.sparks(tx, ty, 18, { speed: 280, gy, col: 'rgba(190,235,255,1)', spr: 'blue' });
+    tone([90, 70, 60], .09, 'sawtooth', .06);
+    let t = 0;
+    await FXE.run(800, k => {
+      t++;
+      if (Math.random() < .55) { const [a, b] = onBody(), [c, d] = onBody(); FXE.bolt(a, b, c, d, { life: .07, w: 1, branches: 1, disp: .3 }); }
+      if (Math.random() < .18) { const [a, b] = onBody(); FXE.bolt(a, b, a + (Math.random() - .5) * 60, gy, { life: .08, w: 1.1, branches: 1 }); } // yere toprak hattı
+      if (Math.random() < .22) FXE.sparks(tx + (Math.random() - .5) * 40, ty + (Math.random() - .5) * 40, 3, { speed: 200, gy, col: 'rgba(220,245,255,1)', spr: 'blue' });
+      FXE.light(cx, cy, 90 + Math.random() * 30, .45, .05, 'blue'); FXE.light(sx, sy, 40, .5, .05, 'blue');
+      if (Math.random() < .03) FXE.flash(.15);
+      if (t % 3 === 0) tone([rnd(80, 140), rnd(1200, 2200)], .025, 'square', .012);
+    }, gone);
+    if (gone()) return;
+    FXE.sparks(cx, cy, 24, { speed: 300, gy, col: 'rgba(255,250,210,1)', spr: 'white' });
+    FXE.smoke(cx, cy - ry, 3, 28);
   },
 };
 
