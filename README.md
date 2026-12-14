@@ -2,7 +2,7 @@
 
 Tarayıcıda oynanan, kurulum gerektirmeyen oyunlar. Ana sayfa (`index.html`) tüm oyunlara bağlantı verir.
 
-Adres (GitHub Pages açıkken): https://akbuluterhan.github.io/For_Claude/
+Adres (GitHub Pages açıkken): https://akbuluterhan.github.io/oyunlar/
 
 ## Yıldız Kalkanı
 
@@ -38,10 +38,6 @@ Android telefonda (tarayıcıda) oynanan kurbağa oyunu. `virak/index.html` tek 
 - Sarı-siyah arıyı yeme: can kaybedersin.
 - Kırmızı eşek arısı bir nilüferin üstünde uyarı verip dalar. Başka nilüfere dokunarak zıpla ve kaç.
 - Açlık çubuğu boşalırsa can gider. Arka arkaya yakaladıkça çarpan artar (en fazla x5).
-
-## Kripto sinyal paneli
-
-`kripto/` klasöründe: tarayıcıda çalışan sinyal paneli (`kripto/index.html`), claude.ai artifact sürümü ve Binance botu. Ayrıntılar `kripto/README.md` dosyasında.
 
 ## Telefonda açmak
 
