@@ -1,0 +1,7 @@
+{
+  "appId": "com.akbuluterhan.atlasmatematik",
+  "appName": "Matematik Adası",
+  "webDir": "www",
+  "android": { "backgroundColor": "#fff8e7" },
+  "ios": { "backgroundColor": "#fff8e7", "contentInset": "never" }
+}

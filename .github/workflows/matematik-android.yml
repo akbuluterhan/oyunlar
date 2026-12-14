@@ -1,0 +1,78 @@
+name: Matematik Android APK
+
+on:
+  push:
+    paths:
+      - 'matematik/**'
+      - 'matematik-app/**'
+      - '.github/workflows/matematik-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: matematik-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Paketleri kur ve web dosyalarını eşitle
+        run: |
+          npm ci
+          npm run copy-web
+          npx cap sync android
+
+      - name: APK derle
+        working-directory: matematik-app/android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then echo "$ANDROID_KEYSTORE_B64" | base64 -d > app/atlas-imza.keystore; fi
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -PversionCode=$((100 + GITHUB_RUN_NUMBER))
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/atlas-matematik.apk"
+
+      - name: Kontrol APK derle (kısayol panelli test sürümü)
+        working-directory: matematik-app
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          python3 scripts/mkkontrol.py www/index.html www/index.html
+          npx cap copy android
+          sed -i 's#>Matematik Adası<#>Kontrol<#g' android/app/src/main/res/values/strings.xml
+          cd android
+          ./gradlew assembleDebug --no-daemon -PversionCode=$((100 + GITHUB_RUN_NUMBER)) -Pkontrol
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/atlas-matematik-kontrol.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-matematik-apk
+          path: |
+            atlas-matematik.apk
+            atlas-matematik-kontrol.apk
+
+      # main dalında (veya elle tetiklenince) APK'yı sabit bir "Release" sayfasına koyar; telefondan doğrudan indirilebilir.
+      - name: Release sayfasını güncelle
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view matematik-apk >/dev/null 2>&1 || \
+            gh release create matematik-apk --title "Matematik Adası (Android)" --notes "Telefonda bu sayfadan atlas-matematik.apk dosyasını indirip kur."
+          gh release upload matematik-apk atlas-matematik.apk atlas-matematik-kontrol.apk --clobber
+          gh release edit matematik-apk --title "Matematik Adası (Android)"
