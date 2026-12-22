@@ -27,7 +27,7 @@ h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
 h1 i{font-style:normal;color:var(--red)}h1 b{color:var(--green)}h1 u{text-decoration:none;color:var(--yellow)}
 header p{margin:0;color:var(--soft)}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:8px max(2.5vw,14px) 20px}
-.stage{position:relative;min-height:min(78vh,760px);border-radius:18px;overflow:hidden;border:2px solid var(--line);
+.stage{position:sticky;top:8px;align-self:start;height:min(86vh,760px);border-radius:18px;overflow:hidden;border:2px solid var(--line);
 background-color:var(--paper);
 background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -68,7 +68,30 @@ label.sw:has(input:disabled),label.sl:has(input:disabled){opacity:.5}
 .score{margin:8px 0 0;color:var(--soft)}
 .ok{color:var(--green)}.no{color:var(--red)}
 ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{min-height:62vh}}
+.photo{position:absolute;right:12px;bottom:34px;width:min(36%,300px);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px #0003;margin:0}
+.photo.big{width:min(70%,620px)}
+.photo img{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:8px;cursor:zoom-in}
+.photo .pbar{display:flex;gap:4px;margin-top:4px}
+.photo .pbar button{min-height:36px;padding:0;font-size:18px;flex:1}
+.drop{display:grid;place-items:center;text-align:center;gap:4px;border:2px dashed var(--soft);border-radius:14px;padding:14px;cursor:pointer;color:var(--soft)}
+.drop.over{border-color:var(--blue);color:var(--blue)}
+.drop b{color:var(--ink);font-size:18px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.hgrid{display:grid;gap:4px;margin:8px 0 4px;justify-content:center}
+.hgrid button{width:44px;min-height:44px;padding:0;font-size:20px}
+.hgrid button.z{color:var(--soft);font-weight:500}
+.hgrid .front{grid-column:1/-1;text-align:center;font-weight:800;font-size:14px;color:var(--soft)}
+.dims{display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;justify-content:start}
+.dims .row button{min-width:44px;padding:0}
+.opin{font:inherit;font-size:17px;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:2px 10px;background:var(--bg);color:var(--ink)}
+dialog.view{padding:0;border:0;border-radius:16px;max-width:96vw;max-height:94vh;background:var(--paper);color:var(--ink)}
+dialog.view::backdrop{background:#000b}
+dialog.view .vbar{display:flex;gap:6px;padding:8px;position:sticky;top:0;background:var(--paper);z-index:1}
+dialog.view .vimg{overflow:auto;max-height:calc(94vh - 64px);max-width:96vw}
+dialog.view img{display:block;width:var(--w,90vw);max-width:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:relative;top:0;height:62vh}.photo{width:42%}.photo.big{width:80%}}
+.pthumb{display:none;width:100%;max-height:40vh;object-fit:contain;border-radius:10px;border:2px solid var(--line);margin:8px 0;cursor:zoom-in}
+@media(max-width:900px){.pthumb{display:block}}
 </style>
 </head>
 <body>
@@ -83,9 +106,39 @@ ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
     <div class="badge" id="badge">Soru 15</div>
     <div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div>
     <div class="tip" id="tip"></div>
+    <figure class="photo" id="photo" hidden>
+      <img id="pimg" alt="Kitaptan yüklenen sorunun fotoğrafı">
+      <div class="pbar"><button id="psize" aria-label="Fotoğrafı büyüt" title="Büyüt">⤢</button><button id="pfull" aria-label="Tam ekran aç" title="Tam ekran">⛶</button><button id="phide" aria-label="Fotoğrafı gizle" title="Gizle">✕</button></div>
+    </figure>
   </div>
+  <dialog class="view" id="pdlg">
+    <div class="vbar"><button id="vin" aria-label="Fotoğrafı büyüt">+</button><button id="vout" aria-label="Fotoğrafı küçült">−</button><button id="vclose" style="margin-left:auto">Kapat</button></div>
+    <div class="vimg"><img id="vimg" alt="Sorunun fotoğrafı, büyük"></div>
+  </dialog>
 
   <aside>
+    <section class="card" id="fcard">
+      <h2>Kitaptan fotoğraf</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="pfile" accept="image/*">
+        <b id="dropt">📷 Fotoğraf yükle</b>
+        <span id="drops">Yapamadığın sorunun fotoğrafını çek ya da seç.</span>
+      </label>
+      <div id="fbuild" hidden>
+        <img class="pthumb" id="pthumb" alt="Sorunun fotoğrafı">
+        <p class="note">Fotoğraftaki şekli kur: üstten bakıyormuş gibi, her kareye o sütunda kaç küp üst üste duruyor onu yaz. Kareye dokundukça sayı artar. Şekil soldaki sahnede hemen kurulur.</p>
+        <div class="dims">
+          <span>Sıra</span><div class="row"><button id="rm" aria-label="Bir sıra eksilt">−</button><button id="rp" aria-label="Bir sıra ekle">+</button></div>
+          <span>Sütun</span><div class="row"><button id="cm" aria-label="Bir sütun eksilt">−</button><button id="cp" aria-label="Bir sütun ekle">+</button></div>
+        </div>
+        <div class="hgrid" id="hgrid"></div>
+        <p class="info" id="hsum"></p>
+        <label class="note" for="popts">Kitaptaki şıklar (isteğe bağlı):</label>
+        <input class="opin" id="popts" inputmode="numeric" placeholder="örnek: 12 13 14 15" autocomplete="off">
+        <div class="row" style="margin-top:8px"><button class="go" id="pask">Soru olarak sor</button><button id="pshow">Fotoğrafı göster</button><button id="pdel">Fotoğrafı kaldır</button></div>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Yeni soru üret</h2>
       <div class="lvl" id="lvl"><button data-l="kolay">Kolay</button><button data-l="orta" class="on">Orta</button><button data-l="zor">Zor</button></div>
@@ -523,6 +576,126 @@ $('#show').onclick = () => {
   $('#fb').textContent = `Cevap: ${cubes.size} küp. Sayı her sütunun kaç katlı olduğunu gösteriyor.`; $('#fb').className = 'info';
 };
 
+// ---------- photo from the book ----------
+const STORE = 'kupler-foto';
+const ph = {img:null, rows:2, cols:4, h:null, big:false, vw:90};
+const resetHeights = () => ph.h = Array.from({length:ph.rows}, () => Array(ph.cols).fill(0));
+resetHeights();
+function savePhoto(){
+  try { localStorage.setItem(STORE, JSON.stringify({img:ph.img, h:ph.h, opts:$('#popts').value})); }
+  catch { try { localStorage.setItem(STORE, JSON.stringify({img:null, h:ph.h, opts:$('#popts').value})); } catch {} }
+}
+function showPhoto(on){
+  $('#photo').hidden = !on || !ph.img;
+  $('#pshow').textContent = $('#photo').hidden ? 'Fotoğrafı göster' : 'Fotoğrafı gizle';
+}
+function setPhoto(url){
+  ph.img = url;
+  $('#pimg').src = url; $('#vimg').src = url; $('#pthumb').src = url;
+  $('#fbuild').hidden = false;
+  $('#dropt').textContent = '📷 Başka fotoğraf';
+  $('#drops').textContent = 'Yeni bir soru için tekrar dokun.';
+  showPhoto(true);
+}
+function readFile(file){
+  if (!file || !file.type.startsWith('image/')) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      // shrink big phone photos so they load fast and fit in storage
+      const k = Math.min(1, 1400 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      setPhoto(c.toDataURL('image/jpeg', 0.85));
+      resetHeights(); $('#popts').value = '';
+      drawGrid(); buildFromGrid(); savePhoto();
+      $('#fcard').scrollIntoView({behavior:'smooth', block:'start'});
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+function drawGrid(){
+  const g = $('#hgrid');
+  g.style.gridTemplateColumns = `repeat(${ph.cols},44px)`;
+  g.innerHTML = '<span class="front">ARKA</span>' + ph.h.map((row, i) => row.map((v, x) =>
+    `<button data-i="${i}" data-x="${x}" class="${v ? '' : 'z'}" aria-label="${i+1}. sıra ${x+1}. sütun: ${v} küp">${v}</button>`).join('')).join('')
+    + '<span class="front">ÖN ▼</span>';
+  const parts = ph.h.flat().filter(v => v);
+  $('#hsum').textContent = parts.length ? `${parts.join(' + ')} = ${parts.reduce((a,b) => a+b, 0)} küp` : 'Henüz küp yok.';
+}
+function buildFromGrid(){
+  build(ph.h.map(r => r.join('')));
+  preset = {id:'foto', rows:ph.h.map(r => r.join(''))};
+  $('#badge').textContent = 'Fotoğraftaki soru';
+  $('#pnote').textContent = 'Fotoğraftaki şekli kurdun. Saklı küpleri bulmak için "Resimde saklı kalan küpler"i aç.';
+  document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on'));
+  quiz = null; $('#opts').hidden = true; $('#ansf').hidden = false; setLock(false);
+  $('#fb').textContent = ''; $('#fb').className = 'info';
+  if (tool !== 'count') setTool('count');
+  changed(true);
+  setView(VIEWS[0]);
+}
+function resize(dr, dc){
+  const R = Math.min(6, Math.max(1, ph.rows+dr)), C = Math.min(7, Math.max(1, ph.cols+dc));
+  if (R === ph.rows && C === ph.cols) return;
+  // add/remove rows at the back (top of the grid), columns on the right
+  let h = ph.h.map(r => r.slice(0, C).concat(Array(Math.max(0, C-r.length)).fill(0)));
+  while (h.length < R) h.unshift(Array(C).fill(0));
+  while (h.length > R) h.shift();
+  ph.rows = R; ph.cols = C; ph.h = h;
+  drawGrid(); buildFromGrid(); savePhoto();
+}
+$('#pfile').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
+const drop = $('#drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); readFile(e.dataTransfer.files[0]); };
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) readFile(f); });
+$('#hgrid').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, x = +b.dataset.x;
+  ph.h[i][x] = (ph.h[i][x] + 1) % 7;
+  drawGrid(); buildFromGrid(); savePhoto();
+};
+$('#hgrid').oncontextmenu = e => {  // right click / long press steps back
+  const b = e.target.closest('button'); if (!b) return; e.preventDefault();
+  const i = +b.dataset.i, x = +b.dataset.x;
+  ph.h[i][x] = (ph.h[i][x] + 6) % 7;
+  drawGrid(); buildFromGrid(); savePhoto();
+};
+$('#rp').onclick = () => resize(1, 0); $('#rm').onclick = () => resize(-1, 0);
+$('#cp').onclick = () => resize(0, 1); $('#cm').onclick = () => resize(0, -1);
+$('#popts').onchange = savePhoto;
+$('#pask').onclick = () => {
+  buildFromGrid();
+  const n = cubes.size, f = $('#fb');
+  if (!n){ f.textContent = 'Önce fotoğraftaki şekli kur.'; f.className = 'info no'; return; }
+  const given = ($('#popts').value.match(/\d+/g) || []).map(Number).slice(0, 4);
+  const opts = given.length >= 2 ? given : null;
+  startQuiz(opts, !opts);
+  $('#badge').textContent = 'Fotoğraftaki soru';
+  if (opts && !opts.includes(n)){ f.textContent = `Dikkat: kurduğun şekil ${n} küp, ama bu sayı şıklarda yok. Şekli fotoğrafla karşılaştır.`; f.className = 'info no'; }
+  stage.scrollIntoView({behavior:'smooth', block:'start'});
+};
+$('#pshow').onclick = () => showPhoto($('#photo').hidden);
+$('#phide').onclick = () => showPhoto(false);
+$('#pdel').onclick = () => {
+  ph.img = null; $('#pimg').removeAttribute('src'); $('#vimg').removeAttribute('src');
+  $('#fbuild').hidden = true; showPhoto(false);
+  $('#dropt').textContent = '📷 Fotoğraf yükle'; $('#drops').textContent = 'Yapamadığın sorunun fotoğrafını çek ya da seç.';
+  try { localStorage.removeItem(STORE); } catch {}
+  loadPreset(PRESETS[0]);
+};
+$('#psize').onclick = () => { ph.big = !ph.big; $('#photo').classList.toggle('big', ph.big); $('#psize').setAttribute('aria-label', ph.big ? 'Fotoğrafı küçült' : 'Fotoğrafı büyüt'); };
+const openFull = () => { ph.vw = 90; $('#vimg').style.setProperty('--w', '90vw'); $('#pdlg').showModal(); };
+$('#pfull').onclick = openFull; $('#pimg').onclick = openFull; $('#pthumb').onclick = openFull;
+$('#vin').onclick = () => { ph.vw = Math.min(400, ph.vw*1.3); $('#vimg').style.setProperty('--w', ph.vw+'vw'); };
+$('#vout').onclick = () => { ph.vw = Math.max(30, ph.vw/1.3); $('#vimg').style.setProperty('--w', ph.vw+'vw'); };
+$('#vclose').onclick = () => $('#pdlg').close();
+$('#pdlg').onclick = e => { if (e.target === $('#pdlg')) $('#pdlg').close(); };
+
 // ---------- render loop ----------
 const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); };
 const rs = new ResizeObserver(size); rs.observe(stage);
@@ -539,6 +712,15 @@ function frame(){
 }
 setTool('count');
 loadPreset(PRESETS[0]);
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (saved && saved.h?.length && saved.h[0]?.length){
+    ph.h = saved.h; ph.rows = saved.h.length; ph.cols = saved.h[0].length;
+    $('#popts').value = saved.opts || '';
+    drawGrid();
+    if (saved.img){ setPhoto(saved.img); buildFromGrid(); }
+  }
+} catch {}
 size(); frame();
 }
 </script>
