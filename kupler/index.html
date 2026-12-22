@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Küp Atölyesi</title>
 <meta name="claude:search" content="Küp sayma sorularını üç boyutlu inceleme aracı. Küplerden yapılmış şekli fareyle döndürür, önden, üstten ve yandan bakar, küpleri birbirinden ayırır, katları tek tek gösterir ve resimde saklı kalan küpleri görürsün. Küpleri tıklayarak sayabilir, kendi şeklini kurabilirsin. Kareli kağıt zeminli, kırmızı, yeşil ve sarı küplü, çocuklar için bir matematik oyuncağı.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(fonts/baloo2-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /*
 VOICE: a patient math table-top, friendly to a child, calm and clear.
 IDEA: the wooden tray of unit cubes on graph paper that teachers hand out.
@@ -199,7 +199,7 @@ dialog.view img{display:block;width:var(--w,90vw);max-width:none}
   </aside>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -598,7 +598,7 @@ function setPhoto(url){
   showPhoto(true);
 }
 function readFile(file){
-  if (!file || !file.type.startsWith('image/')) return;
+  if (!file || (file.type && !file.type.startsWith('image/'))) return;  // some Android pickers give no type
   const r = new FileReader();
   r.onload = () => {
     const im = new Image();
@@ -695,6 +695,8 @@ $('#vin').onclick = () => { ph.vw = Math.min(400, ph.vw*1.3); $('#vimg').style.s
 $('#vout').onclick = () => { ph.vw = Math.max(30, ph.vw/1.3); $('#vimg').style.setProperty('--w', ph.vw+'vw'); };
 $('#vclose').onclick = () => $('#pdlg').close();
 $('#pdlg').onclick = e => { if (e.target === $('#pdlg')) $('#pdlg').close(); };
+// Android app: the Back key closes the big photo first; returns false when there is nothing to close.
+window.kuplerBack = () => { if ($('#pdlg').open){ $('#pdlg').close(); return true; } return false; };
 
 // ---------- render loop ----------
 const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); };

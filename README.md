@@ -69,6 +69,18 @@ SDK=/android/sdk PHOTO=/yol/ada.jpg ada/android/build.sh
 - Hazır şekiller: Soru 15 (Deneme 1, kitaptaki şıklarla), Merdiven, Kale, Çukur, Boş.
 - **Kitaptan fotoğraf:** yapamadığın sorunun fotoğrafını çek, seç, sürükle-bırak ya da yapıştır. Fotoğraf sahnenin köşesinde durur (büyütülür, tam ekran açılır, gizlenir). Altındaki ızgarada şekli üstten bakıyormuş gibi kurarsın: her kareye dokundukça o sütundaki küp sayısı artar (sağ tık geri alır), şekil 3 boyutlu hemen kurulur. Kitaptaki şıkları yazıp "Soru olarak sor" dersen soru dört şıkla sorulur. Fotoğraf ve kurduğun şekil sadece bu cihazda saklanır, bir yere gönderilmez.
 
+## Küp Atölyesi: Android uygulaması
+
+`kupler-app/android/` klasörü Küp Atölyesi'ni internetsiz çalışan bir Android uygulamasına sarar (paket adı `io.github.akbuluterhan.kupler`). Three.js ve Baloo 2 yazı tipi `kupler/` içinde durur, uygulamaya gömülür. "Fotoğraf yükle"ye dokununca galeri, dosyalar ya da kamera açılır.
+
+GitHub Actions her gönderimde paketi derler: **Actions → Küp Atölyesi Android → son çalışma → Artifacts** altında `kupler-N` zip'i iner (`.apk` telefona kurmak için, `.aab` Play Console için).
+
+**Telefona tek bağlantıyla kurmak:** main dalına her gönderimden sonra en yeni APK şuraya konur:
+https://github.com/akbuluterhan/oyunlar/releases/download/kupler-son/kupler.apk
+Telefonda bu bağlantıyı aç, indir, dosyaya dokun. İlk seferde Android "bilinmeyen kaynaklardan yükleme" izni ister.
+
+**İmza:** `KUPLER_KEYSTORE_BASE64` ve `KUPLER_KEYSTORE_PASSWORD` secret'ları yoksa paket her derlemede farklı bir debug anahtarıyla imzalanır. Telefonda çalışır, ama yeni sürümü eskisinin üstüne kurmak için önce eskisini silmek gerekir (kayıtlı fotoğraf da silinir). Sabit bir anahtar için bu iki secret'ı ekle (Vırak'taki gibi, anahtar takma adı `upload`).
+
 ## Yıldız Kalkanı
 
 `yildiz/index.html` tek dosyadır. Eski Atari oyunları tarzında dikey uzay atış oyunu.
