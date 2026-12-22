@@ -3,6 +3,10 @@ virak-app/android/.gradle/
 virak-app/android/build/
 virak-app/android/app/build/
 virak-app/android/local.properties
+kupler-app/android/.gradle/
+kupler-app/android/build/
+kupler-app/android/app/build/
+kupler-app/android/local.properties
 *.jks
 *.keystore
 *.idsig

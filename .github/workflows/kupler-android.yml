@@ -1,0 +1,67 @@
+name: Küp Atölyesi Android
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["kupler/**", "kupler-app/**", ".github/workflows/kupler-android.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK bileşenleri
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Yükleme anahtarını hazırla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KUPLER_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "KUPLER_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "Play Store yükleme anahtarı bulundu."
+          else
+            echo "::warning::KUPLER_KEYSTORE_BASE64 secret yok. Paket debug anahtarıyla imzalanacak: telefonda denemek için olur, Play Store kabul etmez."
+          fi
+
+      - name: Derle (AAB + APK)
+        working-directory: kupler-app/android
+        env:
+          KUPLER_KEYSTORE_PASSWORD: ${{ secrets.KUPLER_KEYSTORE_PASSWORD }}
+          KUPLER_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - name: Dosyaları topla
+        run: |
+          mkdir out
+          cp kupler-app/android/app/build/outputs/bundle/release/app-release.aab "out/kupler-${{ github.run_number }}.aab"
+          cp kupler-app/android/app/build/outputs/apk/release/app-release.apk "out/kupler-${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kupler-${{ github.run_number }}
+          path: out/
+
+      # On main the newest APK is also put on a fixed release, so a phone can download it with one link.
+      - name: Telefondan indirme bağlantısını güncelle
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "out/kupler-${{ github.run_number }}.apk" out/kupler.apk
+          gh release view kupler-son --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create kupler-son --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Küp Atölyesi (Android)" --notes "Telefona kurmak için kupler.apk dosyasını indir."
+          gh release upload kupler-son out/kupler.apk --repo "$GITHUB_REPOSITORY" --clobber
