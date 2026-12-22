@@ -19,12 +19,12 @@ Boyut: **K** küçük (1 oturum), **O** orta (2-3 oturum), **B** büyük (birka�
 
 Savaş, çocuğun en çok baktığı ekran. Önce burası bitsin.
 
-- [ ] **Kar Fırtınası** canvas ile: dönen kar tanecikleri, buz kristalinin büyümesi, canavarın üstünü kırağı kaplaması, buz kırılması.
-- [ ] **Normal saldırı** asaya göre değişsin (yıldız, şimşek, ateş, buz, gökkuşağı): emoji mermi yerine parlayan mermi, iz ve asaya özel vuruş patlaması.
-- [ ] **Vuruş geri bildirimi:** canavarın vurulduğu yerde beyaz parlama, kısa ağır çekim (hit-stop), ince ekran sarsıntısı.
-- [ ] **Canavar yenilince:** tüyleri savrulan devrilme, yıldızlar ve toz canvas ile, altın paraların saçılıp sayaca uçması.
-- [ ] **Yanlış cevapta:** canavarın itişinde toz ve hız çizgileri, Atlas'ın sendelemesi.
-- [ ] **Performans koruması:** Veli ekranında "Düşük grafik" seçeneği. Kare hızı düşerse parçacık ve tüy sayısı kendiliğinden azalsın.
+- [x] **Kar Fırtınası** canvas ile: dönen kar tanecikleri, buz kristalinin büyümesi, canavarın üstünü kırağı kaplaması, buz kırılması.
+- [x] **Normal saldırı** asaya göre değişsin (yıldız, şimşek, ateş, buz, gökkuşağı): emoji mermi yerine parlayan mermi, iz ve asaya özel vuruş patlaması.
+- [x] **Vuruş geri bildirimi:** canavarın vurulduğu yerde beyaz parlama, kısa ağır çekim (hit-stop), ince ekran sarsıntısı.
+- [x] **Canavar yenilince:** tüyleri savrulan devrilme, yıldızlar ve toz canvas ile, altın paraların saçılıp sayaca uçması.
+- [x] **Yanlış cevapta:** canavarın itişinde toz ve hız çizgileri, Atlas'ın sendelemesi.
+- [x] **Performans koruması:** Veli ekranında "Düşük grafik" seçeneği. Kare hızı düşerse parçacık ve tüy sayısı kendiliğinden azalsın.
 
 ## Aşama 2: Karakterler (O-B)
 
