@@ -67,11 +67,13 @@ SDK=/android/sdk PHOTO=/yol/ada.jpg ada/android/build.sh
 - **Yeni soru üret:** Kolay, Orta ya da Zor seç. Uygulama rastgele bir şekil kurar ve kitaptaki gibi dört şık sunar. Orta ve Zor sorularda resimde saklı kalan küpler bulunur. Yanlış şıklardan biri her zaman "yalnızca görünen küpleri saymak"tır.
 - **Önce cevapla, sonra incele:** açıkken şekil cevaptan önce çevrilemez, sadece küplere tıklanarak sayılabilir. Yanlış cevapta saklı küpler mavi gösterilir.
 - Hazır şekiller: Soru 15 (Deneme 1, kitaptaki şıklarla), Merdiven, Kale, Çukur, Boş.
-- **Kitaptan fotoğraf:** yapamadığın sorunun fotoğrafını çek, seç, sürükle-bırak ya da yapıştır. Fotoğraf sahnenin köşesinde durur (büyütülür, tam ekran açılır, gizlenir). Altındaki ızgarada şekli üstten bakıyormuş gibi kurarsın: her kareye dokundukça o sütundaki küp sayısı artar (sağ tık geri alır), şekil 3 boyutlu hemen kurulur. Kitaptaki şıkları yazıp "Soru olarak sor" dersen soru dört şıkla sorulur. Fotoğraf ve kurduğun şekil sadece bu cihazda saklanır, bir yere gönderilmez.
+- **Kitaptan fotoğraf:** yapamadığın sorunun fotoğrafını çek, seç, sürükle-bırak ya da yapıştır. Fotoğraf sahnenin köşesinde durur (büyütülür, tam ekran açılır, gizlenir).
+- **Fotoğraftan çiz (Claude):** fotoğraf yüklenince Claude şekli fotoğraftaki gibi, küplerin renkleriyle çizer; kitaptaki şıkları da okuyup soruyu dört şıkla sorar. Resimde görünmeyen destek küpleri gri çizilir. Bunun için bir kere "Claude ayarı"na Anthropic API anahtarı girilir (platform.claude.com → API Keys). Anahtar sadece o cihazda saklanır; her çizimde fotoğraf Anthropic'e gönderilir ve hesaptan birkaç sent düşer. Anahtar yoksa ya da çizim yanlışsa şekil ızgaradan elle kurulur: her kareye dokundukça o sütundaki küp sayısı artar (sağ tık geri alır). Fotoğraf ve şekil sadece bu cihazda saklanır.
+- **Renkli küpler:** küpler kitaptaki gibi her biri ayrı renkte. "Boya" aracıyla bir küpün rengi değiştirilir. "Yüz renkleri" seçilirse eski görünüm gelir (ön kırmızı, üst yeşil, yan sarı).
 
 ## Küp Atölyesi: Android uygulaması
 
-`kupler-app/android/` klasörü Küp Atölyesi'ni internetsiz çalışan bir Android uygulamasına sarar (paket adı `io.github.akbuluterhan.kupler`). Three.js ve Baloo 2 yazı tipi `kupler/` içinde durur, uygulamaya gömülür. "Fotoğraf yükle"ye dokununca galeri, dosyalar ya da kamera açılır.
+`kupler-app/android/` klasörü Küp Atölyesi'ni internetsiz çalışan bir Android uygulamasına sarar (paket adı `io.github.akbuluterhan.kupler`). Three.js, Baloo 2 yazı tipi ve Anthropic SDK'sı (`anthropic-sdk.js`, tarayıcı için paketlenmiş) `kupler/` içinde durur, uygulamaya gömülür. İnternet sadece "Fotoğraftan çiz" için gerekir. "Fotoğraf yükle"ye dokununca galeri, dosyalar ya da kamera açılır.
 
 GitHub Actions her gönderimde paketi derler: **Actions → Küp Atölyesi Android → son çalışma → Artifacts** altında `kupler-N` zip'i iner (`.apk` telefona kurmak için, `.aab` Play Console için).
 

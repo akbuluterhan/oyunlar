@@ -68,6 +68,15 @@ label.sw:has(input:disabled),label.sl:has(input:disabled){opacity:.5}
 .score{margin:8px 0 0;color:var(--soft)}
 .ok{color:var(--green)}.no{color:var(--red)}
 ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
+.sw8{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sw8 button{width:40px;min-height:40px;padding:0;border-radius:10px;background:var(--c);border:3px solid var(--line)}
+.sw8 button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset}
+.ai{display:grid;gap:8px;margin:10px 0 4px}
+.ai .stat{margin:0;font-weight:700}
+.ai details{border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.ai summary{cursor:pointer;font-weight:700;min-height:32px}
+.spin{display:inline-block;width:1em;height:1em;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(1turn)}}
 .photo{position:absolute;right:12px;bottom:34px;width:min(36%,300px);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px #0003;margin:0}
 .photo.big{width:min(70%,620px)}
 .photo img{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:8px;cursor:zoom-in}
@@ -126,7 +135,17 @@ dialog.view img{display:block;width:var(--w,90vw);max-width:none}
       </label>
       <div id="fbuild" hidden>
         <img class="pthumb" id="pthumb" alt="Sorunun fotoğrafı">
-        <p class="note">Fotoğraftaki şekli kur: üstten bakıyormuş gibi, her kareye o sütunda kaç küp üst üste duruyor onu yaz. Kareye dokundukça sayı artar. Şekil soldaki sahnede hemen kurulur.</p>
+        <div class="ai">
+          <p class="stat" id="aistat" role="status"></p>
+          <button class="go" id="aigo">✨ Fotoğraftan çiz</button>
+          <details id="aikey">
+            <summary>Claude ayarı (veli için)</summary>
+            <p class="note">Şekli fotoğraftan otomatik çizmek için Claude kullanılır. Bunun için bir Anthropic API anahtarı gerekir: platform.claude.com → API Keys. Anahtar sadece bu cihazda saklanır. Her "Fotoğraftan çiz"de fotoğraf Anthropic'e gönderilir ve anahtarın hesabından birkaç sent düşer.</p>
+            <input class="opin" id="keyin" type="password" autocomplete="off" placeholder="sk-ant-..." aria-label="Anthropic API anahtarı">
+            <div class="row" style="margin-top:6px"><button id="keysave">Kaydet</button><button id="keydel">Anahtarı sil</button></div>
+          </details>
+        </div>
+        <p class="note">Yanlış ya da eksik çizildiyse düzelt: üstten bakıyormuş gibi, her kare o sütunda kaç küp üst üste durduğunu gösterir. Kareye dokundukça sayı artar. Renk için "Tıkla, say, değiştir" kartındaki <b>Boya</b>yı kullan.</p>
         <div class="dims">
           <span>Sıra</span><div class="row"><button id="rm" aria-label="Bir sıra eksilt">−</button><button id="rp" aria-label="Bir sıra ekle">+</button></div>
           <span>Sütun</span><div class="row"><button id="cm" aria-label="Bir sütun eksilt">−</button><button id="cp" aria-label="Bir sütun ekle">+</button></div>
@@ -164,7 +183,7 @@ dialog.view img{display:block;width:var(--w,90vw);max-width:none}
       <label class="sl">Katlar <input type="range" id="lay" min="1" max="4" value="4"><output id="layo">Tümü</output></label>
       <label class="sw"><input type="checkbox" id="hid"> Resimde saklı kalan küpler</label>
       <label class="sw"><input type="checkbox" id="cols"> Sütun sayıları (üstten say)</label>
-      <label class="sw"><input type="checkbox" id="rain"> Her küp ayrı renk</label>
+      <label class="sw"><input type="checkbox" id="facecol"> Yüz renkleri (ön kırmızı, üst yeşil, yan sarı)</label>
       <p class="info" id="colf"></p>
       <p class="info" id="hinfo" hidden></p>
     </section>
@@ -172,8 +191,9 @@ dialog.view img{display:block;width:var(--w,90vw);max-width:none}
     <section class="card">
       <h2>Tıkla, say, değiştir</h2>
       <div class="row" id="tools">
-        <button data-t="count" class="on">Say</button><button data-t="add">Küp ekle</button><button data-t="del">Küp sil</button>
+        <button data-t="count" class="on">Say</button><button data-t="add">Küp ekle</button><button data-t="del">Küp sil</button><button data-t="paint">Boya</button>
       </div>
+      <div class="sw8" id="swatches" hidden></div>
       <p class="note" id="tnote"></p>
       <div class="row" style="align-items:center;margin-top:6px">
         <span>Saydığın: <span class="big" id="cnt">0</span></span>
@@ -200,6 +220,7 @@ dialog.view img{display:block;width:var(--w,90vw);max-width:none}
 </div>
 
 <script src="three.min.js"></script>
+<script src="anthropic-sdk.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -216,8 +237,20 @@ const VIEWS = [
   {n:'Soldan', a:Math.PI/2, e:0.001}, {n:'Sağdan', a:-Math.PI/2, e:0.001}, {n:'Arkadan', a:Math.PI, e:0.001},
 ];
 const FACE = {top:0x2f9e57, front:0xe5484d, side:0xf2c230};
-const RAIN = [0xe5484d,0x1c8fd6,0xf2c230,0x2f9e57,0xf08c2e,0x6f4bd8,0x16b3a8,0xd6408f,0x8bc34a,0x3f51b5,0xa0522d,0x00acc1,0xc0ca33,0x7e57c2,0xef5350,0x26a69a];
-const MARK = 0x6f4bd8, HID = 0x1c8fd6;
+// Cube colours, like the coloured cubes in the book. 'unknown' = a cube hidden in the photo, colour not seen.
+const PAL = {red:0xe5484d, blue:0x1c8fd6, yellow:0xf2c230, green:0x2f9e57, orange:0xf08c2e, purple:0x8e5bd8,
+  pink:0xe36aa6, brown:0xa0522d, turquoise:0x16b3a8, white:0xf1f3f5, gray:0x9aa5b1, black:0x3a3f47, unknown:0xc9d1da};
+const PAL_TR = {red:'Kırmızı', blue:'Mavi', yellow:'Sarı', green:'Yeşil', orange:'Turuncu', purple:'Mor', pink:'Pembe',
+  brown:'Kahverengi', turquoise:'Turkuaz', white:'Beyaz', gray:'Gri', black:'Siyah', unknown:'Görünmeyen'};
+const AUTO = ['red','blue','yellow','green','orange','purple','pink','turquoise'];
+const randColor = () => AUTO[Math.floor(Math.random()*AUTO.length)];
+const MARK = 0x1d2633, HID = 0x1c8fd6;
+let paint = 'red';
+// a face of a solid-coloured cube: the top a little lighter, the sides a little darker, as in the book
+function shade(hex, f){
+  const c = new THREE.Color(hex);
+  return f > 1 ? c.lerp(new THREE.Color(0xffffff), f-1).getHex() : c.multiplyScalar(f).getHex();
+}
 
 const cv = $('#cv'), stage = $('#stage');
 const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
@@ -259,13 +292,13 @@ function label(text, bg, fg, w=128){
   return s;
 }
 
-function addCube(x,y,z){
+function addCube(x,y,z,color){
   const k = key(x,y,z); if (cubes.has(k) || y < 0) return;
   const mats = Array.from({length:6}, () => new THREE.MeshLambertMaterial());
   const mesh = new THREE.Mesh(box, mats);
   const edges = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({color:0x1a1a1a, transparent:true}));
   mesh.add(edges); mesh.userData.k = k; scene.add(mesh);
-  cubes.set(k, {x,y,z,mesh,edges,mats,tag:null});
+  cubes.set(k, {x,y,z,mesh,edges,mats,tag:null,color:PAL[color] !== undefined ? color : randColor()});
 }
 function removeCube(k){
   const c = cubes.get(k); if (!c) return;
@@ -273,16 +306,17 @@ function removeCube(k){
   if (c.tag) scene.remove(c.tag);
   cubes.delete(k); marks = marks.filter(m => m !== k);
 }
-function snapshot(){ history.push([...cubes.keys()]); if (history.length > 60) history.shift(); }
-function restore(keys){
+function snapshot(){ history.push([...cubes].map(([k, c]) => [k, c.color])); if (history.length > 60) history.shift(); }
+function restore(list){
   [...cubes.keys()].forEach(removeCube);
-  keys.forEach(k => { const [x,y,z] = k.split(',').map(Number); addCube(x,y,z); });
+  list.forEach(([k, col]) => { const [x,y,z] = k.split(',').map(Number); addCube(x,y,z,col); });
 }
-function build(rows){
+// rows: back -> front, one digit per column height. colors: optional {"x,y,z": colourName}
+function build(rows, colors){
   history = []; marks = [];
   [...cubes.keys()].forEach(removeCube);
   const n = rows.length;
-  rows.forEach((row, i) => [...row].forEach((d, x) => { for (let y = 0; y < +d; y++) addCube(x, y, i-(n-1)); }));
+  rows.forEach((row, i) => [...row].forEach((d, x) => { for (let y = 0; y < +d; y++){ const z = i-(n-1); addCube(x, y, z, colors?.[key(x,y,z)]); } }));
 }
 function loadPreset(p){
   preset = p; build(p.rows);
@@ -358,7 +392,7 @@ function startQuiz(opts, generated){
 }
 function setLock(on){
   locked = on;
-  document.querySelectorAll('#gap,#lay,#hid,#cols,#rain,#show,#undo,#views button,#tools [data-t=add],#tools [data-t=del]').forEach(el => el.disabled = on);
+  document.querySelectorAll('#gap,#lay,#hid,#cols,#facecol,#show,#undo,#views button,#tools [data-t=add],#tools [data-t=del],#tools [data-t=paint]').forEach(el => el.disabled = on);
   $('#tip').textContent = on ? 'Önce cevabını seç. Küplere tıklayarak sayabilirsin. Cevaptan sonra şekli çevirip bakarsın.' : TIP;
 }
 function answer(i){
@@ -398,21 +432,20 @@ function layout(){
 }
 
 function colorize(){
-  const rain = $('#rain').checked, hid = $('#hid').checked;
-  amb.intensity = rain ? 0.6 : 0.8; sun.intensity = rain ? 0.6 : 0.3;
-  const order = [...cubes.keys()].sort();
+  const face = $('#facecol').checked, hid = $('#hid').checked;
+  amb.intensity = 0.8; sun.intensity = 0.3;
   cubes.forEach((c, k) => {
     const isMark = marks.includes(k), isHid = hidden(k);
     let cols;
     if (isMark) cols = Array(6).fill(MARK);
     else if (hid && isHid) cols = Array(6).fill(HID);
-    else if (rain) cols = Array(6).fill(RAIN[order.indexOf(k) % RAIN.length]);
-    else cols = [FACE.side, FACE.side, FACE.top, FACE.top, FACE.front, FACE.front]; // +x -x +y -y +z -z
+    else if (face) cols = [FACE.side, FACE.side, FACE.top, FACE.top, FACE.front, FACE.front]; // +x -x +y -y +z -z
+    else { const h = PAL[c.color] ?? PAL.unknown, sd = shade(h, 0.8); cols = [sd, sd, shade(h, 1.18), shade(h, 0.7), h, h]; }
     const ghost = hid && !isHid;
     c.mats.forEach((m, i) => { m.color.setHex(cols[i]); m.transparent = ghost; m.opacity = ghost ? 0.14 : 1; m.depthWrite = !ghost; });
     c.edges.material.opacity = ghost ? 0.25 : 1;
     if (c.tag){ scene.remove(c.tag); c.tag = null; }
-    if (isMark){ c.tag = label(String(marks.indexOf(k)+1), '#6f4bd8', '#fff'); c.tag.position.copy(c.mesh.position); scene.add(c.tag); }
+    if (isMark){ c.tag = label(String(marks.indexOf(k)+1), '#1d2633', '#fff'); c.tag.position.copy(c.mesh.position); scene.add(c.tag); }
   });
   $('#cnt').textContent = marks.length;
 }
@@ -489,7 +522,9 @@ function setTool(t){
   document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('#tnote').textContent = {count:'Bir küpe tıkla: mor olur ve numara alır. Tekrar tıklarsan geri alır.',
     add:'Bir küpün yüzüne tıkla: o yüzün yanına yeni küp gelir. Zemine tıklarsan oraya koyar.',
-    del:'Silmek istediğin küpe tıkla.'}[t];
+    del:'Silmek istediğin küpe tıkla.',
+    paint:'Bir renk seç, sonra boyamak istediğin küpe tıkla. Yeni eklenen küpler de bu renkte olur.'}[t];
+  $('#swatches').hidden = t !== 'paint' && t !== 'add';
 }
 
 // ---------- pointer: drag rotates, click acts ----------
@@ -532,15 +567,19 @@ function click(e){
     const k = hit.object.userData.k;
     marks = marks.includes(k) ? marks.filter(m => m !== k) : [...marks, k];
     colorize();
+  } else if (tool === 'paint'){
+    if (!hit) return;
+    const c = cubes.get(hit.object.userData.k); if (c.color === paint) return;
+    snapshot(); c.color = paint; colorize(); onShapeEdited();
   } else if (tool === 'del'){
     if (!hit) return;
-    snapshot(); removeCube(hit.object.userData.k); changed();
+    snapshot(); removeCube(hit.object.userData.k); changed(); onShapeEdited();
   } else {
     let x, y, z;
     if (hit){ const c = cubes.get(hit.object.userData.k), n = hit.face.normal; x = c.x+Math.round(n.x); y = c.y+Math.round(n.y); z = c.z+Math.round(n.z); }
     else { const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(floor, p)) return; x = Math.round(p.x/s); y = 0; z = Math.round(p.z/s); }
     if (y < 0 || cubes.has(key(x,y,z))) return;
-    snapshot(); addCube(x,y,z); changed();
+    snapshot(); addCube(x,y,z, paint); changed(); onShapeEdited();
   }
 }
 
@@ -550,6 +589,11 @@ $('#presets').onclick = e => { const b = e.target.closest('button'); if (b) load
 $('#views').innerHTML = VIEWS.map((v,i) => `<button data-i="${i}">${v.n}</button>`).join('');
 $('#views').onclick = e => { const b = e.target.closest('button'); if (b) setView(VIEWS[b.dataset.i]); };
 $('#tools').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) setTool(b.dataset.t); };
+$('#swatches').innerHTML = Object.keys(PAL).filter(n => n !== 'unknown').map(n =>
+  `<button data-c="${n}" style="--c:#${PAL[n].toString(16).padStart(6,'0')}" aria-label="${PAL_TR[n]}" title="${PAL_TR[n]}"></button>`).join('');
+const markSwatch = () => document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('on', b.dataset.c === paint));
+$('#swatches').onclick = e => { const b = e.target.closest('button'); if (b){ paint = b.dataset.c; markSwatch(); } };
+markSwatch();
 $('#opts').onclick = e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.i); };
 $('#lvl').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -560,10 +604,10 @@ $('#lockopt').onchange = () => setLock(!!quiz && !quiz.answered && $('#lockopt')
 $('#gap').oninput = e => { gap = e.target.value/100; $('#gapo').textContent = e.target.value == 0 ? '0' : '%'+e.target.value; layout(); };
 $('#lay').oninput = e => { const v = +e.target.value; layers = v >= bounds().maxH ? 99 : v; $('#layo').textContent = layers >= 99 ? 'Tümü' : '1–'+v; layout(); };
 $('#hid').onchange = () => { computeHidden(); colorize(); if ($('#hid').checked) setView(VIEWS[0]); };
-$('#rain').onchange = colorize;
+$('#facecol').onchange = colorize;
 $('#cols').onchange = () => { updateCols(); layout(); if ($('#cols').checked) setView(VIEWS[2]); };
 $('#clr').onclick = () => { marks = []; colorize(); };
-$('#undo').onclick = () => { if (history.length){ restore(history.pop()); changed(); } };
+$('#undo').onclick = () => { if (history.length){ restore(history.pop()); changed(); onShapeEdited(); } };
 $('#ansf').onsubmit = e => {
   e.preventDefault();
   const g = parseInt($('#guess').value, 10), n = cubes.size, f = $('#fb');
@@ -578,12 +622,13 @@ $('#show').onclick = () => {
 
 // ---------- photo from the book ----------
 const STORE = 'kupler-foto';
-const ph = {img:null, rows:2, cols:4, h:null, big:false, vw:90};
+const ph = {img:null, rows:2, cols:4, h:null, colors:{}, big:false, vw:90};
 const resetHeights = () => ph.h = Array.from({length:ph.rows}, () => Array(ph.cols).fill(0));
 resetHeights();
 function savePhoto(){
-  try { localStorage.setItem(STORE, JSON.stringify({img:ph.img, h:ph.h, opts:$('#popts').value})); }
-  catch { try { localStorage.setItem(STORE, JSON.stringify({img:null, h:ph.h, opts:$('#popts').value})); } catch {} }
+  const d = {img:ph.img, h:ph.h, colors:ph.colors, opts:$('#popts').value};
+  try { localStorage.setItem(STORE, JSON.stringify(d)); }
+  catch { try { localStorage.setItem(STORE, JSON.stringify({...d, img:null})); } catch {} }
 }
 function showPhoto(on){
   $('#photo').hidden = !on || !ph.img;
@@ -608,9 +653,11 @@ function readFile(file){
       const c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
       setPhoto(c.toDataURL('image/jpeg', 0.85));
-      resetHeights(); $('#popts').value = '';
+      resetHeights(); ph.colors = {}; $('#popts').value = '';
       drawGrid(); buildFromGrid(); savePhoto();
       $('#fcard').scrollIntoView({behavior:'smooth', block:'start'});
+      if (apiKey()) readPhoto();
+      else { $('#aikey').open = true; aiStatus('Şekli otomatik çizmek için önce Claude ayarına API anahtarını gir. Ya da aşağıdaki ızgaradan kendin kur.'); }
     };
     im.src = r.result;
   };
@@ -626,17 +673,135 @@ function drawGrid(){
   $('#hsum').textContent = parts.length ? `${parts.join(' + ')} = ${parts.reduce((a,b) => a+b, 0)} küp` : 'Henüz küp yok.';
 }
 function buildFromGrid(){
-  build(ph.h.map(r => r.join('')));
+  build(ph.h.map(r => r.join('')), ph.colors);
+  cubes.forEach((c, k) => ph.colors[k] = c.color);   // new cubes keep the colour they got
   preset = {id:'foto', rows:ph.h.map(r => r.join(''))};
   $('#badge').textContent = 'Fotoğraftaki soru';
   $('#pnote').textContent = 'Fotoğraftaki şekli kurdun. Saklı küpleri bulmak için "Resimde saklı kalan küpler"i aç.';
   document.querySelectorAll('#presets button').forEach(b => b.classList.remove('on'));
   quiz = null; $('#opts').hidden = true; $('#ansf').hidden = false; setLock(false);
   $('#fb').textContent = ''; $('#fb').className = 'info';
-  if (tool !== 'count') setTool('count');
   changed(true);
   setView(VIEWS[0]);
 }
+// After clicking cubes on the stage (add, delete, paint, undo): keep the grid and saved photo question in step.
+function onShapeEdited(){
+  if (preset.id !== 'foto') return;
+  ph.colors = {};
+  const h = ph.h.map(r => r.map(() => 0));
+  cubes.forEach((c, k) => {
+    ph.colors[k] = c.color;
+    const i = c.z + ph.rows - 1;
+    if (h[i] && c.x >= 0 && c.x < ph.cols) h[i][c.x] = Math.max(h[i][c.x], c.y + 1);
+  });
+  ph.h = h; drawGrid(); savePhoto();
+}
+
+// ---------- reading the photo with Claude ----------
+const KEY_STORE = 'kupler-claude-key';
+const apiKey = () => { try { return localStorage.getItem(KEY_STORE) || ''; } catch { return ''; } };
+const aiStatus = (html) => { $('#aistat').innerHTML = html; };
+const COLOR_NAMES = Object.keys(PAL);
+const SHAPE_SCHEMA = {
+  type:'object', additionalProperties:false,
+  required:['found','question','rows','options','visible_count','total_count','note'],
+  properties:{
+    found:{type:'boolean', description:'true if the photo shows a figure built from unit cubes'},
+    question:{type:'string', description:'the question text as printed, in Turkish, or empty'},
+    rows:{type:'array', description:'rows from the BACK (farthest from the viewer) to the FRONT (closest)', items:{
+      type:'object', additionalProperties:false, required:['columns'], properties:{
+        columns:{type:'array', description:'columns left to right as seen in the picture; same count in every row', items:{
+          type:'object', additionalProperties:false, required:['cubes'], properties:{
+            cubes:{type:'array', description:'cube colours from the bottom up; empty if no cube stands here', items:{type:'string', enum:COLOR_NAMES}}
+          }}}
+      }}},
+    options:{type:'array', description:'the numbers in the printed answer choices (A, B, C, D) in order, or empty', items:{type:'integer'}},
+    visible_count:{type:'integer', description:'cubes that can be seen at least partly in the picture'},
+    total_count:{type:'integer', description:'all cubes, hidden ones included; equals the number of cubes listed in rows'},
+    note:{type:'string', description:'one short Turkish sentence for a parent about anything uncertain, or empty'}
+  }
+};
+const SHAPE_PROMPT = `You read photos of Turkish primary-school maths book questions. They show a figure built from equal unit cubes, drawn in a 3D view, and usually ask how many cubes it is made of ("Şekil kaç küpten oluşur?"). Rebuild the figure as columns of cubes on a grid.
+
+How to describe it:
+- rows go from the back row (farthest from the viewer) to the front row (closest to the viewer); columns go left to right as seen in the picture. Every row has the same number of columns. Use an empty list where no cube stands.
+- In each column, list the cube colours from the bottom up. Name a cube's fill colour; the book draws its top lighter and its sides darker, which is still one colour.
+- Cubes cannot float. A cube you see high up stands on cubes below it, even when front cubes hide those in the picture. Include those hidden cubes. If you cannot see a cube's colour, use "unknown".
+- At most 6 rows, 7 columns and 6 cubes per column.
+- If the page shows several figures, describe the one the question is about.
+- Count carefully. total_count must equal the number of cubes you listed.`;
+
+let aiBusy = false;
+async function readPhoto(){
+  if (aiBusy || !ph.img) return;
+  const key = apiKey();
+  if (!key){ $('#aikey').open = true; aiStatus('Önce Claude ayarına API anahtarını gir.'); return; }
+  if (!window.AnthropicSDK){ aiStatus('Claude bağlantısı yüklenemedi. Sayfayı yenile.'); return; }
+  const {Anthropic, betaJSONSchemaOutputFormat} = window.AnthropicSDK;
+  aiBusy = true; $('#aigo').disabled = true;
+  aiStatus('<span class="spin"></span> Claude fotoğrafa bakıp şekli çiziyor… (yarım dakika kadar sürebilir)');
+  try {
+    // The key belongs to the parent and stays on this device; the browser talks to the API directly.
+    const client = new Anthropic({apiKey:key, dangerouslyAllowBrowser:true});
+    const res = await client.beta.messages.parse({
+      model:'claude-opus-5-6',
+      max_tokens:16000,
+      betas:['server-side-fallback-2026-07-01'],
+      fallbacks:'default',
+      output_config:{effort:'high', format:betaJSONSchemaOutputFormat(SHAPE_SCHEMA)},
+      system:SHAPE_PROMPT,
+      messages:[{role:'user', content:[
+        {type:'image', source:{type:'base64', media_type:'image/jpeg', data:ph.img.split(',')[1]}},
+        {type:'text', text:'Rebuild the cube figure in this photo.'}
+      ]}]
+    });
+    if (res.stop_reason === 'refusal'){ aiStatus('Claude bu fotoğrafı çözmedi. Izgaradan kendin kurabilirsin.'); return; }
+    if (res.stop_reason !== 'end_turn' || !res.parsed_output){ aiStatus('Claude şekli okuyamadı. "Fotoğraftan çiz"e bir kez daha bas.'); return; }
+    applyShape(res.parsed_output);
+  } catch (e) {
+    const A = Anthropic;
+    if (e instanceof A.AuthenticationError || e instanceof A.PermissionDeniedError){ $('#aikey').open = true; aiStatus('API anahtarı kabul edilmedi. Claude ayarından kontrol et.'); }
+    else if (e instanceof A.RateLimitError) aiStatus('Çok sık denendi ya da hesabın kredisi bitti. Biraz sonra tekrar dene.');
+    else if (e instanceof A.APIConnectionError) aiStatus('İnternete bağlanılamadı. Bağlantıyı kontrol edip tekrar dene.');
+    else if (e instanceof A.APIError) aiStatus('Claude şu an cevap vermedi (' + (e.status || 'hata') + '). Biraz sonra tekrar dene.');
+    else aiStatus('Claude şekli okuyamadı. "Fotoğraftan çiz"e bir kez daha bas.');
+  } finally {
+    aiBusy = false; $('#aigo').disabled = false;
+  }
+}
+function applyShape(out){
+  if (!out.found || !out.rows?.length){ aiStatus('Fotoğrafta küplerden yapılmış bir şekil bulunamadı. Şekli daha yakından çekip tekrar dene.'); return; }
+  const rows = out.rows.slice(-6);                                // keep the front rows if there are too many
+  const C = Math.min(7, Math.max(1, ...rows.map(r => r.columns.length)));
+  ph.rows = rows.length; ph.cols = C; ph.colors = {};
+  ph.h = rows.map((r, i) => Array.from({length:C}, (_, x) => {
+    const col = (r.columns[x]?.cubes || []).slice(0, 6);
+    col.forEach((name, y) => ph.colors[key(x, y, i - (rows.length - 1))] = PAL[name] !== undefined ? name : 'unknown');
+    return col.length;
+  }));
+  const opts = (out.options || []).filter(n => Number.isInteger(n) && n > 0).slice(0, 4);
+  $('#popts').value = opts.join(' ');
+  drawGrid(); buildFromGrid(); savePhoto();
+  const n = cubes.size, hid = hiddenSet.size;
+  startQuiz(opts.length >= 2 && opts.includes(n) ? opts : null, true);
+  $('#badge').textContent = 'Fotoğraftaki soru';
+  if (out.question) $('#pnote').textContent = out.question;
+  let msg = `✅ Claude şekli çizdi: ${n} küp` + (hid ? `, ${hid} tanesi resimde saklı.` : '.');
+  if (opts.length >= 2 && !opts.includes(n)) msg += ` Ama ${n} kitaptaki şıklarda yok, şekli fotoğrafla karşılaştır.`;
+  msg += ' Fotoğrafla aynı değilse aşağıdaki ızgaradan düzelt.';
+  if (out.note) msg += ' <span style="font-weight:500">' + out.note.replace(/[<>&]/g, '') + '</span>';
+  aiStatus(msg);
+  stage.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('#aigo').onclick = readPhoto;
+$('#keysave').onclick = () => {
+  const v = $('#keyin').value.trim();
+  if (!v) return;
+  try { localStorage.setItem(KEY_STORE, v); } catch {}
+  $('#keyin').value = ''; $('#aikey').open = false;
+  aiStatus('Anahtar kaydedildi.'); readPhoto();
+};
+$('#keydel').onclick = () => { try { localStorage.removeItem(KEY_STORE); } catch {} aiStatus('Anahtar silindi.'); };
 function resize(dr, dc){
   const R = Math.min(6, Math.max(1, ph.rows+dr)), C = Math.min(7, Math.max(1, ph.cols+dc));
   if (R === ph.rows && C === ph.cols) return;
@@ -717,7 +882,7 @@ loadPreset(PRESETS[0]);
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (saved && saved.h?.length && saved.h[0]?.length){
-    ph.h = saved.h; ph.rows = saved.h.length; ph.cols = saved.h[0].length;
+    ph.h = saved.h; ph.rows = saved.h.length; ph.cols = saved.h[0].length; ph.colors = saved.colors || {};
     $('#popts').value = saved.opts || '';
     drawGrid();
     if (saved.img){ setPhoto(saved.img); buildFromGrid(); }
