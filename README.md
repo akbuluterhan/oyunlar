@@ -68,7 +68,7 @@ SDK=/android/sdk PHOTO=/yol/ada.jpg ada/android/build.sh
 - **Önce cevapla, sonra incele:** açıkken şekil cevaptan önce çevrilemez, sadece küplere tıklanarak sayılabilir. Yanlış cevapta saklı küpler mavi gösterilir.
 - Hazır şekiller: Soru 15 (Deneme 1, kitaptaki şıklarla), Merdiven, Kale, Çukur, Boş.
 - **Kitaptan fotoğraf:** yapamadığın sorunun fotoğrafını çek, seç, sürükle-bırak ya da yapıştır. Fotoğraf sahnenin köşesinde durur (büyütülür, tam ekran açılır, gizlenir).
-- **Fotoğraftan çiz (Claude):** sadece Claude uygulamasında açılan sürümde var (Claude artifact'ı olarak yayınlanan sayfa). Fotoğraf yüklenince Claude şekli fotoğraftaki gibi, küplerin renkleriyle çizer; kitaptaki ÖN/SAĞ/ÜST oklarına göre yön bulur, şıkları okuyup soruyu dört şıkla sorar. Resimde görünmeyen destek küpleri gri çizilir. Claude hesabının (ör. Pro) kullanım hakkından düşer, API anahtarı ya da ek ödeme gerekmez. APK'da ve web sürümünde bu düğme görünmez; şekil ızgaradan elle kurulur: her kareye dokundukça o sütundaki küp sayısı artar (sağ tık geri alır). Fotoğraf ve şekil sadece o cihazda saklanır.
+- **Kitaptan fotoğraf:** kitaptaki sorunun fotoğrafı yüklenir, sahnenin köşesinde (büyütülebilir) durur. Şekil yanındaki ızgaradan kurulur: üstten bakıyormuş gibi her kareye dokundukça o sütundaki küp sayısı artar (sağ tık geri alır). Kitaptaki şıklar yazılıp soru olarak sorulabilir. Fotoğraf ve şekil sadece o cihazda saklanır.
 - **Renkli küpler:** küpler kitaptaki gibi her biri ayrı renkte. "Boya" aracıyla bir küpün rengi değiştirilir. "Yüz renkleri" seçilirse eski görünüm gelir (ön kırmızı, üst yeşil, yan sarı).
 
 ## Küp Atölyesi: Android uygulaması

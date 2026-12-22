@@ -71,12 +71,6 @@ ol{margin:4px 0 0;padding-left:1.3em}ol li{margin:2px 0}
 .sw8{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sw8 button{width:40px;min-height:40px;padding:0;border-radius:10px;background:var(--c);border:3px solid var(--line)}
 .sw8 button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset}
-.ai{display:grid;gap:8px;margin:10px 0 4px}
-.ai .stat{margin:0;font-weight:700}
-.ai details{border:2px solid var(--line);border-radius:12px;padding:6px 10px}
-.ai summary{cursor:pointer;font-weight:700;min-height:32px}
-.spin{display:inline-block;width:1em;height:1em;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
-@keyframes sp{to{transform:rotate(1turn)}}
 .photo{position:absolute;right:12px;bottom:34px;width:min(36%,300px);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px #0003;margin:0}
 .photo.big{width:min(70%,620px)}
 .photo img{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:8px;cursor:zoom-in}
@@ -135,12 +129,7 @@ dialog.view img{display:block;width:var(--w,90vw);max-width:none}
       </label>
       <div id="fbuild" hidden>
         <img class="pthumb" id="pthumb" alt="Sorunun fotoğrafı">
-        <div class="ai" id="aibox" hidden>
-          <p class="stat" id="aistat" role="status"></p>
-          <div class="row"><button class="go" id="aigo">✨ Fotoğraftan çiz</button><button id="aistop" hidden>Durdur</button></div>
-          <p class="note">Claude şekli fotoğraftaki gibi, renkleriyle çizer. Claude hesabının kullanım hakkından düşer, ek ödeme yoktur.</p>
-        </div>
-        <p class="note">Yanlış ya da eksik çizildiyse düzelt: üstten bakıyormuş gibi, her kare o sütunda kaç küp üst üste durduğunu gösterir. Kareye dokundukça sayı artar. Renk için "Tıkla, say, değiştir" kartındaki <b>Boya</b>yı kullan.</p>
+        <p class="note">Şekli kur: üstten bakıyormuş gibi, her kare o sütunda kaç küp üst üste durduğunu gösterir. Kareye dokundukça sayı artar. Renk için "Tıkla, say, değiştir" kartındaki <b>Boya</b>yı kullan.</p>
         <div class="dims">
           <span>Sıra</span><div class="row"><button id="rm" aria-label="Bir sıra eksilt">−</button><button id="rp" aria-label="Bir sıra ekle">+</button></div>
           <span>Sütun</span><div class="row"><button id="cm" aria-label="Bir sütun eksilt">−</button><button id="cp" aria-label="Bir sütun ekle">+</button></div>
@@ -650,7 +639,6 @@ function readFile(file){
       resetHeights(); ph.colors = {}; $('#popts').value = '';
       drawGrid(); buildFromGrid(); savePhoto();
       $('#fcard').scrollIntoView({behavior:'smooth', block:'start'});
-      if (sampler) readPhoto();
     };
     im.src = r.result;
   };
@@ -690,104 +678,6 @@ function onShapeEdited(){
   ph.h = h; drawGrid(); savePhoto();
 }
 
-// ---------- reading the photo with Claude ----------
-// Only inside the Claude app (the page published as a Claude artifact): Claude is asked on the viewer's own
-// Claude account, so it needs no API key and costs nothing extra. Elsewhere (APK, web) this part stays hidden.
-let sampler = null, aiCtl = null;
-const aiStatus = (text, busy) => {
-  const el = $('#aistat'); el.textContent = text;
-  if (busy){ const sp = document.createElement('span'); sp.className = 'spin'; el.prepend(sp, ' '); }
-};
-const COLOR_NAMES = Object.keys(PAL);
-const SHAPE_PROMPT = `The image is a photo of a question from a Turkish primary-school maths book. It shows a figure built from equal unit cubes, drawn in a 3D view. Rebuild that figure as columns of cubes standing on a grid.
-
-How to describe it:
-- The photo may be taken sideways or upside down; read it the right way up.
-- Find the front first. If the book marks the sides with arrows or words (ÖN = front, ARKA = back, SAĞ = right, SOL = left, ÜST = top), use them: the front is the side the ÖN arrow points at, and the SAĞ side is on your right when you look at the front. Otherwise the front is the side closest to the viewer of the drawing.
-- rows go from the back row to the front row. In each row, columns go from left to right as seen from the front. Every row has the same number of columns; use an empty list where no cube stands.
-- In each column, list the cube colours from the bottom up. Name each cube's fill colour; the book draws a cube's top lighter and its sides darker, which is still one colour. Allowed colours: ${COLOR_NAMES.join(', ')}.
-- Cubes cannot float. A cube seen high up stands on cubes below it, even when cubes in front hide them in the picture. Include those hidden cubes; if you cannot see a cube's colour, use "unknown".
-- At most 6 rows, 7 columns and 6 cubes in a column. If the page shows several figures, describe the one the question is about.
-- Count carefully: total_count must equal the number of cubes you listed.
-
-Reply with only one JSON object of this shape (example values):
-{"found": true, "question": "Yukarıdaki şekil kaç adet küpten oluşmaktadır?", "rows": [{"columns": [{"cubes": []}, {"cubes": ["unknown", "blue"]}]}, {"columns": [{"cubes": ["red"]}, {"cubes": ["green"]}]}], "options": [3, 4, 5, 6], "visible_count": 3, "total_count": 4, "note": ""}
-- found: false if the photo shows no figure built from cubes.
-- question: the question text as printed, in Turkish, or "".
-- options: the numbers in the printed answer choices (A, B, C, D) in order, or [] if there are none or they are not numbers.
-- visible_count: cubes seen at least partly; total_count: all cubes, hidden ones included.
-- note: one short Turkish sentence for a parent about anything uncertain, or "".`;
-
-function photoBlob(){
-  const [head, b64] = ph.img.split(',');
-  const bin = atob(b64), bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Blob([bytes], {type: head.slice(5, head.indexOf(';')) || 'image/jpeg'});
-}
-const AI_ERR = {
-  not_granted:'Claude kullanımına izin verilmedi. İzin verirsen tekrar dene; şekli ızgaradan da kurabilirsin.',
-  sampling_disabled:'Claude bu hesapta kullanılamıyor. Şekli ızgaradan kur.',
-  rate_limited:'Claude kullanım hakkın şu an dolu. Biraz sonra tekrar dene.',
-  session_expired:'Claude oturumu kapanmış. Claude\'a yeniden giriş yapıp tekrar dene.',
-  image_rejected:'Bu fotoğraf okunamadı. Başka bir fotoğraf dene.',
-  refused:'Claude bu fotoğrafı çözmedi. Şekli ızgaradan kur.',
-  invalid_json:'Claude şekli okuyamadı. "Fotoğraftan çiz"e bir kez daha bas.',
-  empty_completion:'Claude şekli okuyamadı. "Fotoğraftan çiz"e bir kez daha bas.',
-};
-const HIDE_AI = ['not_declared','capability_disabled','capability_removed','images_unavailable','sampling_disabled'];
-async function readPhoto(){
-  if (!sampler || aiCtl || !ph.img) return;
-  aiCtl = new AbortController();
-  $('#aigo').disabled = true; $('#aistop').hidden = false;
-  aiStatus('Claude fotoğrafa bakıp şekli çiziyor… (bir dakika kadar sürebilir)', true);
-  try {
-    const out = await sampler.json(SHAPE_PROMPT, {images:[photoBlob()], modelTier:'complex', signal:aiCtl.signal});
-    applyShape(out);
-  } catch (e) {
-    if (e?.code === 'cancelled') aiStatus('Durduruldu.');
-    else aiStatus(AI_ERR[e?.code] || 'Claude şu an cevap vermedi. Biraz sonra tekrar dene.');
-    if (HIDE_AI.includes(e?.code)) $('#aigo').hidden = true;
-  } finally {
-    aiCtl = null; $('#aigo').disabled = false; $('#aistop').hidden = true;
-  }
-}
-function applyShape(out){
-  const rows = Array.isArray(out?.rows) ? out.rows.filter(r => Array.isArray(r?.columns)) : [];
-  if (!out?.found || !rows.length){ aiStatus('Fotoğrafta küplerden yapılmış bir şekil bulunamadı. Şekli daha yakından çekip tekrar dene.'); return; }
-  const R = rows.slice(-6);                                         // keep the front rows if there are too many
-  const C = Math.min(7, Math.max(1, ...R.map(r => r.columns.length)));
-  ph.rows = R.length; ph.cols = C; ph.colors = {};
-  ph.h = R.map((r, i) => Array.from({length:C}, (_, x) => {
-    const col = (Array.isArray(r.columns[x]?.cubes) ? r.columns[x].cubes : []).slice(0, 6);
-    col.forEach((name, y) => ph.colors[key(x, y, i - (R.length - 1))] = PAL[name] !== undefined ? name : 'unknown');
-    return col.length;
-  }));
-  const opts = (Array.isArray(out.options) ? out.options : []).map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 4);
-  $('#popts').value = opts.join(' ');
-  drawGrid(); buildFromGrid(); savePhoto();
-  const n = cubes.size, hid = hiddenSet.size;
-  if (!n){ aiStatus('Claude şekli okuyamadı. "Fotoğraftan çiz"e bir kez daha bas.'); return; }
-  startQuiz(opts.length >= 2 && opts.includes(n) ? opts : null, true);
-  $('#badge').textContent = 'Fotoğraftaki soru';
-  if (typeof out.question === 'string' && out.question) $('#pnote').textContent = out.question;
-  let msg = `✅ Claude şekli çizdi: ${n} küp` + (hid ? `, ${hid} tanesi resimde saklı.` : '.');
-  if (opts.length >= 2 && !opts.includes(n)) msg += ` Ama ${n} kitaptaki şıklarda yok, şekli fotoğrafla karşılaştır.`;
-  msg += ' Fotoğrafla aynı değilse aşağıdaki ızgaradan düzelt.';
-  if (typeof out.note === 'string' && out.note) msg += ' ' + out.note;
-  aiStatus(msg);                                                    // textContent: Claude's words are never markup
-  stage.scrollIntoView({behavior:'smooth', block:'start'});
-}
-$('#aigo').onclick = readPhoto;
-$('#aistop').onclick = () => aiCtl?.abort();
-(async () => {
-  if (!window.claude?.use) return;                                 // not inside the Claude app
-  try {
-    const s = await window.claude.use('sample');
-    const lim = s && await s.limits().catch(() => null);
-    if (!s || !lim?.images) return;
-    sampler = s; $('#aibox').hidden = false;
-  } catch {}
-})();
 function resize(dr, dc){
   const R = Math.min(6, Math.max(1, ph.rows+dr)), C = Math.min(7, Math.max(1, ph.cols+dc));
   if (R === ph.rows && C === ph.cols) return;
