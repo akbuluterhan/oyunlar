@@ -33,6 +33,11 @@ jobs:
             # keep only the long base64 run.
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | grep -oE '[A-Za-z0-9+/]{1000,}={0,2}' | head -n 1 > "$RUNNER_TEMP/ks.b64" || true
             if ! base64 -d "$RUNNER_TEMP/ks.b64" > "$KS" 2>/dev/null || [ ! -s "$KS" ]; then
+              # Harmless facts only, to see what went wrong in the paste: length, odd characters, the fixed MIIK start.
+              len=$(printf '%s' "$KEYSTORE_BASE64" | wc -c)
+              odd=$(printf '%s' "$KEYSTORE_BASE64" | tr -d 'A-Za-z0-9+/=' | wc -c)
+              sp=$(printf '%s' "$KEYSTORE_BASE64" | tr -cd '[:space:]' | wc -c)
+              echo "Secret: $len karakter (beklenen 3424), $sp boşluk/satır sonu, $((odd-sp)) başka karakter, başlangıç: $(printf '%s' "$KEYSTORE_BASE64" | head -c 4)"
               echo "::error::KUPLER_KEYSTORE_BASE64 okunamadı. github-secretlari.txt dosyasındaki uzun satırı (MII ile başlar) tamamen kopyalayıp secret'ı güncelle."
               exit 1
             fi
