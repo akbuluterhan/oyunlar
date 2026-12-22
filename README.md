@@ -67,6 +67,7 @@ SDK=/android/sdk PHOTO=/yol/ada.jpg ada/android/build.sh
 - **Yeni soru üret:** Kolay, Orta ya da Zor seç. Uygulama rastgele bir şekil kurar ve kitaptaki gibi dört şık sunar. Orta ve Zor sorularda resimde saklı kalan küpler bulunur. Yanlış şıklardan biri her zaman "yalnızca görünen küpleri saymak"tır.
 - **Önce cevapla, sonra incele:** açıkken şekil cevaptan önce çevrilemez, sadece küplere tıklanarak sayılabilir. Yanlış cevapta saklı küpler mavi gösterilir.
 - Hazır şekiller: Soru 15 (Deneme 1, kitaptaki şıklarla), Merdiven, Kale, Çukur, Boş.
+- **Kitaptan fotoğraf:** yapamadığın sorunun fotoğrafını çek, seç, sürükle-bırak ya da yapıştır. Fotoğraf sahnenin köşesinde durur (büyütülür, tam ekran açılır, gizlenir). Altındaki ızgarada şekli üstten bakıyormuş gibi kurarsın: her kareye dokundukça o sütundaki küp sayısı artar (sağ tık geri alır), şekil 3 boyutlu hemen kurulur. Kitaptaki şıkları yazıp "Soru olarak sor" dersen soru dört şıkla sorulur. Fotoğraf ve kurduğun şekil sadece bu cihazda saklanır, bir yere gönderilmez.
 
 ## Yıldız Kalkanı
 
